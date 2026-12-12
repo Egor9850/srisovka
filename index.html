@@ -66,16 +66,24 @@
     background: rgba(255,255,255,.12);
   }
 
-  .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-  .q {
-    background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; text-align: left;
-    display: flex; flex-direction: column; gap: 10px; transition: transform .15s;
+  .pick {
+    position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 10px calc(var(--sb) + 10px); background: rgba(0,0,0,0); pointer-events: none; transition: background .25s;
   }
-  .q:active { transform: scale(.97); }
-  .q .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--card2); display: grid; place-items: center; }
-  .q b { font-size: 15px; font-weight: 700; }
-  .q small { color: var(--muted); font-size: 12.5px; margin-top: -6px; }
-
+  .pick.open { background: rgba(0,0,0,.55); pointer-events: auto; }
+  .pick-card, .pick-cancel { transform: translateY(120%); transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+  .pick.open .pick-card, .pick.open .pick-cancel { transform: none; }
+  .pick-card { background: var(--card2); border-radius: 22px; overflow: hidden; max-width: 520px; width: 100%; margin: 0 auto; }
+  .pk { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 18px; text-align: left; }
+  .pk + .pk { border-top: 1px solid var(--line); }
+  .pk:active { background: rgba(255,255,255,.06); }
+  .pk-ic { width: 44px; height: 44px; border-radius: 14px; background: var(--grad); display: grid; place-items: center; flex: none; }
+  .pk b { display: block; font-size: 16px; font-weight: 700; }
+  .pk small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .pick-cancel {
+    margin: 8px auto 0; max-width: 520px; width: 100%; padding: 16px; border-radius: 18px; background: var(--card2);
+    font-size: 16px; font-weight: 700; color: var(--accent);
+  }
   .sec { display: flex; align-items: baseline; justify-content: space-between; margin: 28px 2px 12px; }
   .sec h2 { margin: 0; font-size: 20px; font-weight: 700; }
   .sec button { color: var(--muted); font-size: 14px; }
@@ -279,23 +287,26 @@
   <button class="new" id="bNew">
     <span class="plus"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
     <b>Новый рисунок</b>
-    <small>Выбери картинку из галереи</small>
+    <small>Сфотографируй или выбери из галереи</small>
   </button>
-
-  <div class="quick">
-    <button class="q" id="bCamTake">
-      <span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
-      <b>Сфотографировать</b><small>Снять и срисовать</small>
-    </button>
-    <button class="q" id="bLastQ">
-      <span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg></span>
-      <b>Продолжить</b><small>Последняя картинка</small>
-    </button>
-  </div>
 
   <div class="sec"><h2>Недавние</h2><button id="bEdit" style="display:none">Изменить</button></div>
   <div class="grid" id="recent"></div>
   <div class="empty" id="empty">Тут появятся картинки, которые ты срисовывал</div>
+</div>
+
+<div id="pick" class="pick">
+  <div class="pick-card">
+    <button class="pk" id="pkCam">
+      <span class="pk-ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+      <span><b>Сфотографировать</b><small>Снять камерой и срисовать</small></span>
+    </button>
+    <button class="pk" id="pkGal">
+      <span class="pk-ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span>
+      <span><b>Выбрать из галереи</b><small>Любая картинка с телефона</small></span>
+    </button>
+  </div>
+  <button class="pick-cancel" id="pkCancel">Отмена</button>
 </div>
 
 <div id="toast"></div>
@@ -374,7 +385,6 @@
     grid.innerHTML = '';
     $('empty').style.display = list.length ? 'none' : '';
     $('bEdit').style.display = list.length ? '' : 'none';
-    $('bLastQ').style.opacity = list.length ? '1' : '.4';
     if (!list.length) setEditing(false);
     for (const r of list) {
       const b = document.createElement('button'); b.className = 'th';
@@ -675,9 +685,13 @@
   }
 
   // ---------- загрузка картинки ----------
-  $('bNew').onclick = () => $('file').click();
-  $('bCamTake').onclick = () => $('fileCam').click();
-  $('bLastQ').onclick = async () => { const l = await listRecent(); if (l.length) openBlob(l[0].blob, null); };
+  const pick = $('pick');
+  const closePick = () => pick.classList.remove('open');
+  $('bNew').onclick = () => pick.classList.add('open');
+  $('pkCam').onclick = () => { closePick(); $('fileCam').click(); };
+  $('pkGal').onclick = () => { closePick(); $('file').click(); };
+  $('pkCancel').onclick = closePick;
+  pick.addEventListener('click', (e) => { if (e.target === pick) closePick(); });
   for (const id of ['file', 'fileCam']) {
     $(id).onchange = async (e) => {
       const f = e.target.files && e.target.files[0]; e.target.value = '';
