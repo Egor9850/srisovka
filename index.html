@@ -126,6 +126,18 @@
   .editing .th .x { display: grid; }
   .editing .th { animation: wob .3s infinite alternate; }
   @keyframes wob { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
+  .hrow {
+    display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 10px; scroll-padding: 0 16px; scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .hrow::-webkit-scrollbar { display: none; }
+  .ci {
+    flex: 0 0 112px; height: 136px; border-radius: 16px; background: #fff; overflow: hidden; scroll-snap-align: start;
+    box-shadow: var(--shadow); transition: transform .15s;
+  }
+  .ci:active, .grid .ci:active { transform: scale(.95); }
+  .ci img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .grid .ci { flex: none; width: auto; height: auto; aspect-ratio: 13 / 16; }
   .empty {
     background: var(--card); border-radius: 18px; padding: 26px 20px; text-align: center; color: var(--muted); font-size: 14px;
   }
@@ -353,6 +365,8 @@
   #look { padding-top: 14px; }
   .seg.big button { padding: 11px 4px; font-size: 15px; }
   .styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 4px; }
+  .styles.four { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .styles.four .st { font-size: 12px; }
   .st { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .st canvas {
     width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 14px; background: #fff; border: 2.5px solid transparent;
@@ -425,7 +439,18 @@
     <div class="sec"><h2>Недавние</h2><button id="bEdit" style="display:none">Изменить</button></div>
     <div class="grid" id="recent"></div>
     <div class="empty" id="recentEmpty">Здесь появятся картинки, которые ты срисовывал</div>
+    <div id="catalog"></div>
   </div>
+</section>
+
+<!-- ========================= РАЗДЕЛ КАТАЛОГА ========================= -->
+<section class="screen" id="cat">
+  <div class="hdr center">
+    <button class="icon-btn" id="bCatBack"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="name" id="catName"></div>
+    <span style="width:40px"></span>
+  </div>
+  <div class="scroll" style="padding-bottom:30px"><div class="grid" id="catGrid"></div></div>
 </section>
 
 <!-- ========================= ПРОФИЛЬ ========================= -->
@@ -476,13 +501,19 @@
     <div id="lookConvSlot">
       <div id="look">
         <div class="seg big" id="kindSeg"><button data-k="lines">Линии</button><button data-k="photo">Картина</button></div>
+        <div class="styles" id="styles">
+          <button class="st" data-st="portrait"><canvas></canvas>Портрет</button>
+          <button class="st" data-st="general"><canvas></canvas>Обычный</button>
+          <button class="st" data-st="graphic"><canvas></canvas>Графика</button>
+        </div>
+        <div class="styles four" id="pstyles">
+          <button class="st" data-st="original"><canvas></canvas>Оригинал</button>
+          <button class="st" data-st="portrait"><canvas></canvas>Портрет</button>
+          <button class="st" data-st="general"><canvas></canvas>Обычный</button>
+          <button class="st" data-st="graphic"><canvas></canvas>Графика</button>
+        </div>
         <div id="lineOpts">
-          <div class="styles" id="styles">
-            <button class="st" data-st="portrait"><canvas></canvas>Портрет</button>
-            <button class="st" data-st="general"><canvas></canvas>Обычный</button>
-            <button class="st" data-st="graphic"><canvas></canvas>Графика</button>
-          </div>
-          <div class="prow"><label>Количество линий</label><input type="range" id="sAmount" min="0" max="100"><output id="oAmount"></output></div>
+          <div class="prow" id="rowAmount"><label>Количество линий</label><input type="range" id="sAmount" min="0" max="100"><output id="oAmount"></output></div>
           <div class="prow"><label>Толщина линий</label><input type="range" id="sThick" min="0" max="10"><output id="oThick"></output></div>
           <div class="lbl">Цвет линий</div>
           <div class="colors" id="colors">
@@ -698,7 +729,7 @@
   const stage = $('stage'), cam = $('cam'), ov = $('ov'), octx = ov.getContext('2d');
 
   // ---------- настройки и статистика ----------
-  const S = Object.assign({ kind: 'lines', style: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, grid: false, mirror: false, light: false },
+  const S = Object.assign({ kind: 'lines', style: 'general', pstyle: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, grid: false, mirror: false, light: false },
     JSON.parse(localStorage.getItem('srisovka.settings') || '{}'));
   const ST = Object.assign({ drawn: 0, ms: 0 }, JSON.parse(localStorage.getItem('srisovka.stats') || '{}'));
   const saveS = () => localStorage.setItem('srisovka.settings', JSON.stringify(S));
@@ -760,7 +791,7 @@
     current = id;
     document.body.classList.toggle('no-nav', !(id === 'home' || id === 'profile'));
     document.querySelectorAll('.nav .nb').forEach((b) => b.classList.toggle('on', b.dataset.go === id));
-    if (id === 'home') renderHome();
+    if (id === 'home') { renderHome(); renderCatalog(); }
     if (id === 'profile') renderProfile();
     if (id === 'convert') $('lookConvSlot').appendChild($('look'));
     if (id === 'draw') $('lookDrawSlot').appendChild($('look'));
@@ -825,9 +856,49 @@
     lines.forEach((l, i) => x.fillText(l, c.width / 2, pad + lh * i + lh / 2));
     const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
     closeSheet('shText'); $('txt').blur();
-    S.kind = 'photo'; saveS(); // буквы как есть, фон прозрачный
+    S.kind = 'photo'; S.pstyle = 'original'; saveS(); // буквы как есть, фон прозрачный
     openImage(blob, null);
   };
+
+  // ---------- каталог ----------
+  let catalog = null;
+  async function loadCatalog() {
+    if (catalog) return catalog;
+    try { catalog = await (await fetch('catalog/catalog.json')).json(); } catch (e) { catalog = []; }
+    return catalog;
+  }
+  function catItem(src) {
+    const b = document.createElement('button'); b.className = 'ci';
+    b.innerHTML = `<img loading="lazy" src="${src}" alt="">`;
+    b.onclick = () => openCatalogItem(src);
+    return b;
+  }
+  async function renderCatalog() {
+    const box = $('catalog'); if (box.dataset.done) return;
+    const list = await loadCatalog(); box.innerHTML = '';
+    for (const c of list) {
+      if (!c.items.length) continue;
+      const head = document.createElement('div'); head.className = 'sec';
+      head.innerHTML = `<h2>${c.name}</h2><button>Все</button>`;
+      head.querySelector('button').onclick = () => openCategory(c);
+      const row = document.createElement('div'); row.className = 'hrow';
+      c.items.forEach((it) => row.appendChild(catItem(it.src)));
+      box.append(head, row);
+    }
+    box.dataset.done = '1';
+  }
+  function openCategory(c) {
+    $('catName').textContent = c.name;
+    const g = $('catGrid'); g.innerHTML = '';
+    c.items.forEach((it) => g.appendChild(catItem(it.src)));
+    show('cat'); g.parentElement.scrollTop = 0;
+  }
+  $('bCatBack').onclick = () => show('home');
+  async function openCatalogItem(src) {
+    busy(true);
+    try { const blob = await (await fetch(src)).blob(); busy(false); await openImage(blob, null); }
+    catch (e) { busy(false); toast(navigator.onLine ? 'Не получилось открыть' : 'Нужен интернет для новой картинки'); }
+  }
 
   // ---------- профиль и альбом ----------
   function fmtTime(ms) {
@@ -1021,14 +1092,20 @@
     syncLookUI();
   }
   function syncLookUI() {
+    const L = S.kind === 'lines';
     document.querySelectorAll('#kindSeg button').forEach((b) => b.classList.toggle('on', b.dataset.k === S.kind));
-    $('lineOpts').style.display = S.kind === 'lines' ? '' : 'none';
+    $('styles').style.display = L ? '' : 'none';
+    $('pstyles').style.display = L ? 'none' : '';
+    $('lineOpts').style.display = (L || S.pstyle !== 'original') ? '' : 'none';
+    $('rowAmount').style.display = L ? '' : 'none';
     document.querySelectorAll('#styles .st').forEach((b) => b.classList.toggle('on', b.dataset.st === S.style));
+    document.querySelectorAll('#pstyles .st').forEach((b) => b.classList.toggle('on', b.dataset.st === S.pstyle));
     document.querySelectorAll('.sw').forEach((x) => x.classList.toggle('on', x.dataset.c === S.color));
     $('cutBg').checked = !!S.cutBg;
   }
   $('kindSeg').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.kind = b.dataset.k; saveS(); syncLookUI(); refresh(true); };
-  $('styles').onclick = (e) => { const b = e.target.closest('.st'); if (!b) return; S.style = b.dataset.st; saveS(); syncLookUI(); refresh(); };
+  $('styles').onclick = (e) => { const b = e.target.closest('.st'); if (!b) return; S.style = b.dataset.st; saveS(); syncLookUI(); refresh(false); };
+  $('pstyles').onclick = (e) => { const b = e.target.closest('.st'); if (!b) return; S.pstyle = b.dataset.st; saveS(); syncLookUI(); refresh(false); };
   $('colors').onclick = (e) => { const c = e.target.dataset && e.target.dataset.c; if (!c) return; S.color = c; saveS(); syncLookUI(); refresh(true); };
   $('cutBg').onchange = async () => {
     if (!cur) return;
@@ -1056,8 +1133,8 @@
     el.addEventListener('change', saveS);
   }
   bindSlider('sOp', 'opacity', null, () => { ov.style.opacity = S.opacity / 100; });
-  bindSlider('sAmount', 'amount', 'oAmount', () => refresh(true));
-  bindSlider('sThick', 'thick', 'oThick', () => refresh(true));
+  bindSlider('sAmount', 'amount', 'oAmount', () => refresh(true, 120));
+  bindSlider('sThick', 'thick', 'oThick', () => refresh(true, 120));
 
   // ---------- убрать фон (модель скачивается один раз, дальше работает без интернета) ----------
   let bgLib = null;
@@ -1091,34 +1168,79 @@
     }
     return { w, h, rgba, gray, maps: {} };
   }
-  // карта «силы линии» для каждого стиля (считается один раз)
-  function getMap(b, style) {
-    if (b.maps[style]) return b.maps[style];
-    const { w, h, gray } = b, n = w * h, u = Math.max(w, h);
-    let v;
-    if (style === 'graphic') {
-      const g = boxBlur(boxBlur(gray, w, h, 1), w, h, 1);
-      v = new Float32Array(n);
-      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-        const i = y * w + x;
-        const a = g[i - w - 1], bb = g[i - w], c = g[i - w + 1], d = g[i - 1], f = g[i + 1], gg = g[i + w - 1], hh = g[i + w], ii = g[i + w + 1];
-        const gx = (c + 2 * f + ii) - (a + 2 * d + gg), gy = (gg + 2 * hh + ii) - (a + 2 * bb + c);
-        v[i] = Math.sqrt(gx * gx + gy * gy);
-      }
-    } else {
-      // карандашный набросок: яркость делим на размытый негатив («осветление основы»)
-      const portrait = style === 'portrait';
-      const pre = portrait ? Math.max(1, Math.round(u / 400)) : 1;
-      let g = boxBlur(gray, w, h, pre);
-      if (portrait) g = boxBlur(g, w, h, pre);
-      const rb = Math.max(2, Math.round(u / (portrait ? 120 : 200)));
-      const inv = new Float32Array(n);
-      for (let i = 0; i < n; i++) inv[i] = 255 - g[i];
-      const bl = boxBlur(boxBlur(inv, w, h, rb), w, h, rb);
-      v = new Float32Array(n);
-      for (let i = 0; i < n; i++) v[i] = 255 - Math.min(255, g[i] * 255 / Math.max(1, 255 - bl[i]));
+  // заготовки для каждого стиля (считаются один раз на картинку)
+  function sobelNms(g, w, h) {
+    // градиент + «утончение» (оставляем только гребень), как в детекторе Кэнни
+    const n = w * h, mag = new Float32Array(n), dir = new Uint8Array(n), out = new Float32Array(n);
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      const a = g[i - w - 1], b = g[i - w], c = g[i - w + 1], d = g[i - 1], f = g[i + 1], gg = g[i + w - 1], hh = g[i + w], ii = g[i + w + 1];
+      const gx = (c + 2 * f + ii) - (a + 2 * d + gg), gy = (gg + 2 * hh + ii) - (a + 2 * b + c);
+      mag[i] = Math.sqrt(gx * gx + gy * gy);
+      const ax = Math.abs(gx), ay = Math.abs(gy);
+      dir[i] = ay <= ax * 0.4142 ? 0 : ay >= ax * 2.4142 ? 2 : (gx * gy > 0 ? 1 : 3);
     }
-    return (b.maps[style] = { v, H: hist(v) });
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x, m = mag[i]; if (m < 4) continue;
+      let p, q;
+      switch (dir[i]) { case 0: p = i - 1; q = i + 1; break; case 2: p = i - w; q = i + w; break; case 1: p = i - w - 1; q = i + w + 1; break; default: p = i - w + 1; q = i + w - 1; }
+      if (m >= mag[p] && m > mag[q]) out[i] = m;
+    }
+    return out;
+  }
+  function getMap(b, key) {
+    if (b.maps[key]) return b.maps[key];
+    const { w, h, gray } = b, n = w * h, u = Math.max(w, h);
+    let m;
+    if (key === 'L:general' || key === 'L:graphic') {
+      const g = boxBlur(boxBlur(gray, w, h, Math.max(1, Math.round(u / 900))), w, h, 1);
+      const v = sobelNms(g, w, h); m = { v, H: hist(v, true) };
+      if (key === 'L:graphic') {
+        // графика: контуры + залитые самые тёмные места, как в комиксе
+        const sm = boxBlur(gray, w, h, 1), H2 = hist(sm.map((x) => 255 - x)), t = 255 - thresholdFor(H2, 0.14);
+        m.dark = new Uint8Array(n); for (let i = 0; i < n; i++) m.dark[i] = sm[i] < Math.min(t, 60) ? 1 : 0;
+      }
+    } else if (key === 'L:portrait') {
+      // портрет: сильнее сглаживаем — остаются только главные плавные линии
+      const r = Math.max(1, Math.round(u / 320));
+      const g = boxBlur(boxBlur(boxBlur(gray, w, h, r), w, h, r), w, h, r);
+      const v = sobelNms(g, w, h); m = { v, H: hist(v, true) };
+    } else if (key === 'P:portrait' || key === 'P:general') {
+      // картина: карандашный набросок с тенями («осветление основы»)
+      const portrait = key === 'P:portrait', pre = portrait ? Math.max(1, Math.round(u / 400)) : 1;
+      let g = boxBlur(gray, w, h, pre); if (portrait) g = boxBlur(g, w, h, pre);
+      const rb = Math.max(2, Math.round(u / (portrait ? 120 : 200)));
+      const inv = new Float32Array(n); for (let i = 0; i < n; i++) inv[i] = 255 - g[i];
+      const bl = boxBlur(boxBlur(inv, w, h, rb), w, h, rb), v = new Float32Array(n);
+      for (let i = 0; i < n; i++) v[i] = 255 - Math.min(255, g[i] * 255 / Math.max(1, 255 - bl[i]));
+      m = { v, H: hist(v) };
+    } else { // P:graphic — чёрно-белая «гравюра»: всё, что темнее окружения
+      const bg = boxBlur(boxBlur(gray, w, h, Math.max(4, Math.round(u / 110))), w, h, Math.max(4, Math.round(u / 110)));
+      const v = new Float32Array(n);
+      for (let i = 0; i < n; i++) v[i] = Math.max(0, bg[i] - gray[i]) + Math.max(0, 190 - gray[i]) * 0.35;
+      m = { v, H: hist(v) };
+    }
+    return (b.maps[key] = m);
+  }
+  // гистерезис: сильные линии + слабые, если продолжают сильные; короткие обрывки выкидываем
+  function traceLines(v, w, h, hi, lo, minLen) {
+    const n = w * h, lab = new Uint8Array(n), stack = new Int32Array(n), comp = new Int32Array(n);
+    for (let s0 = 0; s0 < n; s0++) {
+      if (lab[s0] || v[s0] < hi) continue;
+      let sp = 0, cn = 0; stack[sp++] = s0; lab[s0] = 1;
+      while (sp) {
+        const i = stack[--sp]; comp[cn++] = i;
+        const x = i % w;
+        for (let dy = -w; dy <= w; dy += w) for (let dx = -1; dx <= 1; dx++) {
+          if ((x === 0 && dx < 0) || (x === w - 1 && dx > 0)) continue;
+          const j = i + dy + dx; if (j < 0 || j >= n || lab[j] || v[j] < lo) continue;
+          lab[j] = 1; stack[sp++] = j;
+        }
+      }
+      if (cn < minLen) for (let k = 0; k < cn; k++) lab[comp[k]] = 2;
+    }
+    for (let i = 0; i < n; i++) lab[i] = lab[i] === 1 ? 255 : 0;
+    return lab;
   }
   function boxBlur(src, w, h, r) {
     const tmp = new Float32Array(w * h), out = new Float32Array(w * h), d = 2 * r + 1;
@@ -1134,11 +1256,11 @@
     }
     return out;
   }
-  function hist(arr) {
+  function hist(arr, skipZero) {
     let mx = 0; for (let i = 0; i < arr.length; i++) if (arr[i] > mx) mx = arr[i];
-    const B = 1024, hh = new Uint32Array(B), k = mx > 0 ? (B - 1) / mx : 0;
-    for (let i = 0; i < arr.length; i++) hh[(arr[i] * k) | 0]++;
-    return { hh, mx, n: arr.length };
+    const B = 1024, hh = new Uint32Array(B), k = mx > 0 ? (B - 1) / mx : 0; let cnt = 0;
+    for (let i = 0; i < arr.length; i++) { if (skipZero && !arr[i]) continue; hh[(arr[i] * k) | 0]++; cnt++; }
+    return { hh, mx, n: cnt };
   }
   function thresholdFor(H, frac) {
     const want = H.n * frac; let acc = 0;
@@ -1176,21 +1298,31 @@
   const hexRgb = (hx) => { const v = parseInt(hx.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
 
   function renderTo(canvas, b, opt = {}) {
-    const { w, h, rgba } = b, n = w * h, sc = Math.max(0.35, w / 700);
+    const { w, h, rgba } = b, n = w * h, sc = Math.max(0.35, w / 700), u = Math.max(w, h);
+    const kind = opt.kind || S.kind, style = opt.style || (kind === 'lines' ? S.style : S.pstyle);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const ctx = canvas.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
-    if (S.kind === 'photo') o.set(rgba);
+    if (kind === 'photo' && style === 'original') o.set(rgba);
     else {
-      const style = opt.style || S.style, A = S.amount, map = getMap(b, style), v = map.v;
-      let al = new Uint8Array(n);
-      if (style === 'graphic') {
-        const t = Math.max(thresholdFor(map.H, 0.01 + A * 0.0018), 34 - A * 0.2);
-        for (let i = 0; i < n; i++) al[i] = v[i] > t ? 255 : 0;
-        al = maxFilter(despeckle(al, w, h), w, h, Math.round(S.thick * sc * 0.8));
+      let al;
+      if (kind === 'lines') {
+        const map = getMap(b, 'L:' + style), A = S.amount;
+        // «количество линий»: какую долю всех найденных контуров оставить
+        const hi = Math.max(thresholdFor(map.H, 0.04 + A * 0.0042), style === 'portrait' ? 10 : 14), lo = hi * 0.45;
+        const minLen = Math.round(u / (style === 'portrait' ? 45 : 90) * (1.4 - A / 100));
+        al = traceLines(map.v, w, h, hi, lo, Math.max(3, minLen));
+        if (map.dark) { for (let i = 0; i < n; i++) if (map.dark[i]) al[i] = 255; al = despeckle(al, w, h); }
+        al = maxFilter(al, w, h, Math.round(sc * (0.5 + S.thick * 0.6)));
+      } else if (style === 'graphic') {
+        const map = getMap(b, 'P:graphic'), t = Math.max(thresholdFor(map.H, 0.22), 12);
+        al = new Uint8Array(n); for (let i = 0; i < n; i++) al[i] = map.v[i] > t ? 255 : 0;
+        al = maxFilter(despeckle(al, w, h), w, h, Math.round(S.thick * sc * 0.5));
       } else {
-        const t = Math.max(thresholdFor(map.H, 0.01 + A * 0.0024), 2.5), t0 = t * 0.55, k = 255 / Math.max(6, t * 2.6); // мягкий карандаш
+        const map = getMap(b, 'P:' + style), v = map.v;
+        const t = Math.max(thresholdFor(map.H, 0.13), 2.5), t0 = t * 0.55, k = 255 / Math.max(6, t * 2.6);
+        al = new Uint8Array(n);
         for (let i = 0; i < n; i++) { const x = (v[i] - t0) * k; al[i] = x <= 0 ? 0 : x >= 255 ? 255 : x; }
-        al = maxFilter(al, w, h, Math.round(S.thick * sc * 0.6));
+        al = maxFilter(al, w, h, Math.round(S.thick * sc * 0.5));
       }
       const [r, g, bl] = hexRgb(S.color);
       for (let i = 0, j = 0; i < n; i++, j += 4) if (al[i]) { o[j] = r; o[j + 1] = g; o[j + 2] = bl; o[j + 3] = al[i]; }
@@ -1205,9 +1337,10 @@
     }
   }
   // перерисовать то, что сейчас на экране (с небольшой задержкой, чтобы ползунки не тормозили)
-  let rTimer = null;
-  function refresh(withThumbs) {
+  let rTimer = null, wantThumbs = false;
+  function refresh(withThumbs, delay = 50) {
     clearTimeout(rTimer);
+    if (withThumbs !== false) wantThumbs = true;
     rTimer = setTimeout(() => requestAnimationFrame(() => {
       if (!cur) return;
       if (current === 'draw') {
@@ -1215,8 +1348,12 @@
         renderTo(ov, cur.base, { grid: true }); ov.style.opacity = S.opacity / 100;
         if (first) fitBase();
       } else renderTo($('pv'), cur.base);
-      if (withThumbs !== false) document.querySelectorAll('#styles .st').forEach((b) => renderTo(b.querySelector('canvas'), cur.small, { style: b.dataset.st }));
-    }), 50);
+      if (wantThumbs) {
+        wantThumbs = false;
+        const box = S.kind === 'lines' ? '#styles' : '#pstyles';
+        document.querySelectorAll(box + ' .st').forEach((b) => renderTo(b.querySelector('canvas'), cur.small, { kind: S.kind, style: b.dataset.st }));
+      }
+    }), delay);
   }
 
   // ---------- положение и жесты ----------
@@ -1274,7 +1411,7 @@
   stage.addEventListener('wheel', (e) => { if (locked) return; e.preventDefault(); T.s = Math.min(4, Math.max(0.1, T.s * Math.exp(-e.deltaY * 0.0015))); applyT(); }, { passive: false });
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault()));
   document.addEventListener('dblclick', (e) => e.preventDefault());
-  addEventListener('resize', () => { if (base && inDraw) fitBase(); });
+  addEventListener('resize', () => { if (cur && inDraw) fitBase(); });
 
   // ---------- тема ----------
   function setTheme(t) {

@@ -1,0 +1,266 @@
+[
+ {
+  "id": "easy",
+  "name": "Для начинающих",
+  "items": [
+   {
+    "src": "catalog/easy/1.webp"
+   },
+   {
+    "src": "catalog/easy/2.webp"
+   },
+   {
+    "src": "catalog/easy/3.webp"
+   },
+   {
+    "src": "catalog/easy/4.webp"
+   },
+   {
+    "src": "catalog/easy/5.webp"
+   },
+   {
+    "src": "catalog/easy/6.webp"
+   }
+  ]
+ },
+ {
+  "id": "anime",
+  "name": "Аниме",
+  "items": [
+   {
+    "src": "catalog/anime/1.webp"
+   },
+   {
+    "src": "catalog/anime/2.webp"
+   },
+   {
+    "src": "catalog/anime/3.webp"
+   },
+   {
+    "src": "catalog/anime/4.webp"
+   },
+   {
+    "src": "catalog/anime/5.webp"
+   },
+   {
+    "src": "catalog/anime/6.webp"
+   }
+  ]
+ },
+ {
+  "id": "space",
+  "name": "Космос",
+  "items": [
+   {
+    "src": "catalog/space/1.webp"
+   },
+   {
+    "src": "catalog/space/2.webp"
+   },
+   {
+    "src": "catalog/space/3.webp"
+   },
+   {
+    "src": "catalog/space/4.webp"
+   },
+   {
+    "src": "catalog/space/5.webp"
+   },
+   {
+    "src": "catalog/space/6.webp"
+   }
+  ]
+ },
+ {
+  "id": "nature",
+  "name": "Природа",
+  "items": [
+   {
+    "src": "catalog/nature/1.webp"
+   },
+   {
+    "src": "catalog/nature/2.webp"
+   },
+   {
+    "src": "catalog/nature/3.webp"
+   },
+   {
+    "src": "catalog/nature/4.webp"
+   },
+   {
+    "src": "catalog/nature/5.webp"
+   },
+   {
+    "src": "catalog/nature/6.webp"
+   }
+  ]
+ },
+ {
+  "id": "anatomy",
+  "name": "Анатомия",
+  "items": [
+   {
+    "src": "catalog/anatomy/1.webp"
+   },
+   {
+    "src": "catalog/anatomy/2.webp"
+   },
+   {
+    "src": "catalog/anatomy/3.webp"
+   },
+   {
+    "src": "catalog/anatomy/4.webp"
+   },
+   {
+    "src": "catalog/anatomy/5.webp"
+   },
+   {
+    "src": "catalog/anatomy/6.webp"
+   }
+  ]
+ },
+ {
+  "id": "animals",
+  "name": "Животные",
+  "items": [
+   {
+    "src": "catalog/animals/1.webp"
+   },
+   {
+    "src": "catalog/animals/2.webp"
+   },
+   {
+    "src": "catalog/animals/3.webp"
+   },
+   {
+    "src": "catalog/animals/4.webp"
+   },
+   {
+    "src": "catalog/animals/5.webp"
+   },
+   {
+    "src": "catalog/animals/6.webp"
+   }
+  ]
+ },
+ {
+  "id": "cute",
+  "name": "Милое",
+  "items": [
+   {
+    "src": "catalog/cute/1.webp"
+   },
+   {
+    "src": "catalog/cute/2.webp"
+   },
+   {
+    "src": "catalog/cute/3.webp"
+   },
+   {
+    "src": "catalog/cute/4.webp"
+   },
+   {
+    "src": "catalog/cute/5.webp"
+   },
+   {
+    "src": "catalog/cute/6.webp"
+   }
+  ]
+ },
+ {
+  "id": "cars",
+  "name": "Машины",
+  "items": [
+   {
+    "src": "catalog/cars/1.webp"
+   },
+   {
+    "src": "catalog/cars/2.webp"
+   },
+   {
+    "src": "catalog/cars/3.webp"
+   },
+   {
+    "src": "catalog/cars/4.webp"
+   },
+   {
+    "src": "catalog/cars/5.webp"
+   },
+   {
+    "src": "catalog/cars/6.webp"
+   }
+  ]
+ },
+ {
+  "id": "food",
+  "name": "Еда",
+  "items": [
+   {
+    "src": "catalog/food/1.webp"
+   },
+   {
+    "src": "catalog/food/2.webp"
+   },
+   {
+    "src": "catalog/food/3.webp"
+   },
+   {
+    "src": "catalog/food/4.webp"
+   },
+   {
+    "src": "catalog/food/5.webp"
+   },
+   {
+    "src": "catalog/food/6.webp"
+   }
+  ]
+ },
+ {
+  "id": "fantasy",
+  "name": "Фэнтези",
+  "items": [
+   {
+    "src": "catalog/fantasy/1.webp"
+   },
+   {
+    "src": "catalog/fantasy/2.webp"
+   },
+   {
+    "src": "catalog/fantasy/3.webp"
+   },
+   {
+    "src": "catalog/fantasy/4.webp"
+   },
+   {
+    "src": "catalog/fantasy/5.webp"
+   },
+   {
+    "src": "catalog/fantasy/6.webp"
+   }
+  ]
+ },
+ {
+  "id": "people",
+  "name": "Люди",
+  "items": [
+   {
+    "src": "catalog/people/1.webp"
+   },
+   {
+    "src": "catalog/people/2.webp"
+   },
+   {
+    "src": "catalog/people/3.webp"
+   },
+   {
+    "src": "catalog/people/4.webp"
+   },
+   {
+    "src": "catalog/people/5.webp"
+   },
+   {
+    "src": "catalog/people/6.webp"
+   }
+  ]
+ }
+]
