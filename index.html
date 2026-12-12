@@ -344,6 +344,48 @@
   input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--pink); }
   input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 1px 6px rgba(0,0,0,.3); }
 
+  /* ===================== обработка ===================== */
+  .pvbox {
+    border-radius: 20px; overflow: hidden; display: grid; place-items: center; height: 38vh; min-height: 220px; box-shadow: var(--shadow);
+    background: #fff conic-gradient(#e9e9ee 25%, #fff 0 50%, #e9e9ee 0 75%, #fff 0) 0 0 / 22px 22px;
+  }
+  .pvbox canvas { max-width: 100%; max-height: 100%; display: block; }
+  #look { padding-top: 14px; }
+  .seg.big button { padding: 11px 4px; font-size: 15px; }
+  .styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 4px; }
+  .st { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .st canvas {
+    width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 14px; background: #fff; border: 2.5px solid transparent;
+    box-shadow: var(--shadow); transition: border-color .2s;
+  }
+  .st.on { color: var(--pink); }
+  .st.on canvas { border-color: var(--pink); }
+  #look .prow { margin-top: 12px; }
+  #look .prow label { width: 118px; color: var(--text2); }
+  .lbl { font-size: 13.5px; color: var(--text2); margin: 14px 0 2px; }
+  .sw-row { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: var(--soft2); }
+  .sw-row b { font-size: 15px; font-weight: 600; }
+  .sw-row small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
+  .toggle { position: relative; width: 52px; height: 32px; flex: none; }
+  .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .toggle i { position: absolute; inset: 0; border-radius: 16px; background: var(--track); transition: background .2s; }
+  .toggle i::after {
+    content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,.3); transition: transform .2s;
+  }
+  .toggle input:checked + i { background: var(--pink); }
+  .toggle input:checked + i::after { transform: translateX(20px); }
+  .conv-foot { padding: 10px 16px calc(var(--sb) + 14px); }
+  .hdr .link { color: var(--pink); font-weight: 700; padding: 8px 4px; }
+  .pbody #look { padding-top: 0; }
+  .pbody .styles { margin-top: 10px; }
+  .pbody .st canvas { aspect-ratio: 16 / 9; }
+  .pbody .sw-row { display: none; }
+  #busyTxt {
+    position: fixed; left: 50%; top: calc(50% + 32px); transform: translateX(-50%); z-index: 70; display: none;
+    background: rgba(22,22,26,.9); color: #fff; padding: 8px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 600; white-space: nowrap;
+  }
+
   #toast {
     position: fixed; left: 50%; top: calc(var(--st) + 70px); z-index: 60; transform: translate(-50%, -8px);
     background: rgba(22,22,26,.9); color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 13.5px; font-weight: 600; opacity: 0;
@@ -420,6 +462,46 @@
     <div class="sec"><h2>О приложении</h2></div>
     <div class="about"><b>Срисовка</b> — бесплатно и без лимитов. Все картинки и рисунки хранятся только на твоём телефоне и никуда не отправляются.</div>
   </div>
+</section>
+
+<!-- ========================= ОБРАБОТКА ========================= -->
+<section class="screen" id="convert">
+  <div class="hdr center">
+    <button class="icon-btn" id="bConvBack"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="name">Обработка</div>
+    <button class="link" id="bConvNext">Далее</button>
+  </div>
+  <div class="scroll" style="padding-bottom:16px">
+    <div class="pvbox"><canvas id="pv"></canvas></div>
+    <div id="lookConvSlot">
+      <div id="look">
+        <div class="seg big" id="kindSeg"><button data-k="lines">Линии</button><button data-k="photo">Картина</button></div>
+        <div id="lineOpts">
+          <div class="styles" id="styles">
+            <button class="st" data-st="portrait"><canvas></canvas>Портрет</button>
+            <button class="st" data-st="general"><canvas></canvas>Обычный</button>
+            <button class="st" data-st="graphic"><canvas></canvas>Графика</button>
+          </div>
+          <div class="prow"><label>Количество линий</label><input type="range" id="sAmount" min="0" max="100"><output id="oAmount"></output></div>
+          <div class="prow"><label>Толщина линий</label><input type="range" id="sThick" min="0" max="10"><output id="oThick"></output></div>
+          <div class="lbl">Цвет линий</div>
+          <div class="colors" id="colors">
+            <button class="sw" data-c="#111111" style="background:#111"></button>
+            <button class="sw" data-c="#f2346e" style="background:#f2346e"></button>
+            <button class="sw" data-c="#1e7bff" style="background:#1e7bff"></button>
+            <button class="sw" data-c="#20c060" style="background:#20c060"></button>
+            <button class="sw" data-c="#ffb800" style="background:#ffb800"></button>
+            <button class="sw" data-c="#ffffff" style="background:#fff"></button>
+          </div>
+        </div>
+        <label class="sw-row">
+          <span><b>Убрать фон</b><small>Оставить только главное на фото</small></span>
+          <span class="toggle"><input type="checkbox" id="cutBg"><i></i></span>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div class="conv-foot"><button class="btn" id="bConvGo">Далее</button></div>
 </section>
 
 <!-- ========================= ВЫБОР СПОСОБА ========================= -->
@@ -517,23 +599,7 @@
             <div class="muted" id="zoomNote" style="margin-top:8px"></div>
           </div>
         </div>
-        <div class="tab" data-tab="lines">
-          <div class="seg" id="modes" style="margin-bottom:10px">
-            <button data-m="photo">Фото</button><button data-m="lines">Контур</button><button data-m="shade">Тени</button>
-          </div>
-          <div id="lineCtl">
-            <div class="prow"><label>Толщина</label><input type="range" id="sThick" min="0" max="12"><output id="oThick"></output></div>
-            <div class="prow"><label>Детали</label><input type="range" id="sDet" min="1" max="20"><output id="oDet"></output></div>
-            <div class="colors" id="colors">
-              <button class="sw" data-c="#111111" style="background:#111"></button>
-              <button class="sw" data-c="#f2346e" style="background:#f2346e"></button>
-              <button class="sw" data-c="#1e7bff" style="background:#1e7bff"></button>
-              <button class="sw" data-c="#20c060" style="background:#20c060"></button>
-              <button class="sw" data-c="#ffb800" style="background:#ffb800"></button>
-              <button class="sw" data-c="#ffffff" style="background:#fff"></button>
-            </div>
-          </div>
-        </div>
+        <div class="tab" data-tab="lines"><div id="lookDrawSlot"></div></div>
         <div class="tab" data-tab="more">
           <div class="tgl">
             <button class="tg" id="tMirror"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M9 7L4 17h5z"/><path d="M15 7l5 10h-5z"/></svg>Отразить</button>
@@ -547,7 +613,7 @@
     <div class="tabs">
       <button class="tb on" data-tab="opacity"><span class="tbi"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg></span>Прозрачность</button>
       <button class="tb" data-tab="scale"><span class="tbi"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3M8.5 11h5M11 8.5v5"/></svg></span>Масштаб</button>
-      <button class="tb" data-tab="lines"><span class="tbi"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l3.5-1 10-10a2.1 2.1 0 00-3-3l-10 10z"/></svg></span>Контур</button>
+      <button class="tb" data-tab="lines"><span class="tbi"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l3.5-1 10-10a2.1 2.1 0 00-3-3l-10 10z"/></svg></span>Рисунок</button>
       <button class="tb" data-tab="more"><span class="tbi"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span>Ещё</button>
       <button class="tb" id="tbTorch"><span class="tbi"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>Фонарик</button>
     </div>
@@ -620,6 +686,7 @@
 
 <div id="toast"></div>
 <div id="busy"></div>
+<div id="busyTxt"></div>
 <input type="file" id="fileGal" accept="image/*">
 <input type="file" id="fileCam" accept="image/*" capture="environment">
 <input type="file" id="fileAlbum" accept="image/*" capture="environment">
@@ -631,7 +698,7 @@
   const stage = $('stage'), cam = $('cam'), ov = $('ov'), octx = ov.getContext('2d');
 
   // ---------- настройки и статистика ----------
-  const S = Object.assign({ mode: 'lines', opacity: 70, thick: 3, detail: 7, color: '#111111', grid: false, mirror: false, light: false },
+  const S = Object.assign({ kind: 'lines', style: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, grid: false, mirror: false, light: false },
     JSON.parse(localStorage.getItem('srisovka.settings') || '{}'));
   const ST = Object.assign({ drawn: 0, ms: 0 }, JSON.parse(localStorage.getItem('srisovka.stats') || '{}'));
   const saveS = () => localStorage.setItem('srisovka.settings', JSON.stringify(S));
@@ -644,7 +711,10 @@
     const t = $('toast'); t.textContent = m; t.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
   }
-  const busy = (on) => { $('busy').style.display = on ? 'block' : 'none'; };
+  const busy = (on, txt) => {
+    $('busy').style.display = on ? 'block' : 'none';
+    $('busyTxt').style.display = on && txt ? 'block' : 'none'; $('busyTxt').textContent = txt || '';
+  };
 
   // ---------- хранилище (IndexedDB) ----------
   function idb() {
@@ -692,6 +762,8 @@
     document.querySelectorAll('.nav .nb').forEach((b) => b.classList.toggle('on', b.dataset.go === id));
     if (id === 'home') renderHome();
     if (id === 'profile') renderProfile();
+    if (id === 'convert') $('lookConvSlot').appendChild($('look'));
+    if (id === 'draw') $('lookDrawSlot').appendChild($('look'));
   }
   document.querySelectorAll('.nav .nb').forEach((b) => b.onclick = () => show(b.dataset.go));
 
@@ -714,7 +786,7 @@
       b.innerHTML = `<img src="${r.thumb}" alt=""><span class="x"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>`;
       b.onclick = async () => {
         if (editing) { await del('recent', r.id); renderHome(); return; }
-        r.t = Date.now(); put('recent', r); startWith(r.blob, false);
+        r.t = Date.now(); put('recent', r); openImage(r.blob, r);
       };
       grid.appendChild(b);
     }
@@ -733,7 +805,7 @@
   $('fnAlbum').onclick = () => { closeSheet('shFuncs'); show('profile'); };
 
   for (const id of ['fileGal', 'fileCam']) {
-    $(id).onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) startWith(f, true); };
+    $(id).onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) openImage(f, null); };
   }
 
   // ---------- текст в картинку ----------
@@ -749,13 +821,12 @@
     x.font = font;
     const lh = 150, pad = 60, w = Math.max(...lines.map((l) => x.measureText(l).width)) + pad * 2;
     c.width = Math.ceil(Math.max(400, w)); c.height = lines.length * lh + pad * 2;
-    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
     x.font = font; x.fillStyle = '#000'; x.textAlign = 'center'; x.textBaseline = 'middle';
     lines.forEach((l, i) => x.fillText(l, c.width / 2, pad + lh * i + lh / 2));
     const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
     closeSheet('shText'); $('txt').blur();
-    S.mode = 'shade'; saveS(); // буквы цветом, фон прозрачный
-    startWith(blob, true);
+    S.kind = 'photo'; saveS(); // буквы как есть, фон прозрачный
+    openImage(blob, null);
   };
 
   // ---------- профиль и альбом ----------
@@ -795,9 +866,32 @@
   $('vClose').onclick = () => $('viewer').classList.remove('show');
   $('vDel').onclick = async () => { if (viewing) await del('album', viewing.id); $('viewer').classList.remove('show'); renderProfile(); };
 
+  // ---------- открыть картинку → обработка ----------
+  let cur = null; // { rec, blob, cut, base, small }
+  async function openImage(blob, rec) {
+    busy(true);
+    try {
+      if (!rec) {
+        const img = await loadImg(blob);
+        rec = { id: 'r' + Date.now(), t: Date.now(), blob, thumb: thumb(img) };
+        await put('recent', rec); trimRecent();
+      }
+      cur = { rec, blob, cut: rec.cut || null };
+      if (S.cutBg && !cur.cut) S.cutBg = false;
+      await buildCur();
+      show('convert'); syncLookUI(); refresh(true);
+    } catch (e) { toast('Не получилось открыть картинку'); }
+    busy(false);
+  }
+  async function buildCur() {
+    const img = await loadImg(S.cutBg && cur.cut ? cur.cut : cur.blob);
+    cur.base = makeBase(img, 1400); cur.small = makeBase(img, 240);
+  }
+  $('bConvBack').onclick = () => show('home');
+  $('bConvNext').onclick = $('bConvGo').onclick = () => showMode();
+
   // ---------- выбор способа ----------
-  let pendingBlob = null, pendingNew = false, pickedMode = S.light ? 'screen' : 'camera';
-  async function startWith(blob, isNew) { pendingBlob = blob; pendingNew = isNew; showMode(); }
+  let pickedMode = S.light ? 'screen' : 'camera';
   function showMode() {
     show('mode');
     const cards = [...document.querySelectorAll('.mcard')];
@@ -820,18 +914,12 @@
     pickedMode = cards[best].dataset.mode;
     cards.forEach((c, i) => c.classList.toggle('on', i === best));
   }, { passive: true });
-  $('bModeBack').onclick = () => show('home');
-  $('bContinue').onclick = async () => {
-    if (!pendingBlob) { show('home'); return; }
-    busy(true);
-    try {
-      const img = await loadImg(pendingBlob);
-      if (pendingNew) { await put('recent', { id: 'r' + Date.now(), t: Date.now(), blob: pendingBlob, thumb: thumb(img) }); trimRecent(); pendingNew = false; }
-      S.light = pickedMode === 'screen'; saveS();
-      prepare(img); resetT(); ov.width = 0;
-      enterDraw(); render(); fitBase();
-    } catch (e) { toast('Не получилось открыть картинку'); }
-    busy(false);
+  $('bModeBack').onclick = () => { show('convert'); refresh(true); };
+  $('bContinue').onclick = () => {
+    if (!cur) { show('home'); return; }
+    S.light = pickedMode === 'screen'; saveS();
+    resetT(); ov.width = 0;
+    enterDraw(); refresh(); fitBase();
   };
   async function trimRecent() { const l = await all('recent'); for (const r of l.slice(30)) await del('recent', r.id); }
 
@@ -893,7 +981,7 @@
     locked = false; $('bLock').classList.remove('on');
     $('draw').classList.remove('clean'); $('bEye').classList.remove('on');
   }
-  $('bDrawBack').onclick = () => { leaveDraw(); show('home'); };
+  $('bDrawBack').onclick = () => { leaveDraw(); show('convert'); refresh(true); };
   $('bFinish').onclick = () => { ST.drawn++; leaveDraw(); saveST(); show('home'); openSheet('shFinish'); };
   $('bFinPhoto').onclick = () => { closeSheet('shFinish'); $('fileAlbum').click(); };
   $('bFinSkip').onclick = () => closeSheet('shFinish');
@@ -918,7 +1006,7 @@
   $('bReset').onclick = () => { resetT(); toast('По центру'); };
   $('bEye').onclick = () => { const c = $('draw').classList.toggle('clean'); $('bEye').classList.toggle('on', c); };
   $('tMirror').onclick = () => { S.mirror = !S.mirror; saveS(); syncDrawUI(); applyT(); };
-  $('tGrid').onclick = () => { S.grid = !S.grid; saveS(); syncDrawUI(); scheduleRender(0); };
+  $('tGrid').onclick = () => { S.grid = !S.grid; saveS(); syncDrawUI(); refresh(); };
   $('tRot90').onclick = () => { T.r += Math.PI / 2; applyT(); };
   $('tLight').onclick = () => {
     S.light = !S.light; saveS(); syncDrawUI(); stage.classList.toggle('light', S.light);
@@ -927,15 +1015,37 @@
   };
 
   function syncDrawUI() {
-    document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.m === S.mode));
-    $('lineCtl').style.display = S.mode === 'photo' ? 'none' : '';
-    document.querySelectorAll('.sw').forEach((s) => s.classList.toggle('on', s.dataset.c === S.color));
     $('tMirror').classList.toggle('on', S.mirror);
     $('tGrid').classList.toggle('on', S.grid);
     $('tLight').classList.toggle('on', S.light);
+    syncLookUI();
   }
-  $('modes').onclick = (e) => { const m = e.target.dataset && e.target.dataset.m; if (!m) return; S.mode = m; saveS(); syncDrawUI(); scheduleRender(0); };
-  $('colors').onclick = (e) => { const c = e.target.dataset && e.target.dataset.c; if (!c) return; S.color = c; saveS(); syncDrawUI(); scheduleRender(0); };
+  function syncLookUI() {
+    document.querySelectorAll('#kindSeg button').forEach((b) => b.classList.toggle('on', b.dataset.k === S.kind));
+    $('lineOpts').style.display = S.kind === 'lines' ? '' : 'none';
+    document.querySelectorAll('#styles .st').forEach((b) => b.classList.toggle('on', b.dataset.st === S.style));
+    document.querySelectorAll('.sw').forEach((x) => x.classList.toggle('on', x.dataset.c === S.color));
+    $('cutBg').checked = !!S.cutBg;
+  }
+  $('kindSeg').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.kind = b.dataset.k; saveS(); syncLookUI(); refresh(true); };
+  $('styles').onclick = (e) => { const b = e.target.closest('.st'); if (!b) return; S.style = b.dataset.st; saveS(); syncLookUI(); refresh(); };
+  $('colors').onclick = (e) => { const c = e.target.dataset && e.target.dataset.c; if (!c) return; S.color = c; saveS(); syncLookUI(); refresh(true); };
+  $('cutBg').onchange = async () => {
+    if (!cur) return;
+    const want = $('cutBg').checked;
+    if (want && !cur.cut) {
+      try {
+        busy(true, 'Убираю фон…');
+        cur.cut = await removeBg(cur.blob);
+        cur.rec.cut = cur.cut; put('recent', cur.rec);
+      } catch (err) {
+        busy(false); $('cutBg').checked = false;
+        toast(navigator.onLine ? 'Не получилось убрать фон' : 'Первый раз нужен интернет', 2600); return;
+      }
+    }
+    S.cutBg = want; saveS();
+    busy(true); await buildCur(); busy(false); refresh(true);
+  };
 
   function paintRange(el) { el.style.setProperty('--p', (el.value - el.min) / (el.max - el.min) * 100 + '%'); }
   function bindSlider(id, key, outId, onChange) {
@@ -946,35 +1056,69 @@
     el.addEventListener('change', saveS);
   }
   bindSlider('sOp', 'opacity', null, () => { ov.style.opacity = S.opacity / 100; });
-  bindSlider('sThick', 'thick', 'oThick', () => scheduleRender());
-  bindSlider('sDet', 'detail', 'oDet', () => scheduleRender());
+  bindSlider('sAmount', 'amount', 'oAmount', () => refresh(true));
+  bindSlider('sThick', 'thick', 'oThick', () => refresh(true));
+
+  // ---------- убрать фон (модель скачивается один раз, дальше работает без интернета) ----------
+  let bgLib = null;
+  async function removeBg(blob) {
+    if (!bgLib) bgLib = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
+    return bgLib.removeBackground(blob, {
+      model: 'isnet_quint8',
+      output: { format: 'image/png' },
+      progress: (key, done, total) => {
+        if (key.startsWith('fetch') && total) busy(true, 'Загружаю модель… ' + Math.round(done / total * 100) + '%');
+        else if (key.startsWith('compute')) busy(true, 'Убираю фон…');
+      },
+    });
+  }
   $('sScale').addEventListener('input', () => { T.s = $('sScale').value / 100; applyT(false); });
   $('sRot').addEventListener('input', () => { T.r = $('sRot').value * Math.PI / 180; applyT(false); });
 
   // ---------- обработка картинки ----------
-  const MAX = 1400;
-  let base = null;
-  function prepare(img) {
+  function makeBase(img, MAXS) {
     let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-    const k = Math.min(1, MAX / Math.max(w, h));
+    const k = Math.min(1, MAXS / Math.max(w, h));
     w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d', { willReadFrequently: true });
-    x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+    x.drawImage(img, 0, 0, w, h);
     const rgba = x.getImageData(0, 0, w, h).data;
     const n = w * h, gray = new Float32Array(n);
-    for (let i = 0, j = 0; i < n; i++, j += 4) gray[i] = 0.299 * rgba[j] + 0.587 * rgba[j + 1] + 0.114 * rgba[j + 2];
-    const g = boxBlur(boxBlur(gray, w, h, 1), w, h, 1);
-    const mag = new Float32Array(n);
-    for (let y = 1; y < h - 1; y++) for (let xx = 1; xx < w - 1; xx++) {
-      const i = y * w + xx;
-      const a = g[i - w - 1], b = g[i - w], cc = g[i - w + 1], d = g[i - 1], f = g[i + 1], gg = g[i + w - 1], hh = g[i + w], ii = g[i + w + 1];
-      const gx = (cc + 2 * f + ii) - (a + 2 * d + gg), gy = (gg + 2 * hh + ii) - (a + 2 * b + cc);
-      mag[i] = Math.sqrt(gx * gx + gy * gy);
+    for (let i = 0, j = 0; i < n; i++, j += 4) {
+      const a = rgba[j + 3] / 255;
+      gray[i] = (0.299 * rgba[j] + 0.587 * rgba[j + 1] + 0.114 * rgba[j + 2]) * a + 255 * (1 - a); // прозрачное = белое
     }
-    const bg = boxBlur(boxBlur(gray, w, h, 12), w, h, 12), dark = new Float32Array(n);
-    for (let i = 0; i < n; i++) dark[i] = Math.max(0, bg[i] - gray[i]) + Math.max(0, 200 - gray[i]) * 0.35;
-    base = { w, h, rgba, mag, dark, magHist: hist(mag), darkHist: hist(dark) };
+    return { w, h, rgba, gray, maps: {} };
+  }
+  // карта «силы линии» для каждого стиля (считается один раз)
+  function getMap(b, style) {
+    if (b.maps[style]) return b.maps[style];
+    const { w, h, gray } = b, n = w * h, u = Math.max(w, h);
+    let v;
+    if (style === 'graphic') {
+      const g = boxBlur(boxBlur(gray, w, h, 1), w, h, 1);
+      v = new Float32Array(n);
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x;
+        const a = g[i - w - 1], bb = g[i - w], c = g[i - w + 1], d = g[i - 1], f = g[i + 1], gg = g[i + w - 1], hh = g[i + w], ii = g[i + w + 1];
+        const gx = (c + 2 * f + ii) - (a + 2 * d + gg), gy = (gg + 2 * hh + ii) - (a + 2 * bb + c);
+        v[i] = Math.sqrt(gx * gx + gy * gy);
+      }
+    } else {
+      // карандашный набросок: яркость делим на размытый негатив («осветление основы»)
+      const portrait = style === 'portrait';
+      const pre = portrait ? Math.max(1, Math.round(u / 400)) : 1;
+      let g = boxBlur(gray, w, h, pre);
+      if (portrait) g = boxBlur(g, w, h, pre);
+      const rb = Math.max(2, Math.round(u / (portrait ? 120 : 200)));
+      const inv = new Float32Array(n);
+      for (let i = 0; i < n; i++) inv[i] = 255 - g[i];
+      const bl = boxBlur(boxBlur(inv, w, h, rb), w, h, rb);
+      v = new Float32Array(n);
+      for (let i = 0; i < n; i++) v[i] = 255 - Math.min(255, g[i] * 255 / Math.max(1, 255 - bl[i]));
+    }
+    return (b.maps[style] = { v, H: hist(v) });
   }
   function boxBlur(src, w, h, r) {
     const tmp = new Float32Array(w * h), out = new Float32Array(w * h), d = 2 * r + 1;
@@ -1001,63 +1145,79 @@
     for (let b = H.hh.length - 1; b >= 0; b--) { acc += H.hh[b]; if (acc >= want) return (b / (H.hh.length - 1)) * H.mx; }
     return 0;
   }
-  function dilate(mask, w, h, r) {
-    if (r <= 0) return mask;
+  // утолщение: максимум по окну (работает и для мягких линий)
+  function maxFilter(a, w, h, r) {
+    if (r <= 0) return a;
     const tmp = new Uint8Array(w * h), out = new Uint8Array(w * h);
     for (let y = 0; y < h; y++) {
-      const o = y * w; let cnt = 0;
-      for (let x = 0; x <= Math.min(w - 1, r); x++) cnt += mask[o + x];
-      for (let x = 0; x < w; x++) { tmp[o + x] = cnt > 0 ? 1 : 0; if (x + r + 1 < w) cnt += mask[o + x + r + 1]; if (x - r >= 0) cnt -= mask[o + x - r]; }
+      const o = y * w;
+      for (let x = 0; x < w; x++) {
+        let m = 0; const x0 = Math.max(0, x - r), x1 = Math.min(w - 1, x + r);
+        for (let k = x0; k <= x1; k++) { const v = a[o + k]; if (v > m) { m = v; if (m === 255) break; } }
+        tmp[o + x] = m;
+      }
     }
-    for (let x = 0; x < w; x++) {
-      let cnt = 0;
-      for (let y = 0; y <= Math.min(h - 1, r); y++) cnt += tmp[y * w + x];
-      for (let y = 0; y < h; y++) { out[y * w + x] = cnt > 0 ? 1 : 0; if (y + r + 1 < h) cnt += tmp[(y + r + 1) * w + x]; if (y - r >= 0) cnt -= tmp[(y - r) * w + x]; }
+    for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) {
+      let m = 0; const y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r);
+      for (let k = y0; k <= y1; k++) { const v = tmp[k * w + x]; if (v > m) { m = v; if (m === 255) break; } }
+      out[y * w + x] = m;
     }
     return out;
   }
-  function despeckle(mask, w, h) {
+  function despeckle(a, w, h) {
     const out = new Uint8Array(w * h);
     for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-      const i = y * w + x; if (!mask[i]) continue;
-      if (mask[i - w - 1] + mask[i - w] + mask[i - w + 1] + mask[i - 1] + mask[i + 1] + mask[i + w - 1] + mask[i + w] + mask[i + w + 1] >= 2) out[i] = 1;
+      const i = y * w + x; if (!a[i]) continue;
+      const s = (a[i - w - 1] > 0) + (a[i - w] > 0) + (a[i - w + 1] > 0) + (a[i - 1] > 0) + (a[i + 1] > 0) + (a[i + w - 1] > 0) + (a[i + w] > 0) + (a[i + w + 1] > 0);
+      if (s >= 2) out[i] = a[i];
     }
     return out;
   }
   const hexRgb = (hx) => { const v = parseInt(hx.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
 
-  function render() {
-    if (!base) return;
-    const { w, h, rgba } = base, n = w * h, scale = Math.max(1, Math.round(w / 700));
-    if (ov.width !== w || ov.height !== h) { ov.width = w; ov.height = h; fitBase(); }
-    const out = octx.createImageData(w, h), o = out.data;
-    if (S.mode === 'photo') o.set(rgba);
+  function renderTo(canvas, b, opt = {}) {
+    const { w, h, rgba } = b, n = w * h, sc = Math.max(0.35, w / 700);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const ctx = canvas.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
+    if (S.kind === 'photo') o.set(rgba);
     else {
-      let mask = new Uint8Array(n);
-      if (S.mode === 'lines') {
-        const t = Math.max(thresholdFor(base.magHist, 0.012 + S.detail * 0.009), 34 - S.detail), m = base.mag;
-        for (let i = 0; i < n; i++) mask[i] = m[i] > t ? 1 : 0;
-        mask = dilate(despeckle(mask, w, h), w, h, Math.round(S.thick * scale * 0.7));
+      const style = opt.style || S.style, A = S.amount, map = getMap(b, style), v = map.v;
+      let al = new Uint8Array(n);
+      if (style === 'graphic') {
+        const t = Math.max(thresholdFor(map.H, 0.01 + A * 0.0018), 34 - A * 0.2);
+        for (let i = 0; i < n; i++) al[i] = v[i] > t ? 255 : 0;
+        al = maxFilter(despeckle(al, w, h), w, h, Math.round(S.thick * sc * 0.8));
       } else {
-        const t = Math.max(thresholdFor(base.darkHist, 0.02 + S.detail * 0.016), 14), d = base.dark;
-        for (let i = 0; i < n; i++) mask[i] = d[i] > t ? 1 : 0;
-        mask = dilate(despeckle(mask, w, h), w, h, Math.round(S.thick * scale * 0.5));
+        const t = Math.max(thresholdFor(map.H, 0.01 + A * 0.0024), 2.5), t0 = t * 0.55, k = 255 / Math.max(6, t * 2.6); // мягкий карандаш
+        for (let i = 0; i < n; i++) { const x = (v[i] - t0) * k; al[i] = x <= 0 ? 0 : x >= 255 ? 255 : x; }
+        al = maxFilter(al, w, h, Math.round(S.thick * sc * 0.6));
       }
-      const [r, g, b] = hexRgb(S.color);
-      for (let i = 0, j = 0; i < n; i++, j += 4) if (mask[i]) { o[j] = r; o[j + 1] = g; o[j + 2] = b; o[j + 3] = 255; }
+      const [r, g, bl] = hexRgb(S.color);
+      for (let i = 0, j = 0; i < n; i++, j += 4) if (al[i]) { o[j] = r; o[j + 1] = g; o[j + 2] = bl; o[j + 3] = al[i]; }
     }
-    octx.putImageData(out, 0, 0);
-    if (S.grid) {
+    ctx.putImageData(out, 0, 0);
+    if (opt.grid && S.grid) {
       const step = Math.max(w, h) / 8;
-      octx.save(); octx.strokeStyle = 'rgba(242,52,110,.75)'; octx.lineWidth = Math.max(1.5, w / 500); octx.beginPath();
-      for (let x = step; x < w; x += step) { octx.moveTo(x, 0); octx.lineTo(x, h); }
-      for (let y = step; y < h; y += step) { octx.moveTo(0, y); octx.lineTo(w, y); }
-      octx.stroke(); octx.restore();
+      ctx.save(); ctx.strokeStyle = 'rgba(242,52,110,.75)'; ctx.lineWidth = Math.max(1.5, w / 500); ctx.beginPath();
+      for (let x = step; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+      for (let y = step; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+      ctx.stroke(); ctx.restore();
     }
-    ov.style.opacity = S.opacity / 100;
   }
-  let renderTimer = null;
-  function scheduleRender(delay = 60) { clearTimeout(renderTimer); renderTimer = setTimeout(() => requestAnimationFrame(render), delay); }
+  // перерисовать то, что сейчас на экране (с небольшой задержкой, чтобы ползунки не тормозили)
+  let rTimer = null;
+  function refresh(withThumbs) {
+    clearTimeout(rTimer);
+    rTimer = setTimeout(() => requestAnimationFrame(() => {
+      if (!cur) return;
+      if (current === 'draw') {
+        const first = !ov.width;
+        renderTo(ov, cur.base, { grid: true }); ov.style.opacity = S.opacity / 100;
+        if (first) fitBase();
+      } else renderTo($('pv'), cur.base);
+      if (withThumbs !== false) document.querySelectorAll('#styles .st').forEach((b) => renderTo(b.querySelector('canvas'), cur.small, { style: b.dataset.st }));
+    }), 50);
+  }
 
   // ---------- положение и жесты ----------
   function fitBase() {
