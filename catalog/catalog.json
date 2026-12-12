@@ -4,22 +4,76 @@
   "name": "Для начинающих",
   "items": [
    {
-    "src": "catalog/easy/1.webp"
+    "src": "catalog/easy/1.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/easy/2.webp"
+    "src": "catalog/easy/2.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/easy/3.webp"
+    "src": "catalog/easy/3.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/easy/4.webp"
+    "src": "catalog/easy/4.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/easy/5.webp"
+    "src": "catalog/easy/5.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/easy/6.webp"
+    "src": "catalog/easy/6.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/easy/7.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/easy/8.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/easy/10.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/easy/11.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/easy/12.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/easy/14.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/easy/15.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/easy/16.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/easy/17.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/easy/18.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/easy/9.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/easy/13.webp",
+    "lv": "hard"
    }
   ]
  },
@@ -28,22 +82,68 @@
   "name": "Аниме",
   "items": [
    {
-    "src": "catalog/anime/1.webp"
+    "src": "catalog/anime/7.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/anime/2.webp"
+    "src": "catalog/anime/8.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/anime/3.webp"
+    "src": "catalog/anime/9.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/anime/4.webp"
+    "src": "catalog/anime/10.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/anime/5.webp"
+    "src": "catalog/anime/11.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/anime/6.webp"
+    "src": "catalog/anime/12.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/anime/13.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anime/14.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anime/15.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anime/16.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anime/1.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anime/2.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anime/3.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anime/4.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anime/5.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anime/6.webp",
+    "lv": "hard"
    }
   ]
  },
@@ -52,22 +152,68 @@
   "name": "Космос",
   "items": [
    {
-    "src": "catalog/space/1.webp"
+    "src": "catalog/space/7.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/space/2.webp"
+    "src": "catalog/space/8.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/space/3.webp"
+    "src": "catalog/space/9.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/space/4.webp"
+    "src": "catalog/space/10.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/space/5.webp"
+    "src": "catalog/space/11.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/space/6.webp"
+    "src": "catalog/space/12.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/space/13.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/space/1.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/space/2.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/space/3.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/space/4.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/space/5.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/space/6.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/space/14.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/space/15.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/space/16.webp",
+    "lv": "hard"
    }
   ]
  },
@@ -76,22 +222,68 @@
   "name": "Природа",
   "items": [
    {
-    "src": "catalog/nature/1.webp"
+    "src": "catalog/nature/7.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/nature/2.webp"
+    "src": "catalog/nature/8.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/nature/3.webp"
+    "src": "catalog/nature/9.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/nature/4.webp"
+    "src": "catalog/nature/10.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/nature/5.webp"
+    "src": "catalog/nature/11.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/nature/6.webp"
+    "src": "catalog/nature/12.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/nature/13.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/nature/14.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/nature/15.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/nature/1.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/nature/2.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/nature/3.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/nature/4.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/nature/5.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/nature/6.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/nature/16.webp",
+    "lv": "hard"
    }
   ]
  },
@@ -100,22 +292,68 @@
   "name": "Анатомия",
   "items": [
    {
-    "src": "catalog/anatomy/1.webp"
+    "src": "catalog/anatomy/7.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/anatomy/2.webp"
+    "src": "catalog/anatomy/8.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/anatomy/3.webp"
+    "src": "catalog/anatomy/9.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/anatomy/4.webp"
+    "src": "catalog/anatomy/10.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/anatomy/5.webp"
+    "src": "catalog/anatomy/11.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/anatomy/6.webp"
+    "src": "catalog/anatomy/12.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/anatomy/13.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anatomy/14.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anatomy/15.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anatomy/16.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anatomy/1.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anatomy/2.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anatomy/3.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anatomy/4.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anatomy/5.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anatomy/6.webp",
+    "lv": "hard"
    }
   ]
  },
@@ -124,22 +362,76 @@
   "name": "Животные",
   "items": [
    {
-    "src": "catalog/animals/1.webp"
+    "src": "catalog/animals/7.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/animals/2.webp"
+    "src": "catalog/animals/8.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/animals/3.webp"
+    "src": "catalog/animals/9.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/animals/4.webp"
+    "src": "catalog/animals/10.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/animals/5.webp"
+    "src": "catalog/animals/11.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/animals/6.webp"
+    "src": "catalog/animals/12.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/animals/13.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/animals/14.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/animals/15.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/animals/16.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/animals/17.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/animals/18.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/animals/1.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/animals/2.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/animals/3.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/animals/4.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/animals/5.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/animals/6.webp",
+    "lv": "hard"
    }
   ]
  },
@@ -148,22 +440,52 @@
   "name": "Милое",
   "items": [
    {
-    "src": "catalog/cute/1.webp"
+    "src": "catalog/cute/7.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/cute/2.webp"
+    "src": "catalog/cute/8.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/cute/3.webp"
+    "src": "catalog/cute/9.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/cute/4.webp"
+    "src": "catalog/cute/10.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/cute/5.webp"
+    "src": "catalog/cute/11.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/cute/6.webp"
+    "src": "catalog/cute/12.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/cute/1.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/cute/2.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/cute/3.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/cute/4.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/cute/5.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/cute/6.webp",
+    "lv": "medium"
    }
   ]
  },
@@ -172,22 +494,68 @@
   "name": "Машины",
   "items": [
    {
-    "src": "catalog/cars/1.webp"
+    "src": "catalog/cars/7.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/cars/2.webp"
+    "src": "catalog/cars/8.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/cars/3.webp"
+    "src": "catalog/cars/9.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/cars/4.webp"
+    "src": "catalog/cars/11.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/cars/5.webp"
+    "src": "catalog/cars/12.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/cars/6.webp"
+    "src": "catalog/cars/10.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/cars/13.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/cars/14.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/cars/15.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/cars/16.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/cars/1.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/cars/2.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/cars/3.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/cars/4.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/cars/5.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/cars/6.webp",
+    "lv": "hard"
    }
   ]
  },
@@ -196,22 +564,52 @@
   "name": "Еда",
   "items": [
    {
-    "src": "catalog/food/1.webp"
+    "src": "catalog/food/7.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/food/2.webp"
+    "src": "catalog/food/8.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/food/3.webp"
+    "src": "catalog/food/9.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/food/4.webp"
+    "src": "catalog/food/10.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/food/5.webp"
+    "src": "catalog/food/11.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/food/6.webp"
+    "src": "catalog/food/12.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/food/1.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/food/2.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/food/3.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/food/4.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/food/5.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/food/6.webp",
+    "lv": "medium"
    }
   ]
  },
@@ -220,22 +618,68 @@
   "name": "Фэнтези",
   "items": [
    {
-    "src": "catalog/fantasy/1.webp"
+    "src": "catalog/fantasy/7.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/fantasy/2.webp"
+    "src": "catalog/fantasy/8.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/fantasy/3.webp"
+    "src": "catalog/fantasy/9.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/fantasy/4.webp"
+    "src": "catalog/fantasy/10.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/fantasy/5.webp"
+    "src": "catalog/fantasy/11.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/fantasy/6.webp"
+    "src": "catalog/fantasy/12.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/fantasy/13.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/fantasy/14.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/fantasy/15.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/fantasy/16.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/fantasy/1.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/fantasy/2.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/fantasy/3.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/fantasy/4.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/fantasy/5.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/fantasy/6.webp",
+    "lv": "hard"
    }
   ]
  },
@@ -244,22 +688,384 @@
   "name": "Люди",
   "items": [
    {
-    "src": "catalog/people/1.webp"
+    "src": "catalog/people/7.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/people/2.webp"
+    "src": "catalog/people/8.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/people/3.webp"
+    "src": "catalog/people/9.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/people/4.webp"
+    "src": "catalog/people/10.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/people/5.webp"
+    "src": "catalog/people/11.webp",
+    "lv": "easy"
    },
    {
-    "src": "catalog/people/6.webp"
+    "src": "catalog/people/13.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/people/14.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/people/15.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/people/16.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/people/1.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/people/2.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/people/3.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/people/4.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/people/5.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/people/6.webp",
+    "lv": "hard"
+   }
+  ]
+ },
+ {
+  "id": "sea",
+  "name": "Море",
+  "items": [
+   {
+    "src": "catalog/sea/1.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/sea/2.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/sea/3.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/sea/4.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/sea/5.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/sea/6.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/sea/7.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/sea/8.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/sea/9.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/sea/10.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/sea/11.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/sea/12.webp",
+    "lv": "hard"
+   }
+  ]
+ },
+ {
+  "id": "dino",
+  "name": "Динозавры",
+  "items": [
+   {
+    "src": "catalog/dino/1.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/dino/2.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/dino/3.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/dino/4.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/dino/5.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/dino/6.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/dino/7.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/dino/8.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/dino/9.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/dino/10.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/dino/11.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/dino/12.webp",
+    "lv": "hard"
+   }
+  ]
+ },
+ {
+  "id": "robots",
+  "name": "Роботы и игры",
+  "items": [
+   {
+    "src": "catalog/robots/1.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/robots/2.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/robots/3.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/robots/4.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/robots/5.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/robots/6.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/robots/7.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/robots/8.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/robots/9.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/robots/10.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/robots/11.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/robots/12.webp",
+    "lv": "hard"
+   }
+  ]
+ },
+ {
+  "id": "holiday",
+  "name": "Праздники",
+  "items": [
+   {
+    "src": "catalog/holiday/1.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/holiday/2.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/holiday/3.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/holiday/4.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/holiday/5.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/holiday/6.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/holiday/7.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/holiday/8.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/holiday/10.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/holiday/9.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/holiday/11.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/holiday/12.webp",
+    "lv": "hard"
+   }
+  ]
+ },
+ {
+  "id": "sport",
+  "name": "Спорт",
+  "items": [
+   {
+    "src": "catalog/sport/1.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/sport/2.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/sport/3.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/sport/4.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/sport/6.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/sport/7.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/sport/8.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/sport/9.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/sport/10.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/sport/11.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/sport/12.webp",
+    "lv": "hard"
+   }
+  ]
+ },
+ {
+  "id": "flowers",
+  "name": "Цветы",
+  "items": [
+   {
+    "src": "catalog/flowers/1.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/flowers/2.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/flowers/3.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/flowers/4.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/flowers/5.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/flowers/6.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/flowers/7.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/flowers/8.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/flowers/9.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/flowers/10.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/flowers/11.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/flowers/12.webp",
+    "lv": "hard"
    }
   ]
  }

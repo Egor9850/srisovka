@@ -28,48 +28,126 @@ SKETCH = ("detailed graphite pencil drawing, realistic sketch study, clean white
 NEG = ("text, watermark, signature, letters, frame, border, blurry, photo, messy, noise, cropped, pencil, pen, hand holding, "
        "art supplies, gray background, colored background, shadow, multiple objects")
 
+EASY = ("very simple minimalist cartoon doodle, few thick bold black outlines, big simple shapes, "
+        "easy drawing for beginners, children's drawing lesson, pure white background, centered, "
+        "no shading, no small details, no color, lots of empty white space")
+MED = ("simple cartoon line drawing, clean black outlines, moderate detail, pure white background, centered, "
+       "no shading, no color, coloring page")
+SPACE_LINE = ("simple kids coloring book page, thin black outlines only on pure white, white sky, "
+              "no filled black areas, no night sky, no shading")
+
+# раздел: (id, название, [(уровень, стиль, сюжет), ...]) — порядок не менять: номер файла = позиция
+def L(level, style, *subjects):
+    return [(level, style, x) for x in subjects]
+
 CATS = [
-    ("easy", "Для начинающих", LINE, [
-        "a simple five pointed star with a happy face", "a simple heart", "a simple daisy flower",
-        "a smiling sun", "a small simple house with a tree", "a simple apple with a leaf",
-    ]),
-    ("anime", "Аниме", LINE, [
-        "anime girl portrait with long hair and big eyes", "anime boy with a sword, dynamic pose",
-        "chibi anime girl with cat ears", "anime girl with school uniform waving",
-        "anime fox spirit girl with tails", "anime boy portrait with headphones",
-    ]),
-    ("space", "Космос", "simple kids coloring book page, thin black outlines only on pure white, white sky, no filled black areas, no night sky, no shading", [
-        "astronaut floating in space with stars", "planet saturn with rings and stars", "retro rocket launching",
-        "flying saucer ufo", "crescent moon with stars and clouds", "cute alien waving",
-    ]),
-    ("nature", "Природа", LINE, [
-        "mountain landscape with pine trees and a lake", "big old oak tree", "waterfall in a forest",
-        "sunflower", "lighthouse on rocks by the sea", "mushrooms in the grass",
-    ]),
-    ("anatomy", "Анатомия", SKETCH, [
-        "human eye", "human hand, open palm", "lips", "human nose, side view", "human skull", "human ear",
-    ]),
-    ("animals", "Животные", LINE, [
-        "sitting cat", "happy puppy dog", "fox", "lion head with mane", "owl on a branch", "running horse",
-    ]),
-    ("cute", "Милое", CUTE, [
-        "kawaii bunny", "kawaii avocado", "kawaii teddy bear", "kawaii cupcake", "baby dragon", "kawaii panda",
-    ]),
-    ("cars", "Машины", LINE, [
-        "sports car side view", "motorcycle", "tractor", "classic vintage car", "big truck", "bicycle",
-    ]),
-    ("food", "Еда", CUTE, [
-        "donut with sprinkles", "ice cream cone", "slice of cake", "cup of coffee", "burger", "bowl of fruits",
-    ]),
-    ("fantasy", "Фэнтези", LINE, [
-        "dragon with spread wings", "fairy tale castle", "unicorn", "wizard with a staff", "phoenix bird",
-        "magic potion bottles",
-    ]),
-    ("people", "Люди", SKETCH, [
-        "portrait of a young woman", "portrait of an old man with a beard", "ballerina dancing",
-        "skateboarder jumping", "musician playing guitar", "face in profile",
-    ]),
+    ("easy", "Для начинающих",
+     L("easy", LINE, "a simple five pointed star with a happy face", "a simple heart", "a simple daisy flower",
+       "a smiling sun", "a small simple house with a tree", "a simple apple with a leaf")
+     + L("easy", EASY, "a smiling cloud", "a simple balloon", "a simple fish", "a cute snail", "a simple umbrella",
+         "a cupcake", "a simple boat on waves", "a happy smiling face emoji", "a simple butterfly", "a simple tulip",
+         "a simple car", "a simple ice cream cone")),
+    ("anime", "Аниме",
+     L("hard", LINE, "anime girl portrait with long hair and big eyes", "anime boy with a sword, dynamic pose",
+       "chibi anime girl with cat ears", "anime girl with school uniform waving",
+       "anime fox spirit girl with tails", "anime boy portrait with headphones")
+     + L("easy", EASY, "simple chibi anime girl face with big eyes", "simple chibi anime boy face",
+         "simple anime eyes", "simple chibi cat girl", "simple chibi ninja", "simple kawaii anime girl smiling")
+     + L("medium", MED, "chibi anime girl full body", "chibi anime boy with backpack", "anime girl side profile",
+         "chibi anime witch with hat")),
+    ("space", "Космос",
+     L("hard", SPACE_LINE, "astronaut floating in space with stars", "planet saturn with rings and stars",
+       "retro rocket launching", "flying saucer ufo", "crescent moon with stars and clouds", "cute alien waving")
+     + L("easy", EASY, "a simple rocket", "a simple planet with a ring", "a simple crescent moon with a face",
+         "a simple star", "a simple ufo", "a cute simple alien")
+     + L("medium", MED, "cute astronaut", "a rocket flying past planets", "a cute robot in space", "a comet")),
+    ("nature", "Природа",
+     L("hard", LINE, "mountain landscape with pine trees and a lake", "big old oak tree", "waterfall in a forest",
+       "sunflower", "lighthouse on rocks by the sea", "mushrooms in the grass")
+     + L("easy", EASY, "a simple tree", "a simple mountain with a sun", "a simple mushroom", "a simple leaf",
+         "a simple cactus in a pot", "a simple rainbow with clouds")
+     + L("medium", MED, "a palm tree on an island", "a flower in a pot", "a pine tree", "a little house in the hills")),
+    ("anatomy", "Анатомия",
+     L("hard", SKETCH, "human eye", "human hand, open palm", "lips", "human nose, side view", "human skull", "human ear")
+     + L("easy", EASY, "a simple cartoon eye", "simple cartoon lips", "a simple cartoon hand waving",
+         "a simple cartoon nose", "a simple cartoon face front view", "a simple stick figure running")
+     + L("medium", MED, "an eye with eyelashes", "a hand making a peace sign", "a face in profile, line drawing",
+         "a skull cartoon")),
+    ("animals", "Животные",
+     L("hard", LINE, "sitting cat", "happy puppy dog", "fox", "lion head with mane", "owl on a branch", "running horse")
+     + L("easy", EASY, "a simple cat", "a simple dog face", "a simple bird", "a simple pig", "a simple bunny",
+         "a simple bear face", "a simple duck", "a simple turtle")
+     + L("medium", MED, "a cartoon elephant", "a cartoon giraffe", "a cartoon penguin", "a cartoon monkey")),
+    ("cute", "Милое",
+     L("medium", CUTE, "kawaii bunny", "kawaii avocado", "kawaii teddy bear", "kawaii cupcake", "baby dragon",
+       "kawaii panda")
+     + L("easy", EASY, "a kawaii cat face", "a kawaii strawberry", "a kawaii cloud", "a kawaii ghost",
+         "a kawaii milk carton", "a kawaii frog")),
+    ("cars", "Машины",
+     L("hard", LINE, "sports car side view", "motorcycle", "tractor", "classic vintage car", "big truck", "bicycle")
+     + L("easy", EASY, "a simple cartoon car", "a simple bus", "a simple airplane", "a simple train",
+         "a simple boat", "a simple helicopter")
+     + L("medium", MED, "a cartoon race car", "a cartoon fire truck", "a cartoon scooter", "a cartoon jeep")),
+    ("food", "Еда",
+     L("medium", CUTE, "donut with sprinkles", "ice cream cone", "slice of cake", "cup of coffee", "burger",
+       "bowl of fruits")
+     + L("easy", EASY, "a simple pizza slice", "a simple cherry", "a simple lollipop", "a simple banana",
+         "a simple carrot", "a simple watermelon slice")),
+    ("fantasy", "Фэнтези",
+     L("hard", LINE, "dragon with spread wings", "fairy tale castle", "unicorn", "wizard with a staff", "phoenix bird",
+       "magic potion bottles")
+     + L("easy", EASY, "a simple cute dragon", "a simple magic wand", "a simple crown", "a simple castle",
+         "a simple cute unicorn", "a simple treasure chest")
+     + L("medium", MED, "a cartoon knight", "a cartoon fairy", "a cartoon sword and shield", "a cartoon wizard hat")),
+    ("people", "Люди",
+     L("hard", SKETCH, "portrait of a young woman", "portrait of an old man with a beard", "ballerina dancing",
+       "skateboarder jumping", "musician playing guitar", "face in profile")
+     + L("easy", EASY, "a simple cartoon girl", "a simple cartoon boy", "a simple stick figure dancing",
+         "a simple cartoon face with glasses", "a simple cartoon baby", "a simple cartoon superhero")
+     + L("medium", MED, "a cartoon girl with a ponytail", "a cartoon boy playing football", "a cartoon chef",
+         "a cartoon girl reading a book")),
+    # новые разделы
+    ("sea", "Море",
+     L("easy", EASY, "a simple whale", "a simple octopus", "a simple crab", "a simple starfish", "a simple jellyfish",
+       "a simple seashell")
+     + L("medium", MED, "a cartoon dolphin jumping", "a cartoon shark", "a cartoon sea turtle", "a cartoon clownfish")
+     + L("hard", LINE, "a detailed sea turtle", "a coral reef with fish")),
+    ("dino", "Динозавры",
+     L("easy", EASY, "a simple cute dinosaur", "a simple cute t-rex", "a simple dinosaur egg hatching",
+       "a simple cute stegosaurus", "a simple cute long neck dinosaur", "a simple cute triceratops")
+     + L("medium", MED, "a cartoon t-rex roaring", "a cartoon pterodactyl flying", "a cartoon triceratops",
+         "a cartoon dinosaur skeleton")
+     + L("hard", LINE, "a realistic t-rex", "a realistic triceratops")),
+    ("robots", "Роботы и игры",
+     L("easy", EASY, "a simple cute robot", "a simple game controller", "a simple sword", "a simple heart and star game icons",
+       "a simple pixel art heart", "a simple robot head")
+     + L("medium", MED, "a cartoon robot waving", "a cartoon knight helmet", "a cartoon spaceship",
+         "a cartoon treasure map")
+     + L("hard", LINE, "a giant mecha robot", "a cyberpunk character with a helmet")),
+    ("holiday", "Праздники",
+     L("easy", EASY, "a simple christmas tree", "a simple snowman", "a simple gift box", "a simple pumpkin",
+       "a simple birthday cake with candles", "a simple easter egg")
+     + L("medium", MED, "a cartoon santa claus", "a cartoon reindeer", "a cartoon halloween ghost",
+         "a cartoon party balloons")
+     + L("hard", LINE, "a cozy christmas house in snow", "a jack o lantern with candles")),
+    ("sport", "Спорт",
+     L("easy", EASY, "a simple soccer ball", "a simple basketball", "a simple trophy cup", "a simple medal",
+       "a simple sneaker", "a simple tennis racket")
+     + L("medium", MED, "a cartoon soccer player kicking", "a cartoon basketball hoop", "a cartoon skateboard",
+         "a cartoon boxing glove")
+     + L("hard", LINE, "a soccer player in action", "a basketball player dunking")),
+    ("flowers", "Цветы",
+     L("easy", EASY, "a simple rose", "a simple sunflower", "a simple tulip", "a simple daisy", "a simple flower pot",
+       "a simple bouquet")
+     + L("medium", MED, "a rose with leaves", "a lotus flower", "a bunch of lavender", "a cherry blossom branch")
+     + L("hard", LINE, "a big detailed bouquet of roses", "a detailed peony")),
 ]
+
+# поправки после просмотра: уровень сложности и выкинутые картинки (похожи на чужие бренды/героев)
+LEVEL_FIX = {"easy/13": "hard", "easy/9": "medium", "cars/10": "medium", "fantasy/12": "medium",
+             "space/14": "hard", "space/15": "hard", "space/16": "hard", "nature/16": "hard",
+             "nature/13": "medium", "holiday/9": "hard"}
+SKIP = {"people/12", "sport/5"}
 
 
 def post(path, data):
@@ -117,24 +195,30 @@ def generate(prompt, seed):
 
 def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
+    salt = sys.argv[sys.argv.index("--salt") + 1] if "--salt" in sys.argv else ""
     OUT.mkdir(exist_ok=True)
     index = []
-    for key, name, style, subjects in CATS:
+    order = {"easy": 0, "medium": 1, "hard": 2}
+    for key, name, items_def in CATS:
         items = []
         d = OUT / key
         d.mkdir(exist_ok=True)
-        for i, subj in enumerate(subjects, 1):
+        for i, (level, style, subj) in enumerate(items_def, 1):
             f = d / f"{i}.webp"
+            level = LEVEL_FIX.get(f"{key}/{i}", level)
+            if f"{key}/{i}" in SKIP:
+                f.unlink(missing_ok=True)
+                continue
             if (not f.exists()) and (only in (None, key)):
-                salt = sys.argv[sys.argv.index("--salt") + 1] if "--salt" in sys.argv else ""
                 seed = random.Random(f"{key}-{i}{salt}").randint(1, 2**31)
                 t0 = time.time()
                 img = generate(f"{subj}, {style}", seed)
                 img.thumbnail((768, 768))
                 img.save(f, "WEBP", quality=82)
-                print(f"{key}/{i} {subj!r} {time.time() - t0:.0f}s", flush=True)
+                print(f"{key}/{i} {level} {subj!r} {time.time() - t0:.0f}s", flush=True)
             if f.exists():
-                items.append({"src": f"catalog/{key}/{i}.webp"})
+                items.append({"src": f"catalog/{key}/{i}.webp", "lv": level})
+        items.sort(key=lambda it: order[it["lv"]])
         index.append({"id": key, "name": name, "items": items})
     (OUT / "catalog.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
     print("done", sum(len(c["items"]) for c in index), "images")

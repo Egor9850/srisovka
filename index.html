@@ -138,6 +138,11 @@
   .ci:active, .grid .ci:active { transform: scale(.95); }
   .ci img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .grid .ci { flex: none; width: auto; height: auto; aspect-ratio: 13 / 16; }
+  .chips.lvl { flex-wrap: nowrap; margin: 0 0 4px; }
+  .chips.lvl .chip { padding: 7px 13px; font-size: 14px; white-space: nowrap; }
+  .ci { position: relative; }
+  .ci .lv { position: absolute; left: 6px; bottom: 6px; font-size: 11px; font-weight: 700; color: #fff; padding: 3px 7px; border-radius: 9px; }
+  .lv.easy { background: #20b25a; } .lv.medium { background: #f0a000; } .lv.hard { background: #e8335f; }
   .empty {
     background: var(--card); border-radius: 18px; padding: 26px 20px; text-align: center; color: var(--muted); font-size: 14px;
   }
@@ -439,6 +444,8 @@
     <div class="sec"><h2>Недавние</h2><button id="bEdit" style="display:none">Изменить</button></div>
     <div class="grid" id="recent"></div>
     <div class="empty" id="recentEmpty">Здесь появятся картинки, которые ты срисовывал</div>
+    <div class="sec"><h2>Каталог</h2></div>
+    <div class="chips lvl" id="lvlHome"></div>
     <div id="catalog"></div>
   </div>
 </section>
@@ -450,7 +457,7 @@
     <div class="name" id="catName"></div>
     <span style="width:40px"></span>
   </div>
-  <div class="scroll" style="padding-bottom:30px"><div class="grid" id="catGrid"></div></div>
+  <div class="scroll" style="padding-bottom:30px"><div class="chips lvl" id="lvlCat"></div><div class="grid" id="catGrid"></div></div>
 </section>
 
 <!-- ========================= ПРОФИЛЬ ========================= -->
@@ -867,33 +874,49 @@
     try { catalog = await (await fetch('catalog/catalog.json')).json(); } catch (e) { catalog = []; }
     return catalog;
   }
-  function catItem(src) {
+  const LV = { easy: 'Легко', medium: 'Средне', hard: 'Сложно' };
+  let lvl = localStorage.getItem('srisovka.lvl') || 'all', openCat = null;
+  function lvlChips(box) {
+    box.innerHTML = [['all', 'Все'], ['easy', 'Легко'], ['medium', 'Средне'], ['hard', 'Сложно']]
+      .map(([k, t]) => `<button class="chip${k === lvl ? ' on' : ''}" data-l="${k}">${t}</button>`).join('');
+    box.onclick = (e) => {
+      const c = e.target.closest('.chip'); if (!c) return;
+      lvl = c.dataset.l; localStorage.setItem('srisovka.lvl', lvl);
+      $('catalog').dataset.done = ''; renderCatalog(); if (openCat) openCategory(openCat);
+    };
+  }
+  const pass = (it) => lvl === 'all' || it.lv === lvl;
+  function catItem(it) {
     const b = document.createElement('button'); b.className = 'ci';
-    b.innerHTML = `<img loading="lazy" src="${src}" alt="">`;
-    b.onclick = () => openCatalogItem(src);
+    b.innerHTML = `<img loading="lazy" src="${it.src}" alt=""><span class="lv ${it.lv}">${LV[it.lv] || ''}</span>`;
+    b.onclick = () => openCatalogItem(it.src);
     return b;
   }
   async function renderCatalog() {
     const box = $('catalog'); if (box.dataset.done) return;
+    lvlChips($('lvlHome'));
     const list = await loadCatalog(); box.innerHTML = '';
     for (const c of list) {
-      if (!c.items.length) continue;
+      const items = c.items.filter(pass);
+      if (!items.length) continue;
       const head = document.createElement('div'); head.className = 'sec';
       head.innerHTML = `<h2>${c.name}</h2><button>Все</button>`;
       head.querySelector('button').onclick = () => openCategory(c);
       const row = document.createElement('div'); row.className = 'hrow';
-      c.items.forEach((it) => row.appendChild(catItem(it.src)));
+      items.slice(0, 12).forEach((it) => row.appendChild(catItem(it)));
       box.append(head, row);
     }
     box.dataset.done = '1';
   }
   function openCategory(c) {
+    openCat = c;
     $('catName').textContent = c.name;
+    lvlChips($('lvlCat'));
     const g = $('catGrid'); g.innerHTML = '';
-    c.items.forEach((it) => g.appendChild(catItem(it.src)));
-    show('cat'); g.parentElement.scrollTop = 0;
+    c.items.filter(pass).forEach((it) => g.appendChild(catItem(it)));
+    if (current !== 'cat') { show('cat'); g.parentElement.scrollTop = 0; }
   }
-  $('bCatBack').onclick = () => show('home');
+  $('bCatBack').onclick = () => { openCat = null; show('home'); };
   async function openCatalogItem(src) {
     busy(true);
     try { const blob = await (await fetch(src)).blob(); busy(false); await openImage(blob, null); }
