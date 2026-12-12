@@ -9,6 +9,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Срисовка">
+<script>
+  (function () {
+    var t = localStorage.getItem('srisovka.theme') || 'dark';
+    if (t === 'dark') document.documentElement.classList.add('dark');
+  })();
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -23,9 +29,33 @@
     --pink2: #ff6a88;
     --pinkbg: #ffe6ee;
     --grad: linear-gradient(135deg, #f2346e, #ff8a5c);
+    --soft: #eeeff3;
+    --soft2: #f1f2f6;
+    --text2: #555;
+    --panel: rgba(255,255,255,.96);
+    --tabs: #fff;
+    --track: #dcdde3;
+    --on: #fff;
     --shadow: 0 6px 24px rgba(20, 20, 40, .08);
     --st: env(safe-area-inset-top, 0px);
     --sb: env(safe-area-inset-bottom, 0px);
+  }
+  html.dark {
+    --bg: #0e0e11;
+    --card: #1b1b20;
+    --text: #f2f2f5;
+    --muted: #8d8d99;
+    --line: #2b2b33;
+    --pinkbg: rgba(242,52,110,.18);
+    --shadow: 0 6px 24px rgba(0,0,0,.35);
+    --soft: #2a2a31;
+    --soft2: #25252b;
+    --text2: #c2c2cc;
+    --panel: rgba(24,24,29,.96);
+    --tabs: #18181d;
+    --track: #3a3a44;
+    --on: #3b3b45;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -131,6 +161,15 @@
     color: var(--pink); font-weight: 700; background: var(--card);
   }
   .add-photo .ti { width: 40px; height: 40px; border-radius: 12px; background: var(--grad); color: #fff; display: grid; place-items: center; }
+  .setting {
+    background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+  }
+  .setting .ti { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg,#3b3f5c,#6a5bff); color: #fff; display: grid; place-items: center; flex: none; }
+  .setting b { flex: 1; font-size: 15px; }
+  .theme-seg { display: flex; background: var(--soft); border-radius: 12px; padding: 3px; gap: 3px; }
+  .theme-seg button { padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 13.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .theme-seg button svg.i { width: 16px; height: 16px; }
+  .theme-seg button.on { background: var(--on); color: var(--pink); box-shadow: 0 1px 6px rgba(0,0,0,.12); }
   .about { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 16px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
   .about b { color: var(--text); }
 
@@ -147,7 +186,7 @@
   .sheet-wrap.open .sheet { transform: none; }
   .sheet-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
   .sheet-top h3 { margin: 0; font-size: 22px; font-weight: 800; }
-  .close { width: 32px; height: 32px; border-radius: 50%; background: #e4e5eb; display: grid; place-items: center; color: #555; }
+  .close { width: 32px; height: 32px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; color: var(--text2); }
   .close svg { width: 16px; height: 16px; stroke-width: 2.6; }
   .opt {
     width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--card); border-radius: 18px;
@@ -157,7 +196,7 @@
   .opt .ti { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; flex: none; }
   .opt b { display: block; font-size: 16px; }
   .opt small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
-  .fgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .fgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .fn {
     background: var(--card); border-radius: 18px; padding: 16px 6px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px;
     font-size: 13px; font-weight: 600; box-shadow: var(--shadow);
@@ -212,7 +251,7 @@
   .mcard small { display: block; color: var(--muted); font-size: 13.5px; margin: 0 6px; line-height: 1.4; }
   .mode-foot { padding: 0 16px calc(var(--sb) + 16px); }
   .dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
-  .dots i { width: 7px; height: 7px; border-radius: 4px; background: #d3d4dc; transition: all .2s; }
+  .dots i { width: 7px; height: 7px; border-radius: 4px; background: var(--track); transition: all .2s; }
   .dots i.on { width: 20px; background: var(--pink); }
 
   /* ===================== рисование ===================== */
@@ -246,43 +285,43 @@
 
   .dbot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; }
   .panel {
-    background: rgba(255,255,255,.96); border-radius: 22px 22px 0 0; padding: 4px 18px 12px; position: relative;
+    background: var(--panel); border-radius: 22px 22px 0 0; padding: 4px 18px 12px; position: relative;
     transition: transform .25s cubic-bezier(.2,.8,.2,1);
   }
   .panel.folded .pbody { display: none; }
   .panel.folded { padding-bottom: 4px; }
-  .chev { display: block; margin: 0 auto; width: 44px; height: 26px; color: #444; }
+  .chev { display: block; margin: 0 auto; width: 44px; height: 26px; color: var(--text2); }
   .chev svg { transition: transform .25s; }
   .panel.folded .chev svg { transform: rotate(180deg); }
-  .pt { font-size: 14px; font-weight: 600; margin: 2px 0 6px; color: #333; }
+  .pt { font-size: 14px; font-weight: 600; margin: 2px 0 6px; color: var(--text); }
   .prow { display: flex; align-items: center; gap: 12px; }
   .prow + .prow { margin-top: 10px; }
-  .prow label { width: 74px; font-size: 13.5px; color: #555; flex: none; }
+  .prow label { width: 74px; font-size: 13.5px; color: var(--text2); flex: none; }
   .prow output { width: 40px; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .prow .ic { color: #888; }
+  .prow .ic { color: var(--muted); }
   .pbody .tab { display: none; }
   .pbody .tab.show { display: block; }
-  .seg { display: flex; background: #eeeff3; border-radius: 12px; padding: 3px; gap: 3px; }
-  .seg button { flex: 1; padding: 9px 4px; border-radius: 10px; font-weight: 600; font-size: 14px; color: #888; transition: all .2s; }
-  .seg button.on { background: #fff; color: var(--pink); box-shadow: 0 1px 6px rgba(0,0,0,.1); }
+  .seg { display: flex; background: var(--soft); border-radius: 12px; padding: 3px; gap: 3px; }
+  .seg button { flex: 1; padding: 9px 4px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--muted); transition: all .2s; }
+  .seg button.on { background: var(--on); color: var(--pink); box-shadow: 0 1px 6px rgba(0,0,0,.1); }
   .colors { display: flex; justify-content: space-between; margin-top: 12px; }
-  .sw { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #ddd; transition: transform .15s; }
+  .sw { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--card); box-shadow: 0 0 0 1.5px var(--line); transition: transform .15s; }
   .sw.on { box-shadow: 0 0 0 2.5px var(--pink); transform: scale(1.08); }
   .tgl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .tg {
-    display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 2px; border-radius: 14px; background: #f1f2f6;
-    font-size: 12px; font-weight: 600; color: #555;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 2px; border-radius: 14px; background: var(--soft2);
+    font-size: 12px; font-weight: 600; color: var(--text2);
   }
   .tg.on { background: var(--pinkbg); color: var(--pink); }
   .zooms { display: flex; gap: 8px; }
-  .zc { padding: 8px 14px; border-radius: 18px; background: #f1f2f6; font-weight: 700; font-size: 14px; color: #555; }
+  .zc { padding: 8px 14px; border-radius: 18px; background: var(--soft2); font-weight: 700; font-size: 14px; color: var(--text2); }
   .zc.on { background: var(--pink); color: #fff; }
   .muted { color: var(--muted); font-size: 13px; }
 
   .tabs {
-    display: flex; background: #fff; padding: 6px 4px calc(var(--sb) + 6px); border-top: 1px solid #eee;
+    display: flex; background: var(--tabs); padding: 6px 4px calc(var(--sb) + 6px); border-top: 1px solid var(--line);
   }
-  .tb { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; font-size: 11px; font-weight: 600; color: #8b8c97; }
+  .tb { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; font-size: 11px; font-weight: 600; color: var(--muted); }
   .tb .tbi { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; }
   .tb.on { color: var(--pink); }
   .tb.on .tbi { background: var(--pinkbg); }
@@ -295,13 +334,13 @@
 
   input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 30px; background: transparent; margin: 0; }
   input[type=range]::-webkit-slider-runnable-track {
-    height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--pink) var(--p, 50%), #dcdde3 var(--p, 50%));
+    height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--pink) var(--p, 50%), var(--track) var(--p, 50%));
   }
   input[type=range]::-webkit-slider-thumb {
     -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; margin-top: -9px;
     box-shadow: 0 1px 6px rgba(0,0,0,.3); border: 0;
   }
-  input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: #dcdde3; }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--track); }
   input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--pink); }
   input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 1px 6px rgba(0,0,0,.3); }
 
@@ -367,6 +406,16 @@
       Добавить фото рисунка
     </button>
     <div class="grid" id="album" style="margin-top:12px"></div>
+
+    <div class="sec"><h2>Настройки</h2></div>
+    <div class="setting">
+      <span class="ti"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg></span>
+      <b>Тема</b>
+      <div class="theme-seg" id="themeSeg">
+        <button data-t="dark"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>Тёмная</button>
+        <button data-t="light"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Светлая</button>
+      </div>
+    </div>
 
     <div class="sec"><h2>О приложении</h2></div>
     <div class="about"><b>Срисовка</b> — бесплатно и без лимитов. Все картинки и рисунки хранятся только на твоём телефоне и никуда не отправляются.</div>
@@ -535,6 +584,7 @@
     <div class="fgrid">
       <button class="fn" id="fnPhoto"><span class="ti" style="background:var(--grad)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span>Картинка</button>
       <button class="fn" id="fnText"><span class="ti" style="background:linear-gradient(135deg,#5b6cff,#8a5bff)"><svg class="i" viewBox="0 0 24 24"><path d="M5 6V5h14v1M12 5v14M9 19h6"/></svg></span>Текст</button>
+      <button class="fn" id="fnTheme"><span class="ti" style="background:linear-gradient(135deg,#3b3f5c,#6a5bff)"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg></span><span id="fnThemeLbl">Тема</span></button>
       <button class="fn" id="fnAlbum"><span class="ti" style="background:linear-gradient(135deg,#1fc8a0,#18a4d8)"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>Мой альбом</button>
     </div>
   </div>
@@ -627,7 +677,8 @@
   }
   function thumb(img, N = 300) {
     const c = document.createElement('canvas'); c.width = c.height = N;
-    const x = c.getContext('2d'), w = img.naturalWidth, h = img.naturalHeight, k = Math.max(N / w, N / h);
+    const x = c.getContext('2d'), w = img.naturalWidth, h = img.naturalHeight, r = w / h;
+    const k = (r > 1.5 || r < 0.67) ? Math.min(N / w, N / h) * 0.9 : Math.max(N / w, N / h); // длинные картинки (текст) целиком
     x.fillStyle = '#fff'; x.fillRect(0, 0, N, N); x.drawImage(img, (N - w * k) / 2, (N - h * k) / 2, w * k, h * k);
     return c.toDataURL('image/jpeg', 0.8);
   }
@@ -793,7 +844,7 @@
       if (!inDraw || S.light) { s.getTracks().forEach((t) => t.stop()); return; }
       stream = s; cam.srcObject = s; await cam.play().catch(() => {});
       buildZooms();
-    } catch (e) { toast('Разреши доступ к камере', 2600); }
+    } catch (e) { if (inDraw) toast('Разреши доступ к камере', 2600); }
   }
   function stopCamera() {
     if (stream) stream.getTracks().forEach((t) => t.stop());
@@ -1064,6 +1115,19 @@
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault()));
   document.addEventListener('dblclick', (e) => e.preventDefault());
   addEventListener('resize', () => { if (base && inDraw) fitBase(); });
+
+  // ---------- тема ----------
+  function setTheme(t) {
+    localStorage.setItem('srisovka.theme', t);
+    document.documentElement.classList.toggle('dark', t === 'dark');
+    document.querySelectorAll('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+    $('fnThemeLbl').textContent = t === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+    document.querySelector('meta[name=theme-color]').setAttribute('content', t === 'dark' ? '#0e0e11' : '#f3f4f8');
+  }
+  const curTheme = () => (localStorage.getItem('srisovka.theme') || 'dark');
+  $('themeSeg').onclick = (e) => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.t); };
+  $('fnTheme').onclick = () => setTheme(curTheme() === 'dark' ? 'light' : 'dark');
+  setTheme(curTheme());
 
   // ---------- старт ----------
   syncDrawUI();
