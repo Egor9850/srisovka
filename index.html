@@ -1056,8 +1056,19 @@
   async function trimRecent() { const l = await all('recent'); for (const r of l.slice(30)) await del('recent', r.id); }
 
   // ---------- камера ----------
+  // iPhone спрашивает разрешение при каждом новом включении камеры.
+  // Поэтому между рисунками камеру не выключаем совсем, а только «усыпляем» — и повторного вопроса нет.
+  let camSleepTimer = null;
+  const camAlive = () => stream && stream.getVideoTracks().some((t) => t.readyState === 'live');
   async function startCamera() {
-    if (stream || S.light || !inDraw) return;
+    clearTimeout(camSleepTimer);
+    if (S.light || !inDraw) return;
+    if (stream && camAlive()) {
+      stream.getVideoTracks().forEach((t) => { t.enabled = true; });
+      if (cam.srcObject !== stream) cam.srcObject = stream;
+      await cam.play().catch(() => {}); buildZooms(); return;
+    }
+    if (stream) stopCamera();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Камера недоступна'); return; }
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
@@ -1066,7 +1077,15 @@
       buildZooms();
     } catch (e) { if (inDraw) toast('Разреши доступ к камере', 2600); }
   }
+  function sleepCamera() {
+    if (!stream) return;
+    stream.getVideoTracks().forEach((t) => { t.enabled = false; });
+    if (torchOn) { torchOn = false; $('tbTorch').classList.remove('act'); try { stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {} }
+    clearTimeout(camSleepTimer);
+    camSleepTimer = setTimeout(stopCamera, 10 * 60 * 1000); // совсем выключаем, если 10 минут не рисуешь
+  }
   function stopCamera() {
+    clearTimeout(camSleepTimer);
     if (stream) stream.getTracks().forEach((t) => t.stop());
     stream = null; cam.srcObject = null; torchOn = false; $('tbTorch').classList.remove('act');
   }
@@ -1104,12 +1123,12 @@
     inDraw = true; drawStart = Date.now();
     show('draw'); syncDrawUI();
     stage.classList.toggle('light', S.light);
-    if (S.light) stopCamera(); else startCamera();
+    if (S.light) sleepCamera(); else startCamera();
     buildZooms(); keepAwake();
   }
   function leaveDraw() {
     if (inDraw) { ST.ms += Date.now() - drawStart; saveST(); }
-    inDraw = false; stopCamera();
+    inDraw = false; sleepCamera();
     locked = false; $('bLock').classList.remove('on');
     $('draw').classList.remove('clean'); $('bEye').classList.remove('on');
   }
@@ -1150,7 +1169,7 @@
   $('tRot90').onclick = () => { T.r += Math.PI / 2; applyT(); };
   $('tLight').onclick = () => {
     S.light = !S.light; saveS(); syncDrawUI(); stage.classList.toggle('light', S.light);
-    if (S.light) { stopCamera(); toast('Положи лист прямо на экран'); } else startCamera();
+    if (S.light) { sleepCamera(); toast('Положи лист прямо на экран'); } else startCamera();
     buildZooms();
   };
 
