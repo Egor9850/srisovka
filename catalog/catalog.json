@@ -316,6 +316,14 @@
     "lv": "easy"
    },
    {
+    "src": "catalog/anatomy/18.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/anatomy/19.webp",
+    "lv": "easy"
+   },
+   {
     "src": "catalog/anatomy/13.webp",
     "lv": "medium"
    },
@@ -329,6 +337,38 @@
    },
    {
     "src": "catalog/anatomy/16.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anatomy/17.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anatomy/20.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anatomy/21.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anatomy/22.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anatomy/23.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anatomy/24.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anatomy/25.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/anatomy/26.webp",
     "lv": "medium"
    },
    {
@@ -353,6 +393,30 @@
    },
    {
     "src": "catalog/anatomy/6.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anatomy/27.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anatomy/28.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anatomy/29.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anatomy/30.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anatomy/32.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/anatomy/33.webp",
     "lv": "hard"
    }
   ]

@@ -967,7 +967,7 @@
   let catalog = null;
   async function loadCatalog() {
     if (catalog) return catalog;
-    try { catalog = await (await fetch('catalog/catalog.json')).json(); } catch (e) { catalog = []; }
+    try { catalog = await (await fetch('catalog/catalog.json', { cache: 'no-cache' })).json(); } catch (e) { catalog = []; }
     return catalog;
   }
   const LV = { easy: 'Легко', medium: 'Средне', hard: 'Сложно' };

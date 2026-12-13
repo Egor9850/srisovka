@@ -26,7 +26,7 @@ CUTE = ("cute kawaii cartoon illustration, thick clean black outlines, flat past
 SKETCH = ("detailed graphite pencil drawing, realistic sketch study, clean white paper background, centered, "
           "fine lines, art school study")
 NEG = ("text, watermark, signature, letters, frame, border, blurry, photo, messy, noise, cropped, pencil, pen, hand holding, "
-       "art supplies, gray background, colored background, shadow, multiple objects")
+       "art supplies, gray background, colored background, shadow, multiple objects, nude, naked, nsfw, underwear")
 
 EASY = ("very simple minimalist cartoon doodle, few thick bold black outlines, big simple shapes, "
         "easy drawing for beginners, children's drawing lesson, pure white background, centered, "
@@ -72,7 +72,18 @@ CATS = [
      + L("easy", EASY, "a simple cartoon eye", "simple cartoon lips", "a simple cartoon hand waving",
          "a simple cartoon nose", "a simple cartoon face front view", "a simple stick figure running")
      + L("medium", MED, "an eye with eyelashes", "a hand making a peace sign", "a face in profile, line drawing",
-         "a skull cartoon")),
+         "a skull cartoon")
+     # фигура целиком — только манекены и люди в одежде
+     + L("easy", EASY, "a simple wooden art mannequin standing", "a simple cartoon kid waving, wearing t-shirt and pants",
+         "a simple cartoon fist", "a simple cartoon person jumping, wearing t-shirt and shorts")
+     + L("medium", MED, "a wooden drawing mannequin in a walking pose", "a wooden drawing mannequin sitting on a chair",
+         "a cartoon girl running, wearing a tracksuit", "a cartoon boy kicking a ball, wearing t-shirt and shorts",
+         "a hand holding a pencil", "a cartoon face in three-quarter view")
+     + L("hard", SKETCH, "wooden artist mannequin figure in a dynamic pose, full body",
+         "full body figure study of a woman standing, wearing long-sleeve top and long trousers, fully clothed",
+         "full body figure study of a man running, wearing tracksuit, fully clothed",
+         "seated figure study, person sitting on a stool, wearing jeans and hoodie, fully clothed",
+         "human feet in sneakers, several angles", "human hands in several poses", "human face, three-quarter view")),
     ("animals", "Животные",
      L("hard", LINE, "sitting cat", "happy puppy dog", "fox", "lion head with mane", "owl on a branch", "running horse")
      + L("easy", EASY, "a simple cat", "a simple dog face", "a simple bird", "a simple pig", "a simple bunny",
@@ -146,8 +157,9 @@ CATS = [
 # поправки после просмотра: уровень сложности и выкинутые картинки (похожи на чужие бренды/героев)
 LEVEL_FIX = {"easy/13": "hard", "easy/9": "medium", "cars/10": "medium", "fantasy/12": "medium",
              "space/14": "hard", "space/15": "hard", "space/16": "hard", "nature/16": "hard",
-             "nature/13": "medium", "holiday/9": "hard"}
-SKIP = {"people/12", "sport/5"}
+             "nature/13": "medium", "holiday/9": "hard",
+             "anatomy/17": "medium", "anatomy/20": "medium"}
+SKIP = {"people/12", "sport/5", "anatomy/31"}
 
 
 def post(path, data):
