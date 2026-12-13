@@ -442,6 +442,11 @@
     border: 3px solid rgba(242,52,110,.25); border-top-color: var(--pink); border-radius: 50%; animation: spin .7s linear infinite; display: none;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+  #busyCancel {
+    position: fixed; left: 50%; top: calc(50% + 78px); transform: translateX(-50%); z-index: 71; display: none;
+    background: #fff; color: #16161a; border: 0; padding: 9px 22px; border-radius: 99px; font: inherit; font-size: 14px; font-weight: 700;
+    box-shadow: 0 4px 16px rgba(0,0,0,.25);
+  }
 </style>
 </head>
 <body>
@@ -787,6 +792,7 @@
 <div id="toast"></div>
 <div id="busy"></div>
 <div id="busyTxt"></div>
+<button id="busyCancel">Отмена</button>
 <input type="file" id="fileGal" accept="image/*">
 <input type="file" id="fileCam" accept="image/*" capture="environment">
 <input type="file" id="fileAlbum" accept="image/*" capture="environment">
@@ -811,6 +817,7 @@
     const t = $('toast'); t.textContent = m; t.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
   }
+  let bgJob = 0, bgRunning = false, bgLast = 0, bgCancel = null;
   const busy = (on, txt) => {
     $('busy').style.display = on ? 'block' : 'none';
     $('busyTxt').style.display = on && txt ? 'block' : 'none'; $('busyTxt').textContent = txt || '';
@@ -857,6 +864,7 @@
   let current = 'home';
   function show(id) {
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('show', s.id === id));
+    if (bgRunning && id !== 'convert') cancelBg();
     current = id;
     document.body.classList.toggle('no-nav', !(id === 'home' || id === 'profile'));
     document.querySelectorAll('.nav .nb').forEach((b) => b.classList.toggle('on', b.dataset.go === id));
@@ -1309,18 +1317,41 @@
   bindSlider('sBright', 'bright', 'oBright', () => refresh(true, 120));
   bindSlider('sContr', 'contr', 'oContr', () => refresh(true, 120));
   bindSlider('sCols', 'cols', null, () => { $('oCols').textContent = S.cols ? (S.cols + 2) + '' : 'все'; refresh(true, 150); });
+  // убирание фона можно отменить; если ИИ завис (нет прогресса 60 с) — отменяем сами
+  function cancelBg(msg) {
+    if (!bgRunning) return;
+    bgJob++; bgRunning = false; if (bgCancel) bgCancel();
+    $('busyCancel').style.display = 'none'; busy(false);
+    $('cutBg').checked = !!(S.cutBg && cur && cur.cut);
+    if (msg) toast(msg, 3000);
+  }
+  $('busyCancel').onclick = () => cancelBg();
   $('cutBg').onchange = async () => {
     if (!cur) return;
     const want = $('cutBg').checked;
+    if (!want && bgRunning) { cancelBg(); return; }
     if (want && !cur.cut) {
+      const job = ++bgJob, my = cur; bgRunning = true; bgLast = Date.now();
+      busy(true, 'Убираю фон…'); $('busyCancel').style.display = 'block';
+      let watch;
       try {
-        busy(true, 'Убираю фон…');
-        cur.cut = await removeBg(cur.blob);
-        cur.rec.cut = cur.cut; cur.rec.cutV = 2; put('recent', cur.rec);
+        const res = await Promise.race([
+          removeBg(my.blob, job),
+          new Promise((_, rej) => {
+            bgCancel = () => rej(new Error('cancel'));
+            watch = setInterval(() => { if (Date.now() - bgLast > 60000) rej(new Error('stall')); }, 2000);
+          }),
+        ]);
+        if (job !== bgJob) return;
+        my.cut = res; my.rec.cut = res; my.rec.cutV = 2; put('recent', my.rec);
       } catch (err) {
-        busy(false); $('cutBg').checked = false;
-        toast(navigator.onLine ? 'Не получилось убрать фон' : 'Первый раз нужен интернет', 2600); return;
-      }
+        if (job !== bgJob) return; // уже отменено вручную
+        cancelBg(err && err.message === 'stall' ? 'Слишком долго — попробуй другую картинку'
+          : navigator.onLine ? 'Не получилось убрать фон' : 'Первый раз нужен интернет');
+        return;
+      } finally { clearInterval(watch); }
+      bgRunning = false; bgCancel = null; $('busyCancel').style.display = 'none';
+      if (cur !== my) { busy(false); return; }
     }
     S.cutBg = want; saveS();
     busy(true); await buildCur(); busy(false); refresh(true);
@@ -1372,14 +1403,26 @@
     x.putImageData(im, 0, 0);
     return await new Promise((r) => c.toBlob(r, 'image/png'));
   }
-  async function removeBg(blob) {
+  async function removeBg(blob, job) {
     const flat = await removeFlatBg(blob);
     if (flat) return flat;
+    if (job !== bgJob) throw new Error('cancel');
+    // большое фото с камеры iPhone (12 Мп) не влезает в память ИИ — уменьшаем до 1024
+    const img = await loadImg(blob); const k = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const small = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
+    bgLast = Date.now();
     if (!bgLib) bgLib = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
-    return bgLib.removeBackground(blob, {
-      model: 'isnet_quint8',
+    if (job !== bgJob) throw new Error('cancel');
+    bgLast = Date.now();
+    return bgLib.removeBackground(small, {
+      model: 'isnet_quint8', device: 'cpu',
       output: { format: 'image/png' },
       progress: (key, done, total) => {
+        if (job !== bgJob) return; // отменено — не показываем загрузку снова
+        bgLast = Date.now();
         if (key.startsWith('fetch') && total) busy(true, 'Загружаю модель… ' + Math.round(done / total * 100) + '%');
         else if (key.startsWith('compute')) busy(true, 'Убираю фон…');
       },
