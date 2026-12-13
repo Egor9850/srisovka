@@ -841,8 +841,33 @@
       t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error);
     });
   }
-  const all = async (store) => { try { return ((await op(store, 'readonly', (s) => s.getAll())) || []).sort((a, b) => b.t - a.t); } catch (e) { return []; } };
-  const put = (store, rec) => op(store, 'readwrite', (s) => s.put(rec)).catch(() => {});
+  // Safari на iPhone «теряет» Blob, сохранённый в IndexedDB, если запись перезаписать —
+  // поэтому храним картинки как байты (ArrayBuffer), а в памяти держим свои Blob из этих байтов
+  const BLOBS = ['blob', 'cut'];
+  async function pack(rec) {
+    const o = Object.assign({}, rec);
+    for (const k of BLOBS) if (o[k] instanceof Blob) o[k] = { buf: await o[k].arrayBuffer(), type: o[k].type || 'image/png' };
+    return o;
+  }
+  function unpack(o) {
+    for (const k of BLOBS) if (o[k] && o[k].buf) o[k] = new Blob([o[k].buf], { type: o[k].type });
+    return o;
+  }
+  const all = async (store) => {
+    let list; try { list = (await op(store, 'readonly', (s) => s.getAll())) || []; } catch (e) { return []; }
+    for (const r of list) {
+      const old = BLOBS.some((k) => r[k] instanceof Blob);
+      unpack(r);
+      if (old) { // старая запись с «живым» Blob — переводим в байты, пока он ещё читается
+        for (const k of BLOBS) if (r[k] instanceof Blob) {
+          try { r[k] = new Blob([await r[k].arrayBuffer()], { type: r[k].type }); } catch (e) { if (k === 'cut') { r.cut = null; r.cutV = 0; } else r.broken = true; }
+        }
+        if (!r.broken) put(store, r);
+      }
+    }
+    return list.sort((a, b) => b.t - a.t);
+  };
+  const put = async (store, rec) => { try { const o = await pack(rec); await op(store, 'readwrite', (s) => s.put(o)); } catch (e) {} };
   const del = (store, id) => op(store, 'readwrite', (s) => s.delete(id)).catch(() => {});
 
   function loadImg(blob) {
@@ -894,6 +919,7 @@
       b.innerHTML = `<img src="${r.thumb}" alt=""><span class="x"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>`;
       b.onclick = async () => {
         if (editing) { await del('recent', r.id); renderHome(); return; }
+        if (r.broken) { toast('Эта картинка повредилась — открой её заново', 2600); return; }
         r.t = Date.now(); put('recent', r); openImage(r.blob, r);
       };
       grid.appendChild(b);
@@ -1016,7 +1042,7 @@
     busy(true);
     try {
       const img = await loadImg(f);
-      await put('album', { id: 'a' + Date.now(), t: Date.now(), blob: f, thumb: thumb(img) });
+      await put('album', { id: 'a' + Date.now(), t: Date.now(), blob: new Blob([await f.arrayBuffer()], { type: f.type || 'image/jpeg' }), thumb: thumb(img) });
       toast('Добавлено в альбом');
     } catch (err) { toast('Не получилось сохранить'); }
     busy(false);
@@ -1036,6 +1062,7 @@
     busy(true);
     try {
       if (!rec) {
+        blob = new Blob([await blob.arrayBuffer()], { type: blob.type || 'image/jpeg' }); // своя копия в памяти
         const img = await loadImg(blob);
         rec = { id: 'r' + Date.now(), t: Date.now(), blob, thumb: thumb(img) };
         await put('recent', rec); trimRecent();
@@ -1087,7 +1114,7 @@
   let crop = null, cropImg = null;
   $('bCrop').onclick = async () => {
     if (!cur) return;
-    cropImg = await loadImg(S.cutBg && cur.cut ? cur.cut : cur.blob);
+    try { cropImg = await loadImg(S.cutBg && cur.cut ? cur.cut : cur.blob); } catch (e) { toast('Не получилось — открой картинку заново', 2600); return; }
     const cv = $('cropCv'), W = cropImg.naturalWidth, H = cropImg.naturalHeight, k = Math.min(1, 1400 / Math.max(W, H));
     cv.width = Math.round(W * k); cv.height = Math.round(H * k);
     cv.getContext('2d').drawImage(cropImg, 0, 0, cv.width, cv.height);
@@ -1129,7 +1156,9 @@
   $('bCropOk').onclick = async () => {
     const full = crop.w > 0.995 && crop.h > 0.995;
     cur.rec.crop = full ? null : crop; put('recent', cur.rec);
-    show('convert'); busy(true); await buildCur(); busy(false); refresh(true);
+    show('convert'); busy(true);
+    try { await buildCur(); } catch (e) { toast('Не получилось — открой картинку заново', 2600); }
+    busy(false); refresh(true);
   };
   $('bConvNext').onclick = $('bConvGo').onclick = () => showMode();
 
@@ -1354,7 +1383,9 @@
       if (cur !== my) { busy(false); return; }
     }
     S.cutBg = want; saveS();
-    busy(true); await buildCur(); busy(false); refresh(true);
+    busy(true);
+    try { await buildCur(); } catch (e) { S.cutBg = false; $('cutBg').checked = false; saveS(); toast('Не получилось — открой картинку заново', 2600); }
+    busy(false); refresh(true);
   };
 
   function paintRange(el) { el.style.setProperty('--p', (el.value - el.min) / (el.max - el.min) * 100 + '%'); }
