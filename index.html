@@ -1089,6 +1089,7 @@
   };
   let viewing = null, viewUrl = null;
   function openViewer(r) {
+    if (!(r.blob instanceof Blob)) { toast('Этот рисунок повредился'); viewing = r; $('vImg').removeAttribute('src'); $('viewer').classList.add('show'); return; }
     viewing = r; if (viewUrl) URL.revokeObjectURL(viewUrl);
     viewUrl = URL.createObjectURL(r.blob); $('vImg').src = viewUrl; $('viewer').classList.add('show');
   }
@@ -1318,7 +1319,7 @@
     locked = false; $('bLock').classList.remove('on');
     $('draw').classList.remove('clean'); $('bEye').classList.remove('on');
   }
-  $('bDrawBack').onclick = () => { leaveDraw(); show('convert'); refresh(true); };
+  $('bDrawBack').onclick = () => { cancelBg(); leaveDraw(); show('convert'); refresh(true); };
   $('bFinish').onclick = () => { ST.drawn++; leaveDraw(); saveST(); show('home'); openSheet('shFinish'); };
   $('bFinPhoto').onclick = () => { closeSheet('shFinish'); $('fileAlbum').click(); };
   $('bFinSkip').onclick = () => closeSheet('shFinish');
@@ -1357,7 +1358,7 @@
   $('tLight').onclick = () => {
     S.light = !S.light; saveS(); syncDrawUI(); stage.classList.toggle('light', S.light);
     if (S.light) { sleepCamera(); toast('Положи лист прямо на экран'); } else startCamera();
-    buildZooms();
+    buildZooms(); anchor = null; lastEst = null; scheduleAnchor(2500);
   };
 
   function syncDrawUI() {
@@ -1750,7 +1751,9 @@
       if (current === 'draw') {
         const first = !ov.width;
         renderTo(ov, cur.base, { grid: true }); ov.style.opacity = S.opacity / 100;
-        if (first) fitBase();
+        // пропорции картинки поменялись (убрали фон, обрезали) — подгоняем, чтобы не сплющилась
+        const sw = parseFloat(ov.style.width), sh = parseFloat(ov.style.height);
+        if (first || !sw || Math.abs(sw / sh - ov.width / ov.height) > 0.01) fitBase();
         if (bgL) renderBgLayer();
       } else renderTo($('pv'), cur.base);
       if (wantThumbs) {
@@ -2085,9 +2088,25 @@
       try { anchor = { E: grabCam(), T: { ...T }, TB: { ...TB } }; lastEst = null; } catch (e) {}
     }, delay);
   }
-  function alignTick() {
-    if (!S.autoAlign || !anchor || !camReady() || ptrs.size || bgRunning) return;
-    let est; try { est = estimate(anchor.E, grabCam()); } catch (e) { return; }
+  // тяжёлый подсчёт — в отдельном потоке, чтобы экран не подтормаживал
+  let aWorker = null, aBusy = false, aSeq = 0; const aWait = {};
+  try {
+    const src = `const AW=${AW},AH=${AH};const twc={};${fft1}${fft2}${prep}${spectrum}${warp}${corr}${estimate}
+      onmessage=(e)=>{let r=null;try{r=estimate(e.data.A,e.data.B);}catch(err){}postMessage({id:e.data.id,r});};`;
+    aWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    aWorker.onmessage = (e) => { const f = aWait[e.data.id]; delete aWait[e.data.id]; if (f) f(e.data.r); };
+    aWorker.onerror = () => { aWorker = null; };
+  } catch (e) { aWorker = null; }
+  function estimateAsync(A, B) {
+    if (!aWorker) return Promise.resolve(estimate(A, B));
+    return new Promise((res) => { const id = ++aSeq; aWait[id] = res; aWorker.postMessage({ id, A, B }); setTimeout(() => { if (aWait[id]) { delete aWait[id]; res(null); } }, 8000); });
+  }
+  async function alignTick() {
+    if (aBusy || !S.autoAlign || !anchor || !camReady() || ptrs.size || bgRunning) return;
+    const anc = anchor; let est;
+    aBusy = true;
+    try { est = await estimateAsync(anc.E, grabCam()); } catch (e) { est = null; } finally { aBusy = false; }
+    if (!est || anc !== anchor || !camReady() || ptrs.size) return; // пока считали — картинку тронули
     if (est.psr < 20 || Math.abs(est.th) > 0.2 || Math.abs(est.k - 1) > 0.12) { lastEst = null; return; } // лист не узнали
     const nt = moveBy(est, anchor.T, ov);
     // насколько сдвинутся края картинки на экране (а не только центр)
