@@ -801,6 +801,10 @@
       <span><b>Без людей</b><small>Убрать с фото людей и главное — останется только фон</small></span>
       <span class="toggle"><input type="checkbox" id="tBgNoPeople"><i></i></span>
     </label>
+    <label class="sw-row">
+      <span><b>Рисунок на фон</b><small>Убрать у рисунка его фон, чтобы он встал на новый</small></span>
+      <span class="toggle"><input type="checkbox" id="tBgCutMain" checked><i></i></span>
+    </label>
     <div id="bgOpts">
       <div class="lbl">Показывать</div>
       <div class="seg" id="bgShow"><button data-v="all" class="on">Всё</button><button data-v="pic">Только рисунок</button><button data-v="bg">Только фон</button></div>
@@ -1117,7 +1121,8 @@
   }
   async function buildCur() {
     const src = await loadImg(S.cutBg && cur.cut ? cur.cut : cur.blob);
-    const img = cur.rec.crop ? applyCrop(src, cur.rec.crop) : cropToContent(src);
+    // keepFrame: тот же кусок картинки, что и раньше (чтобы рисунок на экране не прыгал)
+    const img = cur.rec.crop ? applyCrop(src, cur.rec.crop) : cur.keepFrame ? (cur.autoRect ? applyCrop(src, cur.autoRect) : src) : cropToContent(src);
     cur.base = makeBase(img, 1400); cur.small = makeBase(img, 240);
   }
   // обрезаем пустые поля вокруг рисунка — чтобы сам рисунок был крупным, а не терялся в белом
@@ -1135,12 +1140,14 @@
     };
     let x0 = w, y0 = h, x1 = -1, y1 = -1;
     for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) if (differs(Y * w + X)) { if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
+    if (cur) cur.autoRect = null;
     if (x1 < 0 || (x1 - x0 + 1) * (y1 - y0 + 1) > w * h * 0.85) return img; // нечего обрезать
     const pad = Math.round(Math.max(x1 - x0, y1 - y0) * 0.04);
     x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
     const sx = x0 / k, sy = y0 / k, sw = (x1 - x0 + 1) / k, sh = (y1 - y0 + 1) / k;
     const o = document.createElement('canvas'); o.width = Math.round(sw); o.height = Math.round(sh);
     o.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, o.width, o.height);
+    if (cur) cur.autoRect = { x: sx / W, y: sy / H, w: sw / W, h: sh / H };
     return o;
   }
   $('bConvBack').onclick = () => show('home');
@@ -1301,7 +1308,7 @@
     stage.classList.toggle('light', S.light);
     if (S.light) sleepCamera(); else startCamera();
     buildZooms(); keepAwake();
-    if (bgL && bgL.cur !== cur) { bgL = null; ovBg.width = 0; moveBg = false; } // фон был для другой картинки
+    if (bgL && bgL.cur !== cur) { bgL = null; ovBg.width = 0; moveBg = false; bgPrevCut = null; } // фон был для другой картинки
     syncBgUI();
     anchor = null; scheduleAnchor(2500); startAlignLoop();
   }
@@ -1838,24 +1845,82 @@
     $('tBg').classList.toggle('on', !!bgL);
     applyBgShow();
   }
-  function renderBgLayer() {
-    renderTo(ovBg, bgL.base); ovBg.style.opacity = S.opacity / 100;
-    if (bgL.hole) { // там, где были люди, — пусто
-      const x = ovBg.getContext('2d'), im = x.getImageData(0, 0, ovBg.width, ovBg.height), d = im.data, m = bgL.hole;
-      for (let i = 0; i < m.length; i++) if (m[i]) d[i * 4 + 3] = 0;
-      x.putImageData(im, 0, 0);
+  function renderBgLayer() { renderTo(ovBg, bgL.base); ovBg.style.opacity = S.opacity / 100; }
+  // закрасить дырку цветами вокруг: «тянем» известные пиксели внутрь (пирамида вниз-вверх)
+  function fillHole(rgba, w, h, hole) {
+    let lv = [{ w, h, c: new Float32Array(w * h * 3), a: new Float32Array(w * h) }];
+    for (let i = 0; i < w * h; i++) { lv[0].a[i] = hole[i] ? 0 : 1; for (let ch = 0; ch < 3; ch++) lv[0].c[i * 3 + ch] = rgba[i * 4 + ch]; }
+    while (lv[lv.length - 1].w > 1 || lv[lv.length - 1].h > 1) {
+      const p = lv[lv.length - 1], W = Math.max(1, (p.w + 1) >> 1), H = Math.max(1, (p.h + 1) >> 1);
+      const q = { w: W, h: H, c: new Float32Array(W * H * 3), a: new Float32Array(W * H) };
+      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+        const i = y * p.w + x, j = (y >> 1) * W + (x >> 1), a = p.a[i]; if (!a) continue; q.a[j] += a;
+        for (let ch = 0; ch < 3; ch++) q.c[j * 3 + ch] += p.c[i * 3 + ch] * a;
+      }
+      for (let j = 0; j < W * H; j++) if (q.a[j] > 0) { for (let ch = 0; ch < 3; ch++) q.c[j * 3 + ch] /= q.a[j]; q.a[j] = Math.min(1, q.a[j]); }
+      lv.push(q); // c — «чистый» цвет, a — насколько он известен
+      if (lv.length > 14) break;
     }
+    for (let L = lv.length - 2; L >= 0; L--) {
+      const p = lv[L], q = lv[L + 1];
+      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+        const i = y * p.w + x; if (p.a[i] >= 1) continue;
+        // билинейно с уровня ниже
+        const fx = Math.min(q.w - 1, Math.max(0, (x + 0.5) / 2 - 0.5)), fy = Math.min(q.h - 1, Math.max(0, (y + 0.5) / 2 - 0.5));
+        const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(q.w - 1, x0 + 1), y1 = Math.min(q.h - 1, y0 + 1), tx = fx - x0, ty = fy - y0;
+        const a = p.a[i];
+        for (let ch = 0; ch < 3; ch++) {
+          const v = (q.c[(y0 * q.w + x0) * 3 + ch] * (1 - tx) + q.c[(y0 * q.w + x1) * 3 + ch] * tx) * (1 - ty)
+                  + (q.c[(y1 * q.w + x0) * 3 + ch] * (1 - tx) + q.c[(y1 * q.w + x1) * 3 + ch] * tx) * ty;
+          p.c[i * 3 + ch] = p.c[i * 3 + ch] * a + v * (1 - a);
+        }
+        p.a[i] = 1;
+      }
+    }
+    const out = new Uint8ClampedArray(rgba);
+    for (let i = 0; i < w * h; i++) if (hole[i]) { for (let ch = 0; ch < 3; ch++) out[i * 4 + ch] = lv[0].c[i * 3 + ch]; out[i * 4 + 3] = 255; }
+    return out;
   }
   async function makeHole() {
     const cut = await runCut(bgL.blob);
     if (!cut || !bgL) return false;
-    const ci = await loadImg(cut), { w, h } = bgL.base, c = document.createElement('canvas'); c.width = w; c.height = h;
-    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(ci, 0, 0, w, h);
+    const img = await loadImg(bgL.blob), ci = await loadImg(cut);
+    const k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(ci, 0, 0, w, h);
     const d = x.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h);
     for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 90 ? 255 : 0;
-    bgL.hole = maxFilter(m, w, h, Math.max(2, Math.round(Math.max(w, h) / 140)));
+    const hole = maxFilter(m, w, h, Math.max(2, Math.round(Math.max(w, h) / 120)));
+    x.clearRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+    const im = x.getImageData(0, 0, w, h);
+    im.data.set(fillHole(im.data, w, h, hole)); x.putImageData(im, 0, 0);
+    bgL.hole = true; bgL.base = makeBase(c, 1200);
     return true;
   }
+  // рисунок «встаёт» на фон: у него самого убираем фон (рамка на экране та же)
+  let bgPrevCut = null;
+  async function cutMainForBg(on) {
+    if (!cur) return;
+    if (on) {
+      if (!cur.cut) {
+        const my = cur, r = await runCut(my.blob);
+        if (!r) { $('tBgCutMain').checked = false; return; }
+        my.cut = r; my.rec.cut = r; my.rec.cutV = 2; put('recent', my.rec);
+        if (cur !== my) return;
+      }
+      if (bgPrevCut === null) bgPrevCut = S.cutBg;
+      if (S.cutBg) return;
+      S.cutBg = true;
+    } else {
+      if (bgPrevCut === null || S.cutBg === bgPrevCut) { bgPrevCut = null; return; }
+      S.cutBg = bgPrevCut; bgPrevCut = null;
+    }
+    saveS(); busy(true);
+    try { cur.keepFrame = true; await buildCur(); } catch (e) { toast('Не получилось — открой картинку заново', 2600); }
+    cur.keepFrame = false; busy(false); refresh(false);
+  }
+  $('tBgCutMain').onchange = () => { if (bgL) cutMainForBg($('tBgCutMain').checked); };
   $('tBg').onclick = () => { syncBgUI(); openSheet('shBg'); };
   $('bgPick').onclick = () => $('fileBg').click();
   $('fileBg').onchange = async (e) => {
@@ -1868,6 +1933,8 @@
       bgL = { blob, base: makeBase(img, 1200), hole: null, cur };
       busy(false);
       if ($('tBgNoPeople').checked && !(await makeHole())) $('tBgNoPeople').checked = false;
+      if (!bgL) return;
+      if ($('tBgCutMain').checked) await cutMainForBg(true);
       renderBgLayer();
       // фон сразу на весь экран за рисунком
       const k = Math.max(innerWidth / ovBg.width, (innerHeight - 140) / ovBg.height);
@@ -1881,12 +1948,13 @@
   $('tBgNoPeople').onchange = async () => {
     if (!bgL) return; // выберут фото — применится
     if ($('tBgNoPeople').checked) { closeSheet('shBg'); if (!(await makeHole())) $('tBgNoPeople').checked = false; }
-    else bgL.hole = null;
+    else { bgL.hole = null; bgL.base = makeBase(await loadImg(bgL.blob), 1200); }
     if (bgL) renderBgLayer();
   };
   $('bgShow').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; bgShowMode = b.dataset.v; applyBgShow(); };
   $('bgDel').onclick = () => {
     bgL = null; ovBg.width = 0; ovBg.style.width = '0'; closeSheet('shBg'); setMove(false); syncBgUI(); toast('Фон убран');
+    cutMainForBg(false);
   };
 
   // ---------- слежение за листом: телефон сдвинулся → картинка сама встаёт обратно ----------
