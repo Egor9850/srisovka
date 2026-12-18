@@ -283,6 +283,20 @@
     border-radius: 99px; background: rgba(0,0,0,.5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   }
   .mvpill.show { display: flex; }
+  .stepbar {
+    position: absolute; left: 50%; transform: translateX(-50%); z-index: 6; display: none; align-items: center; gap: 6px; padding: 5px;
+    border-radius: 99px; background: rgba(0,0,0,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff;
+    bottom: 240px; transition: bottom .2s;
+  }
+  .stepbar.show { display: flex; }
+  .stepbar button { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); color: #fff; }
+  .stepbar button:active { transform: scale(.92); }
+  .stepbar button:disabled { opacity: .3; }
+  .stepbar #bStNext { background: var(--pink); }
+  .stepbar .stl { min-width: 118px; text-align: center; }
+  .stepbar .stl b { font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+  .stepbar .stp { height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); margin-top: 5px; overflow: hidden; }
+  .stepbar .stp i { display: block; height: 100%; width: 0; background: var(--pink); transition: width .2s; }
   .mvpill button { color: #fff; font-weight: 700; font-size: 13.5px; padding: 7px 14px; border-radius: 99px; }
   .mvpill button.on { background: var(--pink); }
   #draw.clean .mvpill { opacity: 0; pointer-events: none; }
@@ -607,6 +621,10 @@
           <span><b>Убрать фон</b><small>Оставить только главное на фото</small></span>
           <span class="toggle"><input type="checkbox" id="cutBg"><i></i></span>
         </label>
+        <label class="sw-row">
+          <span><b>Рисовать по шагам</b><small>Сначала главные линии, потом детали — по одной</small></span>
+          <span class="toggle"><input type="checkbox" id="tSteps"><i></i></span>
+        </label>
       </div>
     </div>
   </div>
@@ -680,6 +698,11 @@
     <button class="finish" id="bFinish">Готово</button>
   </div>
 
+  <div class="stepbar" id="stepBar">
+    <button id="bStPrev" aria-label="Назад"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="stl"><b id="stLbl">Шаг 1 из 10</b><div class="stp"><i id="stFill"></i></div></div>
+    <button id="bStNext" aria-label="Дальше"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
   <div class="mvpill" id="mvPill"><button data-m="pic" class="on">Двигать рисунок</button><button data-m="bg">Двигать фон</button></div>
 
   <div class="side">
@@ -843,7 +866,7 @@
   const stage = $('stage'), cam = $('cam'), ov = $('ov'), octx = ov.getContext('2d');
 
   // ---------- настройки и статистика ----------
-  const S = Object.assign({ kind: 'lines', style: 'general', pstyle: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, bw: false, outline: false, bright: 0, contr: 0, cols: 0, grid: false, mirror: false, light: false, autoAlign: true },
+  const S = Object.assign({ kind: 'lines', style: 'general', pstyle: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, bw: false, outline: false, bright: 0, contr: 0, cols: 0, grid: false, mirror: false, light: false, autoAlign: true, steps: false },
     JSON.parse(localStorage.getItem('srisovka.settings') || '{}'));
   const ST = Object.assign({ drawn: 0, ms: 0 }, JSON.parse(localStorage.getItem('srisovka.stats') || '{}'));
   const saveS = () => localStorage.setItem('srisovka.settings', JSON.stringify(S));
@@ -1107,7 +1130,7 @@
         rec = { id: 'r' + Date.now(), t: Date.now(), blob, thumb: thumb(img) };
         await put('recent', rec); trimRecent();
       }
-      cur = { rec, blob, cut: rec.cutV === 2 ? rec.cut : null };
+      cur = { rec, blob, cut: rec.cutV === 2 ? rec.cut : null, step: 0 };
       if (S.cutBg && !cur.cut) S.cutBg = false;
       await buildCur();
       show('convert'); syncLookUI(); refresh(true);
@@ -1318,6 +1341,7 @@
     inDraw = false; sleepCamera(); anchor = null; stopAlignLoop();
     locked = false; $('bLock').classList.remove('on');
     $('draw').classList.remove('clean'); $('bEye').classList.remove('on');
+    $('stepBar').classList.remove('show');
   }
   $('bDrawBack').onclick = () => { cancelBg(); leaveDraw(); show('convert'); refresh(true); };
   $('bFinish').onclick = () => { ST.drawn++; leaveDraw(); saveST(); show('home'); openSheet('shFinish'); };
@@ -1351,7 +1375,7 @@
 
   $('bLock').onclick = () => { scheduleAnchor(600); locked = !locked; ptrs.clear(); g0 = null; $('bLock').classList.toggle('on', locked); toast(locked ? 'Картинка закреплена' : 'Можно двигать'); };
   $('bReset').onclick = () => { const A = act(); A.x = 0; A.y = 0; A.s = 1; A.r = 0; applyT(); toast('По центру'); };
-  $('bEye').onclick = () => { const c = $('draw').classList.toggle('clean'); $('bEye').classList.toggle('on', c); };
+  $('bEye').onclick = () => { const c = $('draw').classList.toggle('clean'); $('bEye').classList.toggle('on', c); placeStepBar(); };
   $('tMirror').onclick = () => { S.mirror = !S.mirror; saveS(); syncDrawUI(); applyT(); };
   $('tGrid').onclick = () => { S.grid = !S.grid; saveS(); syncDrawUI(); refresh(); };
   $('tRot90').onclick = () => { act().r += Math.PI / 2; applyT(); };
@@ -1381,6 +1405,7 @@
     document.querySelectorAll('.sw').forEach((x) => x.classList.toggle('on', x.dataset.c === S.color));
     $('cutBg').checked = !!S.cutBg;
     $('tBw').checked = !!S.bw;
+    $('tSteps').checked = !!S.steps;
     const O = !L && S.pstyle === 'original';
     $('origOpts').style.display = O ? '' : 'none';
     $('tOutline').checked = !!S.outline;
@@ -1750,7 +1775,8 @@
       if (!cur) return;
       if (current === 'draw') {
         const first = !ov.width;
-        renderTo(ov, cur.base, { grid: true }); ov.style.opacity = S.opacity / 100;
+        if (S.steps) renderSteps(ov, cur.base); else renderTo(ov, cur.base, { grid: true });
+        ov.style.opacity = S.opacity / 100;
         // пропорции картинки поменялись (убрали фон, обрезали) — подгоняем, чтобы не сплющилась
         const sw = parseFloat(ov.style.width), sh = parseFloat(ov.style.height);
         if (first || !sw || Math.abs(sw / sh - ov.width / ov.height) > 0.01) fitBase();
@@ -1958,6 +1984,104 @@
   $('bgDel').onclick = () => {
     bgL = null; ovBg.width = 0; ovBg.style.width = '0'; closeSheet('shBg'); setMove(false); syncBgUI(); toast('Фон убран');
     cutMainForBg(false);
+  };
+
+
+  // ---------- по шагам: картинка → отдельные линии → от главных к мелким ----------
+  function thinLines(b) {
+    const { w, h } = b, u = Math.max(w, h), L = S.kind === 'lines', style = L ? S.style : 'general';
+    const map = getMap(b, 'L:' + style), A = L ? S.amount : 50;
+    const hi = Math.max(thresholdFor(map.H, 0.04 + A * 0.0042), style === 'portrait' ? 10 : 14), lo = hi * 0.45;
+    const minLen = Math.round(u / (style === 'portrait' ? 45 : 90) * (1.4 - A / 100));
+    const al = traceLines(map.v, w, h, hi, lo, Math.max(3, minLen));
+    if (map.dark) for (let i = 0; i < w * h; i++) if (map.dark[i]) al[i] = 255;
+    return al;
+  }
+  function buildSteps(b) {
+    const key = [S.kind, S.style, S.amount].join('|');
+    if (b.steps && b.steps.key === key) return b.steps;
+    const { w, h } = b, n = w * h, al = thinLines(b);
+    const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && al[y * w + x] > 0;
+    // развилки (где сходятся 3+ линии) разрезают сеть контуров на отдельные линии
+    const OX = [1, 1, 0, -1, -1, -1, 0, 1], OY = [0, 1, 1, 1, 0, -1, -1, -1];
+    const junc = new Uint8Array(n);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!al[y * w + x]) continue;
+      let t = 0; for (let k = 0; k < 8; k++) if (!on(x + OX[k], y + OY[k]) && on(x + OX[(k + 1) % 8], y + OY[(k + 1) % 8])) t++;
+      if (t >= 3) junc[y * w + x] = 1;
+    }
+    const lab = new Int32Array(n).fill(-1), st = new Int32Array(n), len = [];
+    for (let i0 = 0; i0 < n; i0++) {
+      if (!al[i0] || junc[i0] || lab[i0] >= 0) continue;
+      const id = len.length; let sp = 0, cnt = 0; st[sp++] = i0; lab[i0] = id;
+      while (sp) {
+        const i = st[--sp], x = i % w, y = (i / w) | 0; cnt++;
+        for (let k = 0; k < 8; k++) { const X = x + OX[k], Y = y + OY[k]; if (!on(X, Y)) continue; const j = Y * w + X; if (junc[j] || lab[j] >= 0) continue; lab[j] = id; st[sp++] = j; }
+      }
+      len.push(cnt);
+    }
+    // точки развилок отдаём соседней линии
+    for (let pass = 0; pass < 3; pass++) for (let i = 0; i < n; i++) {
+      if (!al[i] || lab[i] >= 0) continue;
+      const x = i % w, y = (i / w) | 0;
+      for (let k = 0; k < 8; k++) { const X = x + OX[k], Y = y + OY[k]; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const l = lab[Y * w + X]; if (l >= 0) { lab[i] = l; len[l]++; break; } }
+    }
+    let leftover = false; for (let i = 0; i < n; i++) if (al[i] && lab[i] < 0) { leftover = true; break; }
+    if (leftover) { const id = len.length; len.push(0); for (let i = 0; i < n; i++) if (al[i] && lab[i] < 0) { lab[i] = id; len[id]++; } }
+    // от длинных к коротким; шаги примерно равны по «количеству рисования», поэтому длинные линии идут по одной
+    const order = len.map((l, i) => i).sort((a, c) => len[c] - len[a]);
+    const total = len.reduce((a, c) => a + c, 0) || 1;
+    const N = Math.max(1, Math.min(60, order.length, Math.round(3 * Math.sqrt(order.length))));
+    const stepOf = new Int16Array(len.length); let sIdx = 0, acc = 0;
+    for (const id of order) { stepOf[id] = sIdx; acc += len[id]; if (acc >= total * (sIdx + 1) / N && sIdx < N - 1) sIdx++; }
+    return (b.steps = { key, lab, stepOf, n: Math.min(N, sIdx + 1) });
+  }
+  function renderSteps(canvas, b) {
+    const { w, h } = b, n = w * h, P = buildSteps(b), sc = Math.max(0.35, w / 700);
+    cur.step = Math.max(0, Math.min(cur.step || 0, P.n - 1));
+    let done = new Uint8Array(n), now = new Uint8Array(n);
+    for (let i = 0; i < n; i++) { const l = P.lab[i]; if (l < 0) continue; const s = P.stepOf[l]; if (s < cur.step) done[i] = 255; else if (s === cur.step) now[i] = 255; }
+    const r = Math.round(sc * (0.5 + S.thick * 0.6));
+    done = maxFilter(done, w, h, r); now = maxFilter(now, w, h, r + Math.max(1, Math.round(sc)));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const ctx = canvas.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
+    const [r1, g1, b1] = hexRgb(S.color), hl = S.color === '#f2346e' ? [30, 123, 255] : [242, 52, 110];
+    for (let i = 0, j = 0; i < n; i++, j += 4) {
+      if (now[i]) { o[j] = hl[0]; o[j + 1] = hl[1]; o[j + 2] = hl[2]; o[j + 3] = 255; }
+      else if (done[i]) { o[j] = r1; o[j + 1] = g1; o[j + 2] = b1; o[j + 3] = 105; }
+    }
+    ctx.putImageData(out, 0, 0);
+    if (S.grid) {
+      const step = Math.max(w, h) / 8;
+      ctx.save(); ctx.strokeStyle = 'rgba(242,52,110,.75)'; ctx.lineWidth = Math.max(1.5, w / 500); ctx.beginPath();
+      for (let x = step; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+      for (let y = step; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+      ctx.stroke(); ctx.restore();
+    }
+    syncStepBar(P.n);
+  }
+  function syncStepBar(total) {
+    const on = S.steps && inDraw && cur;
+    $('stepBar').classList.toggle('show', !!on);
+    if (!on) return;
+    const k = cur.step, last = k >= total - 1;
+    $('stLbl').textContent = last ? `Последний шаг · ${total} из ${total}` : `Шаг ${k + 1} из ${total}`;
+    $('stFill').style.width = ((k + 1) / total * 100) + '%';
+    $('bStPrev').disabled = k <= 0; $('bStNext').disabled = last;
+    placeStepBar();
+  }
+  function placeStepBar() {
+    const clean = $('draw').classList.contains('clean');
+    $('stepBar').style.bottom = (clean ? 24 : document.querySelector('#draw .dbot').offsetHeight + 10) + 'px';
+  }
+  if (window.ResizeObserver) new ResizeObserver(placeStepBar).observe(document.querySelector('#draw .dbot'));
+  $('bStPrev').onclick = () => { if (cur && cur.step > 0) { cur.step--; refresh(false, 0); } };
+  $('bStNext').onclick = () => { if (cur) { cur.step++; refresh(false, 0); } };
+  $('tSteps').onchange = () => {
+    S.steps = $('tSteps').checked; saveS();
+    if (!S.steps) $('stepBar').classList.remove('show');
+    if (S.steps && cur && current === 'draw') toast('Рисуй яркие линии, потом жми ›', 2400);
+    refresh(true);
   };
 
   // ---------- слежение за листом: телефон сдвинулся → картинка сама встаёт обратно ----------
