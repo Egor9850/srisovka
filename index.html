@@ -2172,7 +2172,7 @@
         for (const [X, Y] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = Y * W + X; if (grid[j] && lab[j] < 0) { lab[j] = id; st.push(j); } } }
       areas.push(n);
     }
-    const order = areas.map((a, i) => i).filter((i) => areas[i] >= minA * 0.25).sort((a, c) => areas[c] - areas[a]);
+    const order = areas.map((a, i) => i).filter((i) => areas[i] >= 3).sort((a, c) => areas[c] - areas[a]); // мелочь не выкидываем
     if (!order.length) return [];
     const big = order.filter((i) => areas[i] >= minA).slice(0, maxN), rest = order.filter((i) => !big.includes(i));
     const groups = big.map((i) => [i]); if (rest.length) { if (groups.length) groups.push(rest); else groups.push(rest); }
@@ -2182,7 +2182,7 @@
     return masks.map((m, k) => ({ mask: m, rest: k === big.length && rest.length > 0 }));
   }
   function colorSteps(b) {
-    const { w, h, rgba } = b, D = 3, W = Math.ceil(w / D), H = Math.ceil(h / D), lab = new Int8Array(W * H).fill(-1);
+    const { w, h, rgba } = b, D = 2, W = Math.ceil(w / D), H = Math.ceil(h / D), lab = new Int8Array(W * H).fill(-1);
     let colorful = 0, used = 0;
     for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
       let r = 0, g = 0, bl = 0, a = 0, c = 0;
@@ -2197,21 +2197,22 @@
       lab[Y * W + X] = best;
     }
     if (!used || colorful < used * 0.08) return []; // картинка чёрно-белая — раскрашивать нечего
-    for (let pass = 0; pass < 2; pass++) {
+    for (let pass = 0; pass < 1; pass++) { // убираем только одиночный шум, тонкие детали остаются
       const nl = lab.slice();
       for (let Y = 1; Y < H - 1; Y++) for (let X = 1; X < W - 1; X++) {
         const cnt = {}; let bk = lab[Y * W + X], bc = 0;
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const v = lab[(Y + dy) * W + X + dx]; cnt[v] = (cnt[v] || 0) + 1; if (cnt[v] > bc) { bc = cnt[v]; bk = v; } }
-        if (bc >= 5) nl[Y * W + X] = bk;
+        if (bc >= 8) nl[Y * W + X] = bk;
       }
       lab.set(nl);
     }
     const out = [], minA = W * H * 0.004;
     PENCILS.map((p, k) => ({ p, k, lum: 0.299 * p.rgb[0] + 0.587 * p.rgb[1] + 0.114 * p.rgb[2] })).sort((a, c) => c.lum - a.lum).forEach(({ p, k }) => {
       const grid = new Uint8Array(W * H); let area = 0; for (let i = 0; i < W * H; i++) if (lab[i] === k) { grid[i] = 1; area++; }
-      if (area < minA) return;
+      if (area < 4) return;
       const ps = patches(grid, W, H, D, w, h, minA, 6);
-      ps.forEach((q, i) => out.push({ type: 'color', name: p.name, css: p.css, rgb: p.rgb, mask: q.mask, ang: 1, part: ps.length > 1 ? (q.rest ? 'мелкие кусочки' : `кусок ${i + 1} из ${ps.length}`) : '' }));
+      ps.forEach((q, i) => out.push({ type: 'color', name: p.name, css: p.css, rgb: p.rgb, mask: q.mask, ang: 1, rest: q.rest || area < minA,
+        part: q.rest || area < minA ? 'мелкие детали' : ps.filter((z) => !z.rest).length > 1 ? `кусок ${i + 1} из ${ps.filter((z) => !z.rest).length}` : '' }));
     });
     return out;
   }
@@ -2224,9 +2225,10 @@
     lv.forEach(([t, name, ang, dens]) => {
       const grid = new Uint8Array(W * H); let area = 0;
       for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Math.min(h - 1, Y * D + 1) * w + Math.min(w - 1, X * D + 1); if (alpha[i * 4 + 3] > 128 && g[i] < t) { grid[Y * W + X] = 1; area++; } }
-      if (area < W * H * 0.003) return;
+      if (area < 4) return;
       const ps = patches(grid, W, H, D, w, h, W * H * 0.004, 5);
-      ps.forEach((q, i) => out.push({ type: 'shade', name, css: '#6b6b6b', mask: q.mask, ang, sp: Math.max(4, Math.round(u / dens)), part: ps.length > 1 ? (q.rest ? 'мелкие места' : `место ${i + 1} из ${ps.length}`) : '' }));
+      ps.forEach((q, i) => out.push({ type: 'shade', name, css: '#6b6b6b', mask: q.mask, ang, sp: Math.max(4, Math.round(u / dens)), rest: q.rest,
+        part: q.rest ? 'мелкие места' : ps.filter((z) => !z.rest).length > 1 ? `место ${i + 1} из ${ps.filter((z) => !z.rest).length}` : '' }));
     });
     return out;
   }
@@ -2278,15 +2280,18 @@
         const lc = e.rgb.map((v) => Math.round(v * dk));
         for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
           const i = y * w + x; if (!M[i]) continue;
-          if (now) { if (onHatch(x, y, e.ang, csp, lw)) put(i, lc, 255); else put(i, e.rgb, 45); }
+          if (now) { if (e.rest) put(i, lc, 235); else if (onHatch(x, y, e.ang, csp, lw)) put(i, lc, 255); else put(i, e.rgb, 45); }
           else put(i, e.rgb, PL.extra[k].type === 'shade' ? 40 : 75);
         }
       } else {
         const lc = now ? [242, 52, 110] : [90, 90, 90], a = now ? 255 : 110;
         const lw2 = now ? lw + 1 : lw;
-        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (M[i] && onHatch(x, y, e.ang, e.sp, lw2)) put(i, lc, a); }
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (M[i] && (now && e.rest ? true : onHatch(x, y, e.ang, e.sp, lw2))) put(i, now && e.rest ? [120, 120, 120] : lc, now && e.rest ? 200 : a); }
       }
-      if (now) { // граница куска
+      if (now && e.rest) { // мелкие детали: розовая обводка снаружи, чтобы каждую было видно
+        const R = Math.max(2, Math.round(sc * 2.5)), big = maxFilter(M.map((v) => v * 255), w, h, R);
+        for (let i = 0; i < n; i++) if (big[i] && !M[i]) put(i, [242, 52, 110], 255);
+      } else if (now) { // граница куска
         for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (M[i] && (!M[i - 1] || !M[i + 1] || !M[i - w] || !M[i + w])) put(i, [242, 52, 110], 255); }
       }
     });
