@@ -275,6 +275,14 @@
   #draw { background: #000; }
   #stage { position: absolute; inset: 0; touch-action: none; overflow: hidden; background: #000; }
   #stage.light { background: #fff; }
+  #zoomer { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+  #zoomer.anim { transition: transform .25s ease; }
+  .zpill { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--st) + 114px); z-index: 6; display: none; align-items: center; gap: 8px;
+    padding: 4px 4px 4px 12px; border-radius: 99px; background: rgba(0,0,0,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; font-size: 14.5px; }
+  .zpill.show { display: flex; }
+  .zpill .i { width: 18px; height: 18px; }
+  .zpill button { padding: 7px 12px; border-radius: 99px; background: rgba(255,255,255,.16); color: #fff; font-weight: 700; font-size: 13.5px; }
+  .sb.on { background: var(--pink); }
   #cam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #stage.light #cam { display: none; }
   #ov, #ovBg { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; will-change: transform, opacity; pointer-events: none; }
@@ -284,6 +292,7 @@
   }
   .mvpill.show { display: flex; }
   #offMarks { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+  #offMarks i { transform-origin: 50% 50%; }
   #offMarks i { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 3px solid #ff3b5c;
     box-shadow: 0 0 0 3px rgba(255,59,92,.3); animation: offp 0.7s ease-in-out 5 alternate; opacity: 0; }
   @keyframes offp { from { opacity: 1; transform: scale(.8); } to { opacity: .35; transform: scale(1.15); } }
@@ -716,12 +725,13 @@
 
 <!-- ========================= РИСОВАНИЕ ========================= -->
 <section class="screen" id="draw">
-  <div id="stage">
+  <div id="stage"><div id="zoomer">
     <video id="cam" autoplay playsinline muted></video>
     <canvas id="ovBg"></canvas>
     <canvas id="ov"></canvas>
-  </div>
-  <div id="offMarks"></div>
+    <div id="offMarks"></div>
+  </div></div>
+  <div class="zpill" id="zPill"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg><b id="zLbl">2×</b><button id="zReset">1×</button></div>
 
   <div class="dtop">
     <button class="icon-btn" id="bDrawBack"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -739,6 +749,7 @@
   <div class="side">
     <button class="sb" id="bLock" aria-label="Закрепить"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 017.6-1.7"/></svg></button>
     <button class="sb" id="bReset" aria-label="Сбросить"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="sb" id="bLupa" aria-label="Лупа"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3M8.5 11h5M11 8.5v5"/></svg></button>
     <button class="sb" id="bEye" aria-label="Скрыть кнопки"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
 
@@ -1345,7 +1356,9 @@
     stream = null; cam.srcObject = null; torchOn = false; $('tbTorch').classList.remove('act');
   }
   function caps() { const t = stream && stream.getVideoTracks()[0]; return t && t.getCapabilities ? t.getCapabilities() : {}; }
+  let camZoom = 1;
   function buildZooms() {
+    camZoom = 1;
     const z = caps().zoom, box = $('zooms'); box.innerHTML = '';
     if (!z || !z.max || (z.max <= 1 && !(z.min < 1))) { $('zoomNote').textContent = S.light ? 'В режиме «С экрана» камера выключена' : 'Зум камеры на этом телефоне недоступен'; return; }
     $('zoomNote').textContent = '';
@@ -1353,7 +1366,13 @@
     steps.forEach((v) => {
       const b = document.createElement('button'); b.className = 'zc' + (v === 1 ? ' on' : ''); b.textContent = v + 'x';
       b.onclick = async () => {
-        try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: v }] }); } catch (e) {}
+        const was = camZoom;
+        try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: v }] }); camZoom = v; } catch (e) {}
+        if (camZoom !== was) { // лист в камере стал больше/меньше — картинку туда же, чтобы не оторвалась
+          const r = camZoom / was, top = parseFloat(ov.style.top) || innerHeight / 2, cy = innerHeight / 2;
+          for (const t of [T, TB]) { t.s *= r; t.x *= r; t.y = (top + t.y - cy) * r + cy - top; }
+          applyT(true, true);
+        }
         box.querySelectorAll('.zc').forEach((x) => x.classList.toggle('on', x === b));
         anchor = null; scheduleAnchor(1500);
       };
@@ -1394,6 +1413,7 @@
     locked = false; $('bLock').classList.remove('on');
     $('draw').classList.remove('clean'); $('bEye').classList.remove('on');
     $('stepBar').classList.remove('show');
+    lupa = false; $('bLupa').classList.remove('on'); resetZ();
   }
   $('bDrawBack').onclick = () => { cancelBg(); leaveDraw(); show('convert'); refresh(true); };
   $('bFinish').onclick = () => {
@@ -1430,7 +1450,7 @@
     $('panel').classList.add('folded'); setSize(k);
   };
 
-  $('bLock').onclick = () => { scheduleAnchor(600); locked = !locked; ptrs.clear(); g0 = null; $('bLock').classList.toggle('on', locked); toast(locked ? 'Картинка закреплена' : 'Можно двигать'); };
+  $('bLock').onclick = () => { scheduleAnchor(600); locked = !locked; ptrs.clear(); g0 = null; $('bLock').classList.toggle('on', locked); toast(locked ? 'Картинка закреплена — пальцами теперь приближаешь' : 'Можно двигать'); };
   $('bReset').onclick = () => { const A = act(); A.x = 0; A.y = 0; A.s = 1; A.r = 0; applyT(); toast('По центру'); };
   $('bEye').onclick = () => { const c = $('draw').classList.toggle('clean'); $('bEye').classList.toggle('on', c); placeStepBar(); };
   $('tMirror').onclick = () => { S.mirror = !S.mirror; saveS(); syncDrawUI(); applyT(); };
@@ -1886,18 +1906,48 @@
     const [a, b] = p;
     return { n: 2, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(b.x - a.x, b.y - a.y), ang: Math.atan2(b.y - a.y, b.x - a.x), T: { ...act() } };
   }
+  // ---------- лупа: приближаем камеру и картинку вместе — картинка не отрывается от листа ----------
+  const Z = { s: 1, x: 0, y: 0 };
+  let lupa = false, lastTap = 0;
+  const viewMode = () => lupa || locked;
+  function applyZ(anim) {
+    Z.s = Math.min(6, Math.max(1, Z.s));
+    Z.x = Math.min(0, Math.max(innerWidth * (1 - Z.s), Z.x)); Z.y = Math.min(0, Math.max(innerHeight * (1 - Z.s), Z.y));
+    const zz = $('zoomer'); zz.classList.toggle('anim', !!anim);
+    zz.style.transform = `translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;
+    $('zPill').classList.toggle('show', Z.s > 1.02 && inDraw);
+    $('zLbl').textContent = (Math.round(Z.s * 10) / 10).toString().replace('.', ',') + '×';
+    document.querySelectorAll('#offMarks i').forEach((i) => { i.style.scale = String(1 / Z.s); });
+  }
+  function zoomAt(sx, sy, s1, anim) { const qx = (sx - Z.x) / Z.s, qy = (sy - Z.y) / Z.s; Z.s = Math.min(6, Math.max(1, s1)); Z.x = sx - Z.s * qx; Z.y = sy - Z.s * qy; applyZ(anim); }
+  function resetZ() { Z.s = 1; Z.x = 0; Z.y = 0; applyZ(true); }
+  function setLupa(on) {
+    lupa = on; $('bLupa').classList.toggle('on', on);
+    if (on) { if (Z.s < 1.05) zoomAt(innerWidth / 2, innerHeight / 2, 2, true); toast('Приближено вместе с листом — картинка не съедет', 2200); }
+    else resetZ();
+  }
+  $('bLupa').onclick = () => setLupa(!lupa);
+  $('zReset').onclick = () => { setLupa(false); };
   stage.addEventListener('pointerdown', (e) => {
-    if (locked) return;
-    stage.setPointerCapture(e.pointerId);
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (ptrs.size <= 2) g0 = snapshot();
+    if (viewMode() && ptrs.size === 1) { const t = Date.now(); if (t - lastTap < 300) { if (Z.s > 1.05) setLupa(false); else { lupa = true; $('bLupa').classList.add('on'); zoomAt(e.clientX, e.clientY, 2.5, true); } } lastTap = t; }
   });
   stage.addEventListener('pointermove', (e) => {
-    if (locked || !ptrs.has(e.pointerId)) return;
+    if (!ptrs.has(e.pointerId)) return;
     const p = ptrs.get(e.pointerId); p.x = e.clientX; p.y = e.clientY;
     if (!g0) return;
     const now = snapshot(), A = act();
     if (now.n !== g0.n) { g0 = now; return; }
+    if (viewMode()) { // двигаем «лупу», а не картинку
+      if (!g0.Z) g0.Z = { ...Z };
+      const s1 = now.n === 2 ? g0.Z.s * now.d / g0.d : g0.Z.s, qx = (g0.x - g0.Z.x) / g0.Z.s, qy = (g0.y - g0.Z.y) / g0.Z.s;
+      Z.s = Math.min(6, Math.max(1, s1)); Z.x = now.x - Z.s * qx; Z.y = now.y - Z.s * qy; applyZ(false);
+      if (Z.s > 1.05 && !lupa) { lupa = true; $('bLupa').classList.add('on'); }
+      return;
+    }
+    if (Z.s > 1) { now.x = g0.x + (now.x - g0.x) / Z.s; now.y = g0.y + (now.y - g0.y) / Z.s; }
     if (now.n === 1) { A.x = g0.T.x + (now.x - g0.x); A.y = g0.T.y + (now.y - g0.y); }
     else {
       A.s = Math.min(SMAX, Math.max(0.1, g0.T.s * now.d / g0.d));
@@ -1908,7 +1958,7 @@
   });
   const up = (e) => { ptrs.delete(e.pointerId); g0 = ptrs.size ? snapshot() : null; };
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
-  stage.addEventListener('wheel', (e) => { if (locked) return; e.preventDefault(); const A = act(); A.s = Math.min(SMAX, Math.max(0.1, A.s * Math.exp(-e.deltaY * 0.0015))); applyT(); }, { passive: false });
+  stage.addEventListener('wheel', (e) => { e.preventDefault(); if (viewMode()) { zoomAt(e.clientX, e.clientY, Z.s * Math.exp(-e.deltaY * 0.0015)); if (Z.s > 1.05 && !lupa) { lupa = true; $('bLupa').classList.add('on'); } return; } const A = act(); A.s = Math.min(SMAX, Math.max(0.1, A.s * Math.exp(-e.deltaY * 0.0015))); applyT(); }, { passive: false });
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault()));
   document.addEventListener('dblclick', (e) => e.preventDefault());
   addEventListener('resize', () => { if (cur && inDraw) fitBase(); });
@@ -2389,7 +2439,7 @@
   function flashOff(x, y) {
     if (offShown.some((p) => Math.hypot(p[0] - x, p[1] - y) < 40)) return;
     offShown.push([x, y]); setTimeout(() => offShown.shift(), 8000);
-    const i = document.createElement('i'); i.style.left = x + 'px'; i.style.top = y + 'px';
+    const i = document.createElement('i'); i.style.left = x + 'px'; i.style.top = y + 'px'; i.style.scale = String(1 / Z.s);
     $('offMarks').appendChild(i); setTimeout(() => i.remove(), 4000);
     if (navigator.vibrate) navigator.vibrate(60);
   }
