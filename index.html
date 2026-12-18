@@ -656,11 +656,11 @@
         </label>
         <div id="stepOpts">
           <label class="sw-row">
-            <span><b>Раскраска по шагам</b><small>После линий — какой карандаш где: от светлых к тёмным</small></span>
+            <span><b>Раскраска по шагам</b><small>После линий — по кусочку: каким карандашом и куда штрихи</small></span>
             <span class="toggle"><input type="checkbox" id="tColorSteps"><i></i></span>
           </label>
           <label class="sw-row">
-            <span><b>Тени по шагам</b><small>В конце — где штриховать: светлые, средние, тёмные места</small></span>
+            <span><b>Тени по шагам</b><small>В конце — штриховка линиями: косые, крест-накрест, плотно</small></span>
             <span class="toggle"><input type="checkbox" id="tShadeSteps"><i></i></span>
           </label>
         </div>
@@ -2151,9 +2151,36 @@
     return (b.steps = { key, lab, stepOf, n: Math.min(N, sIdx + 1) });
   }
   // после линий: раскраска (карандаш за карандашом) и тени (светлые → тёмные)
-  const PENCILS = [['Жёлтый', '#fdd835'], ['Телесный', '#f3c9a5'], ['Розовый', '#f48fb1'], ['Оранжевый', '#fb8c00'], ['Салатовый', '#9ccc65'],
-    ['Голубой', '#4fc3f7'], ['Красный', '#e53935'], ['Серый', '#9e9e9e'], ['Фиолетовый', '#7e57c2'], ['Зелёный', '#2e7d32'],
-    ['Коричневый', '#795548'], ['Синий', '#1e40af'], ['Чёрный', '#212121']].map(([name, css]) => ({ name, css, rgb: hexRgb(css) }));
+  const PENCILS = [['Жёлтый', '#fdd835'], ['Бежевый (цвет кожи)', '#f1c9a0'], ['Светло-розовый', '#f8bbd0'], ['Розовый', '#ec6f9c'], ['Оранжевый', '#fb8c00'],
+    ['Светло-коричневый', '#c8955f'], ['Салатовый', '#9ccc65'], ['Светло-голубой', '#b3e0f7'], ['Голубой', '#29a9e8'], ['Красный', '#e53935'],
+    ['Серый', '#9e9e9e'], ['Фиолетовый', '#7e57c2'], ['Зелёный', '#2e7d32'], ['Коричневый', '#6d4c41'], ['Синий', '#1e40af'], ['Чёрный', '#212121']]
+    .map(([name, css]) => ({ name, css, rgb: hexRgb(css), lab: toLab(...hexRgb(css)) }));
+  function toLab(r, g, b) {
+    const f = (c) => { c /= 255; return c > 0.04045 ? Math.pow((c + 0.055) / 1.055, 2.4) : c / 12.92; };
+    const R = f(r), G = f(g), B = f(b);
+    let X = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047, Y = R * 0.2126 + G * 0.7152 + B * 0.0722, Z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883;
+    const h = (t) => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; X = h(X); Y = h(Y); Z = h(Z);
+    return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+  }
+  // связные куски маски на сетке D×D → маски в полном размере, от больших к маленьким; мелочь — в последний шаг
+  function patches(grid, W, H, D, w, h, minA, maxN) {
+    const lab = new Int32Array(W * H).fill(-1), areas = [], st = [];
+    for (let i0 = 0; i0 < W * H; i0++) {
+      if (!grid[i0] || lab[i0] >= 0) continue;
+      const id = areas.length; let n = 0; st.length = 0; st.push(i0); lab[i0] = id;
+      while (st.length) { const i = st.pop(), x = i % W, y = (i / W) | 0; n++;
+        for (const [X, Y] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = Y * W + X; if (grid[j] && lab[j] < 0) { lab[j] = id; st.push(j); } } }
+      areas.push(n);
+    }
+    const order = areas.map((a, i) => i).filter((i) => areas[i] >= minA * 0.25).sort((a, c) => areas[c] - areas[a]);
+    if (!order.length) return [];
+    const big = order.filter((i) => areas[i] >= minA).slice(0, maxN), rest = order.filter((i) => !big.includes(i));
+    const groups = big.map((i) => [i]); if (rest.length) { if (groups.length) groups.push(rest); else groups.push(rest); }
+    const gOf = new Int16Array(areas.length).fill(-1); groups.forEach((g, k) => g.forEach((i) => { gOf[i] = k; }));
+    const masks = groups.map(() => new Uint8Array(w * h));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const l = lab[((y / D) | 0) * W + ((x / D) | 0)]; if (l >= 0 && gOf[l] >= 0) masks[gOf[l]][y * w + x] = 1; }
+    return masks.map((m, k) => ({ mask: m, rest: k === big.length && rest.length > 0 }));
+  }
   function colorSteps(b) {
     const { w, h, rgba } = b, D = 3, W = Math.ceil(w / D), H = Math.ceil(h / D), lab = new Int8Array(W * H).fill(-1);
     let colorful = 0, used = 0;
@@ -2165,12 +2192,11 @@
       if (a < 128 || (mn > 225 && mx - mn < 25)) continue; // бумага / прозрачное — не красим
       used++; if (mx - mn > 50) colorful++;
       let best = 0, bd = 1e9;
-      PENCILS.forEach((p, k) => { const rm = (r + p.rgb[0]) / 2, dr = r - p.rgb[0], dg = g - p.rgb[1], db = bl - p.rgb[2];
-        const d = (2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db; if (d < bd) { bd = d; best = k; } });
+      const L = toLab(r, g, bl);
+      PENCILS.forEach((p, k) => { const d = 0.6 * (L[0] - p.lab[0]) ** 2 + (L[1] - p.lab[1]) ** 2 + (L[2] - p.lab[2]) ** 2; if (d < bd) { bd = d; best = k; } });
       lab[Y * W + X] = best;
     }
     if (!used || colorful < used * 0.08) return []; // картинка чёрно-белая — раскрашивать нечего
-    // сглаживаем пятна (мелкие крапинки отдаём соседям)
     for (let pass = 0; pass < 2; pass++) {
       const nl = lab.slice();
       for (let Y = 1; Y < H - 1; Y++) for (let X = 1; X < W - 1; X++) {
@@ -2180,26 +2206,29 @@
       }
       lab.set(nl);
     }
-    const area = new Array(PENCILS.length).fill(0); for (const v of lab) if (v >= 0) area[v]++;
-    const out = [];
-    PENCILS.forEach((p, k) => {
-      if (area[k] < W * H * 0.004) return;
-      const m = new Uint8Array(w * h);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (lab[((y / D) | 0) * W + ((x / D) | 0)] === k) m[y * w + x] = 1;
-      const lum = 0.299 * p.rgb[0] + 0.587 * p.rgb[1] + 0.114 * p.rgb[2];
-      out.push({ type: 'color', name: p.name + ' карандаш', css: p.css, rgb: p.rgb, mask: m, lum });
+    const out = [], minA = W * H * 0.004;
+    PENCILS.map((p, k) => ({ p, k, lum: 0.299 * p.rgb[0] + 0.587 * p.rgb[1] + 0.114 * p.rgb[2] })).sort((a, c) => c.lum - a.lum).forEach(({ p, k }) => {
+      const grid = new Uint8Array(W * H); let area = 0; for (let i = 0; i < W * H; i++) if (lab[i] === k) { grid[i] = 1; area++; }
+      if (area < minA) return;
+      const ps = patches(grid, W, H, D, w, h, minA, 6);
+      ps.forEach((q, i) => out.push({ type: 'color', name: p.name, css: p.css, rgb: p.rgb, mask: q.mask, ang: 1, part: ps.length > 1 ? (q.rest ? 'мелкие кусочки' : `кусок ${i + 1} из ${ps.length}`) : '' }));
     });
-    return out.sort((a, c) => c.lum - a.lum); // от светлых к тёмным
+    return out;
   }
+  // тени = штриховка в 3 слоя: косые линии → крест-накрест → плотно в самых тёмных
   function shadeSteps(b) {
     const { w, h, gray } = b, u = Math.max(w, h), r = Math.max(2, Math.round(u / 220));
-    const g = boxBlur(boxBlur(gray, w, h, r), w, h, r), alpha = b.rgba;
-    const lv = [[185, 'Тени: светлые места', 9], [135, 'Тени: средние', 6], [80, 'Тени: самые тёмные', 4]];
-    return lv.map(([t, name, sp]) => {
-      const m = new Uint8Array(w * h); let c = 0;
-      for (let i = 0; i < w * h; i++) if (alpha[i * 4 + 3] > 128 && g[i] < t) { m[i] = 1; c++; }
-      return { type: 'shade', name, css: '#8a8a8a', mask: m, sp: Math.max(3, Math.round(sp * w / 700)), area: c };
-    }).filter((x) => x.area > w * h * 0.003);
+    const g = boxBlur(boxBlur(gray, w, h, r), w, h, r), alpha = b.rgba, D = 3, W = Math.ceil(w / D), H = Math.ceil(h / D);
+    const lv = [[175, 'Штриховка · косые линии', 1, 70], [125, 'Штриховка · крест-накрест', -1, 70], [75, 'Штриховка · самые тёмные', 0, 110]];
+    const out = [];
+    lv.forEach(([t, name, ang, dens]) => {
+      const grid = new Uint8Array(W * H); let area = 0;
+      for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Math.min(h - 1, Y * D + 1) * w + Math.min(w - 1, X * D + 1); if (alpha[i * 4 + 3] > 128 && g[i] < t) { grid[Y * W + X] = 1; area++; } }
+      if (area < W * H * 0.003) return;
+      const ps = patches(grid, W, H, D, w, h, W * H * 0.004, 5);
+      ps.forEach((q, i) => out.push({ type: 'shade', name, css: '#6b6b6b', mask: q.mask, ang, sp: Math.max(4, Math.round(u / dens)), part: ps.length > 1 ? (q.rest ? 'мелкие места' : `место ${i + 1} из ${ps.length}`) : '' }));
+    });
+    return out;
   }
   function buildPlan(b) {
     const P = buildSteps(b), key = P.key + '|' + S.colorSteps + '|' + S.shadeSteps;
@@ -2233,28 +2262,36 @@
     }
     syncStepBar(PL.n);
   }
+  // линии-штрихи по которым вести карандаш: ang 1 = «/», -1 = «\», 0 = «—»
+  const onHatch = (x, y, ang, sp, lw) => (ang === 0 ? y : ang > 0 ? x + y : x - y + 100000) % sp < lw;
   function renderExtra(canvas, b, PL) {
-    const { w, h } = b, n = w * h, P = buildSteps(b), sc = Math.max(0.35, w / 700), k = cur.step - PL.lineN;
+    const { w, h } = b, n = w * h, P = buildSteps(b), sc = Math.max(0.35, w / 700), k = cur.step - PL.lineN, u = Math.max(w, h);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const ctx = canvas.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
-    const set = (i, c, a) => { const j = i * 4; if (o[j + 3] > a) return; o[j] = c[0]; o[j + 1] = c[1]; o[j + 2] = c[2]; o[j + 3] = a; };
-    // пройденные цвета — бледно, текущий — ярко с каймой
+    const put = (i, c, a) => { const j = i * 4; o[j] = c[0]; o[j + 1] = c[1]; o[j + 2] = c[2]; o[j + 3] = a; };
+    const lw = Math.max(1, Math.round(sc * 1.3)), csp = Math.max(5, Math.round(u / 75));
     PL.extra.forEach((e, idx) => {
       if (idx > k) return;
-      const cur_ = idx === k;
+      const now = idx === k, M = e.mask;
       if (e.type === 'color') {
-        for (let i = 0; i < n; i++) if (e.mask[i]) set(i, e.rgb, cur_ ? 170 : 70);
-        if (cur_) { // кайма, чтобы видеть границы пятна
-          for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (e.mask[i] && (!e.mask[i - 1] || !e.mask[i + 1] || !e.mask[i - w] || !e.mask[i + w])) { const j = i * 4; o[j] = 242; o[j + 1] = 52; o[j + 2] = 110; o[j + 3] = 255; } }
+        const lum = 0.299 * e.rgb[0] + 0.587 * e.rgb[1] + 0.114 * e.rgb[2], dk = lum > 170 ? 0.72 : 1; // светлые цвета чуть темнее, чтобы линии было видно
+        const lc = e.rgb.map((v) => Math.round(v * dk));
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const i = y * w + x; if (!M[i]) continue;
+          if (now) { if (onHatch(x, y, e.ang, csp, lw)) put(i, lc, 255); else put(i, e.rgb, 45); }
+          else put(i, e.rgb, PL.extra[k].type === 'shade' ? 40 : 75);
         }
       } else {
-        const col = cur_ ? [242, 52, 110] : [90, 90, 90], a = cur_ ? 210 : 90, lw = Math.max(1, Math.round(sc));
-        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (e.mask[i] && (x + y) % e.sp < lw) set(i, col, a); }
+        const lc = now ? [242, 52, 110] : [90, 90, 90], a = now ? 255 : 110;
+        const lw2 = now ? lw + 1 : lw;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (M[i] && onHatch(x, y, e.ang, e.sp, lw2)) put(i, lc, a); }
+      }
+      if (now) { // граница куска
+        for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (M[i] && (!M[i - 1] || !M[i + 1] || !M[i - w] || !M[i + w])) put(i, [242, 52, 110], 255); }
       }
     });
-    // все линии — тонко
     const [r1, g1, b1] = hexRgb(S.color);
-    for (let i = 0; i < n; i++) if (P.lab[i] >= 0) { const j = i * 4; o[j] = r1; o[j + 1] = g1; o[j + 2] = b1; o[j + 3] = 140; }
+    for (let i = 0; i < n; i++) if (P.lab[i] >= 0) { const j = i * 4; if (o[j + 3] < 200) { o[j] = r1; o[j + 1] = g1; o[j + 2] = b1; o[j + 3] = 150; } }
     ctx.putImageData(out, 0, 0);
     syncStepBar(PL.n);
   }
@@ -2265,7 +2302,7 @@
     const k = cur.step, last = k >= total - 1;
     const ex = stepExtra(), pc = ex ? '' : stepSeen == null || !S.autoStep || S.light ? '' : stepSeen < 0 ? ' · жми ›' : ` · ${Math.round(stepSeen * 100)}%`;
     $('stLbl').textContent = (last ? `Последний · ${total} из ${total}` : `Шаг ${k + 1} из ${total}`) + pc;
-    $('stSub').innerHTML = ex ? `<span class="sdot" style="background:${ex.css}"></span>${ex.name}` : '';
+    $('stSub').innerHTML = ex ? (ex.type === 'color' ? `<span class="sdot" style="background:${ex.css}"></span>` : '') + ex.name + (ex.part ? ' · ' + ex.part : '') : '';
     $('stFill').style.width = ((k + 1) / total * 100) + '%';
     $('bStPrev').disabled = k <= 0; $('bStNext').disabled = last;
     placeStepBar();
