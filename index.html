@@ -2340,7 +2340,7 @@
   // ---------- авто-шаги: камера видит, что линия шага уже нарисована, и листает сама ----------
   let stepSeen = null, seenBase = null, seenKey = '', seenOk = 0, seenTimer = null;
   const seenC = document.createElement('canvas'), seenX = seenC.getContext('2d', { willReadFrequently: true });
-  function resetSeen() { stepSeen = null; seenBase = null; seenOk = 0; }
+  function resetSeen() { stepSeen = null; seenBase = null; seenOk = 0; seenHits = null; }
   // точки текущего шага в координатах экрана
   function stepScreenPoints() {
     const b = cur && cur.base; if (!b || !b.steps) return null;
@@ -2372,42 +2372,55 @@
     for (let i = 0, j = 0; i < W * H; i++, j += 4) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
     return { g, W, H };
   }
-  // есть ли у точки карандашная линия: рядом есть пиксель заметно темнее бумаги вокруг
+  // что видно в точке: 0 — чистая бумага, 1 — карандаш, 2 — вне кадра, 3 — закрыто рукой/тенью (не знаем)
   function marks(pts, F, G) {
-    const { g, W, H } = F, r = 2, R = 6, res = new Uint8Array(pts.length);
+    const { g, W, H } = F, r = 2, R = 6, res = new Uint8Array(pts.length), paperAt = new Float32Array(pts.length), mins = new Float32Array(pts.length);
     const at = (x, y) => g[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))];
     pts.forEach(([sx, sy], n) => {
       const x = Math.round(sx * G), y = Math.round(sy * G);
-      if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2) { res[n] = 2; return; } // вне кадра — не считаем
+      if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2) { res[n] = 2; return; }
       let mn = 255; for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) mn = Math.min(mn, at(x + dx, y + dy));
       const ring = []; for (let a = 0; a < 12; a++) ring.push(at(x + Math.round(R * Math.cos(a * 0.5236)), y + Math.round(R * Math.sin(a * 0.5236))));
-      ring.sort((p, q) => q - p); const paper = ring[3]; // светлые точки вокруг = бумага
-      res[n] = paper > 80 && paper - mn > 22 ? 1 : 0;
+      ring.sort((p, q) => q - p);
+      paperAt[n] = ring[3]; mins[n] = mn;
+      // вокруг линии должна быть бумага почти со всех сторон: у края руки/тени тёмная половина кольца
+      res[n] = ring[8] < ring[0] - 45 ? 4 : 0; // 4 — временно «край чего-то большого»
     });
+    // яркость бумаги по всему шагу: у руки и тени кольцо заметно темнее
+    const pv = [...paperAt].filter((v, i) => res[i] !== 2).sort((a, c) => a - c), gp = pv.length ? pv[Math.floor(pv.length * 0.75)] : 200;
+    for (let n = 0; n < pts.length; n++) {
+      if (res[n] === 2) continue;
+      if (paperAt[n] < gp - 30 || res[n] === 4) { res[n] = 3; continue; }
+      res[n] = paperAt[n] > 80 && paperAt[n] - mins[n] > 22 ? 1 : 0;
+    }
     return res;
   }
+  let seenHits = null;
   function seenTick() {
     if (!S.steps || !S.autoStep || !cur || !cur.base || !cur.base.steps || !camReady() || ptrs.size) return;
     if (cur.base.plan && cur.step >= cur.base.plan.lineN) return; // раскраску и тени листаешь сам
     const total = cur.base.plan ? cur.base.plan.n : cur.base.steps.n, key = cur.step + '|' + cur.base.steps.key;
     const pts = stepScreenPoints(); if (!pts) return;
     let m; try { m = marks(pts, grabGray(0.5), 0.5); } catch (e) { return; }
-    if (seenKey !== key || !seenBase || seenBase.length !== m.length) { seenKey = key; seenBase = m; seenOk = 0; stepSeen = 0; syncStepBar(total); return; }
-    // считаем только то, чего не было на листе в начале шага
-    let fresh = 0, drawn = 0, inFrame = 0;
+    if (seenKey !== key || !seenBase || seenBase.length !== m.length) {
+      seenKey = key; seenBase = m; seenHits = new Uint8Array(m.length); seenOk = 0; stepSeen = 0; syncStepBar(total); return;
+    }
+    // точка «нарисована», только если карандаш виден на ней 3 раза подряд на чистой бумаге; под рукой — ждём
+    let fresh = 0, drawn = 0, inFrame = 0, hidden = 0;
     for (let i = 0; i < m.length; i++) {
       if (m[i] === 2) continue; inFrame++;
       if (seenBase[i] === 1) continue; // уже было тёмным до шага (соседняя линия) — не в счёт
-      fresh++; if (m[i] === 1) drawn++;
+      fresh++;
+      if (m[i] === 3) { hidden++; } else if (m[i] === 1) { if (seenHits[i] < 9) seenHits[i]++; } else seenHits[i] = 0;
+      if (seenHits[i] >= 3) drawn++;
     }
     if (inFrame < 10) return;
-    // шаг почти весь «уже нарисован» ещё до начала — тут глаз камеры не уверен, листаешь сам
-    if (fresh < inFrame * 0.25) { stepSeen = -1; seenOk = 0; syncStepBar(total); return; }
-    const frac = drawn / fresh;
-    stepSeen = Math.max(Math.max(0, stepSeen || 0), Math.min(1, frac / 0.7)); // 70% линии — шаг готов
-    if (frac >= 0.7 && cur.step < total - 1) {
+    if (fresh < inFrame * 0.25) { stepSeen = -1; seenOk = 0; syncStepBar(total); return; } // линия идёт вплотную к старым — листаешь сам
+    const frac = drawn / fresh, NEED = 0.85;
+    stepSeen = Math.min(1, frac / NEED); // показываем честно — может и уменьшиться, если стёр
+    if (frac >= NEED && hidden < fresh * 0.15 && cur.step < total - 1) {
       if (++seenOk >= 2) { cur.step++; resetSeen(); toast('Шаг готов! Дальше ✓'); refresh(false, 0); return; }
-    } else if (frac >= 0.7 && cur.step >= total - 1) { if (++seenOk >= 2 && stepSeen !== 1) toast('Рисунок готов! 🎉', 2500); stepSeen = 1; }
+    } else if (frac >= NEED && hidden < fresh * 0.15 && cur.step >= total - 1) { if (++seenOk >= 2 && stepSeen !== 1) toast('Рисунок готов! 🎉', 2500); stepSeen = 1; }
     else seenOk = 0;
     syncStepBar(total);
   }
