@@ -1015,7 +1015,7 @@
     current = id;
     document.body.classList.toggle('no-nav', !(id === 'home' || id === 'profile'));
     document.querySelectorAll('.nav .nb').forEach((b) => b.classList.toggle('on', b.dataset.go === id));
-    if (id === 'home') { renderHome(); renderCatalog(); }
+    if (id === 'home') { renderHome(); renderCatalog(); if (typeof renderDaily === 'function') renderDaily(); }
     if (id === 'profile') renderProfile();
     if (id === 'convert') $('lookConvSlot').appendChild($('look'));
     if (id === 'draw') $('lookDrawSlot').appendChild($('look'));
@@ -1137,7 +1137,7 @@
   $('bCatBack').onclick = () => { openCat = null; show('home'); };
   async function openCatalogItem(src) {
     busy(true);
-    try { const blob = await (await fetch(src)).blob(); busy(false); await openImage(blob, null); }
+    try { const blob = await (await fetch(src)).blob(); busy(false); if (await openImage(blob, null)) cur.src = src; }
     catch (e) { busy(false); toast(navigator.onLine ? 'Не получилось открыть' : 'Нужен интернет для новой картинки'); }
   }
 
@@ -1194,8 +1194,9 @@
       if (S.cutBg && !cur.cut) S.cutBg = false;
       await buildCur();
       show('convert'); syncLookUI(); refresh(true);
+      busy(false); return true;
     } catch (e) { toast('Не получилось открыть картинку'); }
-    busy(false);
+    busy(false); return false;
   }
   function applyCrop(img, c) {
     const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
@@ -1299,12 +1300,14 @@
     syncDots(idx);
   }
   function syncDots(i) { document.querySelectorAll('#dots i').forEach((d, k) => d.classList.toggle('on', k === i)); }
+  let cardClickT = 0;
   document.querySelectorAll('.mcard').forEach((c, i) => c.onclick = () => {
-    pickedMode = c.dataset.mode;
+    pickedMode = c.dataset.mode; cardClickT = Date.now();
     document.querySelectorAll('.mcard').forEach((x) => x.classList.toggle('on', x === c));
     c.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); syncDots(i);
   });
   $('cards').addEventListener('scroll', () => {
+    if (Date.now() - cardClickT < 900) return; // карточку только что нажали — пусть прокрутка не перебивает выбор
     const box = $('cards'), cards = [...document.querySelectorAll('.mcard')], mid = box.scrollLeft + box.clientWidth / 2;
     let best = 0, bd = 1e9;
     cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
@@ -1358,13 +1361,14 @@
   function caps() { const t = stream && stream.getVideoTracks()[0]; return t && t.getCapabilities ? t.getCapabilities() : {}; }
   let camZoom = 1;
   function buildZooms() {
-    camZoom = 1;
+    const tr = stream && stream.getVideoTracks()[0], st = tr && tr.getSettings ? tr.getSettings() : {};
+    camZoom = st.zoom || 1; // камера не выключается между рисунками — зум мог остаться
     const z = caps().zoom, box = $('zooms'); box.innerHTML = '';
     if (!z || !z.max || (z.max <= 1 && !(z.min < 1))) { $('zoomNote').textContent = S.light ? 'В режиме «С экрана» камера выключена' : 'Зум камеры на этом телефоне недоступен'; return; }
     $('zoomNote').textContent = '';
     const steps = [0.5, 1, 1.5, 2, 3].filter((v) => v >= (z.min || 1) && v <= z.max);
     steps.forEach((v) => {
-      const b = document.createElement('button'); b.className = 'zc' + (v === 1 ? ' on' : ''); b.textContent = v + 'x';
+      const b = document.createElement('button'); b.className = 'zc' + (Math.abs(v - camZoom) < 0.05 ? ' on' : ''); b.textContent = v + 'x';
       b.onclick = async () => {
         const was = camZoom;
         try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: v }] }); camZoom = v; } catch (e) {}
@@ -1388,7 +1392,7 @@
   };
   async function keepAwake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch (e) {} }
   document.addEventListener('visibilitychange', () => {
-    if (!inDraw) return;
+    if (!inDraw) { if (document.visibilityState === 'visible' && current === 'home') renderDaily(); return; }
     if (document.visibilityState === 'visible') { keepAwake(); startCamera(); drawStart = Date.now(); }
     else { ST.ms += Date.now() - drawStart; saveST(); }
   });
@@ -2176,10 +2180,13 @@
     if (!order.length) return [];
     const big = order.filter((i) => areas[i] >= minA).slice(0, maxN), rest = order.filter((i) => !big.includes(i));
     const groups = big.map((i) => [i]); if (rest.length) { if (groups.length) groups.push(rest); else groups.push(rest); }
+    // вместо полных масок (по 2 МБ каждая — iPhone мог вылететь) храним только номера точек куска
     const gOf = new Int16Array(areas.length).fill(-1); groups.forEach((g, k) => g.forEach((i) => { gOf[i] = k; }));
-    const masks = groups.map(() => new Uint8Array(w * h));
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const l = lab[((y / D) | 0) * W + ((x / D) | 0)]; if (l >= 0 && gOf[l] >= 0) masks[gOf[l]][y * w + x] = 1; }
-    return masks.map((m, k) => ({ mask: m, rest: k === big.length && rest.length > 0 }));
+    const cnt = new Int32Array(groups.length), gi = new Int16Array(w * h).fill(-1);
+    for (let y = 0; y < h; y++) { const row = ((y / D) | 0) * W; for (let x = 0; x < w; x++) { const l = lab[row + ((x / D) | 0)]; if (l >= 0 && gOf[l] >= 0) { const g = gOf[l]; gi[y * w + x] = g; cnt[g]++; } } }
+    const idx = groups.map((_, k) => new Int32Array(cnt[k])), fill = new Int32Array(groups.length);
+    for (let i = 0; i < w * h; i++) { const g = gi[i]; if (g >= 0) idx[g][fill[g]++] = i; }
+    return idx.map((m, k) => ({ idx: m, rest: k === big.length && rest.length > 0 }));
   }
   function colorSteps(b) {
     const { w, h, rgba } = b, D = 2, W = Math.ceil(w / D), H = Math.ceil(h / D), lab = new Int8Array(W * H).fill(-1);
@@ -2211,7 +2218,7 @@
       const grid = new Uint8Array(W * H); let area = 0; for (let i = 0; i < W * H; i++) if (lab[i] === k) { grid[i] = 1; area++; }
       if (area < 4) return;
       const ps = patches(grid, W, H, D, w, h, minA, 6);
-      ps.forEach((q, i) => out.push({ type: 'color', name: p.name, css: p.css, rgb: p.rgb, mask: q.mask, ang: 1, rest: q.rest || area < minA,
+      ps.forEach((q, i) => out.push({ type: 'color', name: p.name, css: p.css, rgb: p.rgb, idx: q.idx, ang: 1, rest: q.rest || area < minA,
         part: q.rest || area < minA ? 'мелкие детали' : ps.filter((z) => !z.rest).length > 1 ? `кусок ${i + 1} из ${ps.filter((z) => !z.rest).length}` : '' }));
     });
     return out;
@@ -2227,7 +2234,7 @@
       for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Math.min(h - 1, Y * D + 1) * w + Math.min(w - 1, X * D + 1); if (alpha[i * 4 + 3] > 128 && g[i] < t) { grid[Y * W + X] = 1; area++; } }
       if (area < 4) return;
       const ps = patches(grid, W, H, D, w, h, W * H * 0.004, 5);
-      ps.forEach((q, i) => out.push({ type: 'shade', name, css: '#6b6b6b', mask: q.mask, ang, sp: Math.max(4, Math.round(u / dens)), rest: q.rest,
+      ps.forEach((q, i) => out.push({ type: 'shade', name, css: '#6b6b6b', idx: q.idx, ang, sp: Math.max(4, Math.round(u / dens)), rest: q.rest,
         part: q.rest ? 'мелкие места' : ps.filter((z) => !z.rest).length > 1 ? `место ${i + 1} из ${ps.filter((z) => !z.rest).length}` : '' }));
     });
     return out;
@@ -2255,49 +2262,59 @@
       else if (done[i]) { o[j] = r1; o[j + 1] = g1; o[j + 2] = b1; o[j + 3] = 105; }
     }
     ctx.putImageData(out, 0, 0);
-    if (S.grid) {
-      const step = Math.max(w, h) / 8;
-      ctx.save(); ctx.strokeStyle = 'rgba(242,52,110,.75)'; ctx.lineWidth = Math.max(1.5, w / 500); ctx.beginPath();
-      for (let x = step; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
-      for (let y = step; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
-      ctx.stroke(); ctx.restore();
-    }
+    drawGrid(ctx, w, h);
     syncStepBar(PL.n);
   }
   // линии-штрихи по которым вести карандаш: ang 1 = «/», -1 = «\», 0 = «—»
   const onHatch = (x, y, ang, sp, lw) => (ang === 0 ? y : ang > 0 ? x + y : x - y + 100000) % sp < lw;
+  let curMask = null;
+  function drawGrid(ctx, w, h) {
+    if (!S.grid) return;
+    const step = Math.max(w, h) / 8;
+    ctx.save(); ctx.strokeStyle = 'rgba(242,52,110,.75)'; ctx.lineWidth = Math.max(1.5, w / 500); ctx.beginPath();
+    for (let x = step; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (let y = step; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.stroke(); ctx.restore();
+  }
   function renderExtra(canvas, b, PL) {
     const { w, h } = b, n = w * h, P = buildSteps(b), sc = Math.max(0.35, w / 700), k = cur.step - PL.lineN, u = Math.max(w, h);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const ctx = canvas.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
     const put = (i, c, a) => { const j = i * 4; o[j] = c[0]; o[j + 1] = c[1]; o[j + 2] = c[2]; o[j + 3] = a; };
-    const lw = Math.max(1, Math.round(sc * 1.3)), csp = Math.max(5, Math.round(u / 75));
+    const lw = Math.max(1, Math.round(sc * 1.3)), csp = Math.max(5, Math.round(u / 75)), shadeNow = PL.extra[k].type === 'shade';
     PL.extra.forEach((e, idx) => {
       if (idx > k) return;
-      const now = idx === k, M = e.mask;
+      const now = idx === k, I = e.idx;
       if (e.type === 'color') {
         const lum = 0.299 * e.rgb[0] + 0.587 * e.rgb[1] + 0.114 * e.rgb[2], dk = lum > 170 ? 0.72 : 1; // светлые цвета чуть темнее, чтобы линии было видно
         const lc = e.rgb.map((v) => Math.round(v * dk));
-        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-          const i = y * w + x; if (!M[i]) continue;
-          if (now) { if (e.rest) put(i, lc, 235); else if (onHatch(x, y, e.ang, csp, lw)) put(i, lc, 255); else put(i, e.rgb, 45); }
-          else put(i, e.rgb, PL.extra[k].type === 'shade' ? 40 : 75);
+        for (let t = 0; t < I.length; t++) {
+          const i = I[t];
+          if (!now) { put(i, e.rgb, shadeNow ? 40 : 75); continue; }
+          if (e.rest) put(i, lc, 235); else if (onHatch(i % w, (i / w) | 0, e.ang, csp, lw)) put(i, lc, 255); else put(i, e.rgb, 45);
         }
       } else {
-        const lc = now ? [242, 52, 110] : [90, 90, 90], a = now ? 255 : 110;
-        const lw2 = now ? lw + 1 : lw;
-        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (M[i] && (now && e.rest ? true : onHatch(x, y, e.ang, e.sp, lw2))) put(i, now && e.rest ? [120, 120, 120] : lc, now && e.rest ? 200 : a); }
+        const lc = now ? [242, 52, 110] : [90, 90, 90], a = now ? 255 : 110, lw2 = now ? lw + 1 : lw;
+        for (let t = 0; t < I.length; t++) {
+          const i = I[t];
+          if (now && e.rest) put(i, [120, 120, 120], 200); else if (onHatch(i % w, (i / w) | 0, e.ang, e.sp, lw2)) put(i, lc, a);
+        }
       }
-      if (now && e.rest) { // мелкие детали: розовая обводка снаружи, чтобы каждую было видно
-        const R = Math.max(2, Math.round(sc * 2.5)), big = maxFilter(M.map((v) => v * 255), w, h, R);
-        for (let i = 0; i < n; i++) if (big[i] && !M[i]) put(i, [242, 52, 110], 255);
-      } else if (now) { // граница куска
-        for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (M[i] && (!M[i - 1] || !M[i + 1] || !M[i - w] || !M[i + w])) put(i, [242, 52, 110], 255); }
+      if (!now) return;
+      if (!curMask || curMask.length !== n) curMask = new Uint8Array(n); else curMask.fill(0);
+      for (let t = 0; t < I.length; t++) curMask[I[t]] = 1;
+      if (e.rest) { // мелкие детали: розовая обводка снаружи, чтобы каждую было видно
+        const big = maxFilter(curMask, w, h, Math.max(2, Math.round(sc * 2.5)));
+        for (let i = 0; i < n; i++) if (big[i] && !curMask[i]) put(i, [242, 52, 110], 255);
+      } else { // граница куска
+        const M = curMask;
+        for (let t = 0; t < I.length; t++) { const i = I[t], x = i % w; if (x === 0 || x === w - 1 || i < w || i >= n - w || !M[i - 1] || !M[i + 1] || !M[i - w] || !M[i + w]) put(i, [242, 52, 110], 255); }
       }
     });
     const [r1, g1, b1] = hexRgb(S.color);
     for (let i = 0; i < n; i++) if (P.lab[i] >= 0) { const j = i * 4; if (o[j + 3] < 200) { o[j] = r1; o[j + 1] = g1; o[j + 2] = b1; o[j + 3] = 150; } }
     ctx.putImageData(out, 0, 0);
+    drawGrid(ctx, w, h);
     syncStepBar(PL.n);
   }
   function syncStepBar(total) {
@@ -2327,8 +2344,12 @@
   // точки текущего шага в координатах экрана
   function stepScreenPoints() {
     const b = cur && cur.base; if (!b || !b.steps) return null;
-    const P = b.steps, { w, h } = b, pts = [];
-    for (let i = 0; i < w * h; i++) { const l = P.lab[i]; if (l >= 0 && P.stepOf[l] === cur.step) pts.push(i); }
+    const P = b.steps, { w, h } = b, ck = P.key + '|' + cur.step;
+    if (!b._stepPts || b._stepPts.k !== ck) { // одни и те же точки шага каждую секунду не пересчитываем
+      const a = []; for (let i = 0; i < w * h; i++) { const l = P.lab[i]; if (l >= 0 && P.stepOf[l] === cur.step) a.push(i); }
+      b._stepPts = { k: ck, a };
+    }
+    const pts = b._stepPts.a;
     if (!pts.length) return null;
     const every = Math.max(1, Math.floor(pts.length / 400)), W = parseFloat(ov.style.width), H = parseFloat(ov.style.height);
     const top = parseFloat(ov.style.top) || innerHeight / 2, cx = innerWidth / 2 + T.x, cy = top + T.y;
@@ -2417,9 +2438,9 @@
   }
   function thinCached(b) { const k = [S.kind, S.style, S.amount].join('|'); if (!b._thin || b._thin.k !== k) b._thin = { k, al: thinLines(b) }; return b._thin.al; }
   // линии картинки, нарисованные в координатах кадра (G — масштаб кадра к экрану)
-  function linesOnScreen(b, G, W, H) {
+  function linesOnScreen(b, G, W, H, mask) {
     const OW0 = parseFloat(ov.style.width) * T.s * G, rr = Math.max(0, Math.ceil(b.w / Math.max(1, OW0) / 2)); // линия не тоньше 1 пикселя кадра
-    const al = rr ? maxFilter(thinCached(b), b.w, b.h, rr) : thinCached(b), m = document.createElement('canvas'); m.width = b.w; m.height = b.h;
+    const src = mask || thinCached(b), al = rr ? maxFilter(src, b.w, b.h, rr) : src, m = document.createElement('canvas'); m.width = b.w; m.height = b.h;
     const mx = m.getContext('2d'), id = mx.createImageData(b.w, b.h);
     for (let i = 0; i < al.length; i++) if (al[i]) id.data[i * 4 + 3] = 255;
     mx.putImageData(id, 0, 0);
@@ -2433,6 +2454,21 @@
     const f = imgToScreen(b), cs = [f(0, 0), f(b.w, 0), f(0, b.h), f(b.w, b.h)];
     const rect = [Math.min(...cs.map((p) => p[0])) * G, Math.min(...cs.map((p) => p[1])) * G, Math.max(...cs.map((p) => p[0])) * G, Math.max(...cs.map((p) => p[1])) * G];
     return { on: out, rect };
+  }
+  // где карандашу «можно»: возле линий картинки и внутри её закрашенных мест (раскраска, тени).
+  // Пересчитываем, только когда картинку подвинули или поменяли настройки.
+  let okCache = null;
+  function allowedOnScreen(b, G, W, H) {
+    const key = [b.w, b.h, W, H, G, T.x, T.y, T.s, T.r, S.mirror, ov.style.width, ov.style.top, S.kind, S.style, S.amount].join('|');
+    if (okCache && okCache.b === b && okCache.key === key) return okCache.v;
+    const L = linesOnScreen(b, G, W, H);
+    if (!b._content) { const c = new Uint8Array(b.w * b.h); for (let i = 0; i < c.length; i++) if (b.gray[i] < 200 && b.rgba[i * 4 + 3] > 128) c[i] = 1; b._content = c; }
+    const C = linesOnScreen(b, G, W, H, b._content);
+    const near = maxFilter(L.on, W, H, Math.max(5, Math.round(W / 40))), ok = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) ok[i] = near[i] || C.on[i] ? 1 : 0;
+    const v = { lines: L.on, ok, rect: L.rect };
+    okCache = { b, key, v };
+    return v;
   }
   // карандаш на кадре: пиксель заметно темнее бумаги вокруг (линии тонкие, поэтому «вокруг» — светлое)
   function pencilMap(F) {
@@ -2449,8 +2485,8 @@
     const G = 0.5; let F; try { F = grabGray(G); } catch (e) { return; }
     const { W, H, g } = F, pm = pencilMap(F);
     if (!offBase) { offBase = maxFilter(pm, W, H, 2); offHist = []; return; }
-    const L = linesOnScreen(cur.base, G, W, H), near = maxFilter(L.on, W, H, Math.max(5, Math.round(W / 40)));
-    const [x0, y0, x1, y1] = L.rect.map(Math.round);
+    const A = allowedOnScreen(cur.base, G, W, H), near = A.ok;
+    const [x0, y0, x1, y1] = A.rect.map(Math.round);
     const fresh = new Uint8Array(W * H);
     for (let y = Math.max(1, y0); y < Math.min(H - 1, y1); y++) for (let x = Math.max(1, x0); x < Math.min(W - 1, x1); x++) {
       const i = y * W + x; if (pm[i] && !offBase[i] && !near[i]) fresh[i] = 1;
@@ -2483,7 +2519,7 @@
     offShown.push([x, y]); setTimeout(() => offShown.shift(), 8000);
     const i = document.createElement('i'); i.style.left = x + 'px'; i.style.top = y + 'px'; i.style.scale = String(1 / Z.s);
     $('offMarks').appendChild(i); setTimeout(() => i.remove(), 4000);
-    if (navigator.vibrate) navigator.vibrate(60);
+    if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(60);
   }
   $('tOffLine').onclick = () => {
     if (S.light) { toast('Работает только с камерой'); return; }
@@ -2496,7 +2532,10 @@
     if (!cur || !cur.base || !camReady()) return null;
     const G = Math.min(1, 520 / innerWidth), F = grabGray(G), { W, H } = F, b = cur.base;
     const pm = pencilMap(F), L = linesOnScreen(b, G, W, H), tol = Math.max(4, Math.round(W / 55));
-    const pmNear = maxFilter(pm, W, H, tol), lnNear = maxFilter(L.on, W, H, tol * 2);
+    if (!b._content) allowedOnScreen(b, G, W, H);
+    const C = linesOnScreen(b, G, W, H, b._content), lnNear0 = maxFilter(L.on, W, H, tol * 2), lnNear = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) lnNear[i] = lnNear0[i] || C.on[i] ? 1 : 0; // раскраска внутри картинки — не «мимо»
+    const pmNear = maxFilter(pm, W, H, tol);
     const [x0, y0, x1, y1] = L.rect.map(Math.round);
     let line = 0, hit = 0, ink = 0, off = 0;
     for (let y = Math.max(0, y0); y < Math.min(H, y1); y++) for (let x = Math.max(0, x0); x < Math.min(W, x1); x++) {
@@ -2526,7 +2565,7 @@
   }
   let finPhoto = null;
   function showFinish(chk) {
-    finPhoto = chk && chk.photo;
+    finPhoto = chk && chk.photo; $('bFinSave').disabled = false;
     $('finCheck').style.display = chk ? '' : 'none';
     $('finHint').style.display = chk ? 'none' : '';
     if (chk) {
@@ -2619,11 +2658,14 @@
   function streakNow() { return ST.dLast === dayKey() || ST.dLast === yesterday() ? ST.streak : 0; }
   async function renderDaily() {
     const list = await loadCatalog(); if (!list.length) return;
-    const want = ST.drawn < 5 ? 'easy' : ST.drawn < 20 ? 'medium' : 'hard';
-    const pool = list.flatMap((c) => c.items).filter((it) => it.lv === want);
-    const all_ = pool.length ? pool : list.flatMap((c) => c.items);
-    let h = 0; for (const ch of dayKey()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    dailyItem = all_[h % all_.length];
+    const items = list.flatMap((c) => c.items), today = dayKey();
+    dailyItem = ST.dDay === today && items.find((it) => it.src === ST.dSrc); // задание выбирается раз в день и потом не меняется
+    if (!dailyItem) {
+      const want = ST.drawn < 5 ? 'easy' : ST.drawn < 20 ? 'medium' : 'hard';
+      const pool = items.filter((it) => it.lv === want), all_ = pool.length ? pool : items;
+      let h = 0; for (const ch of today) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      dailyItem = all_[h % all_.length]; ST.dDay = today; ST.dSrc = dailyItem.src; saveST();
+    }
     const done = ST.dLast === dayKey(), n = streakNow();
     $('dImg').src = dailyItem.src;
     $('dSub').textContent = done ? 'Сделано! Завтра будет новое' : `Уровень: ${LV[dailyItem.lv] || ''}`;
@@ -2631,9 +2673,9 @@
     $('daily').classList.toggle('done', done);
     $('daily').style.display = '';
   }
-  $('daily').onclick = async () => { if (!dailyItem) return; await openCatalogItem(dailyItem.src); if (cur) cur.daily = true; };
+  $('daily').onclick = () => { if (dailyItem) openCatalogItem(dailyItem.src); };
   function markDaily() {
-    if (!cur || !cur.daily) return;
+    if (!cur || !cur.src || cur.src !== ST.dSrc || ST.dDay !== dayKey()) return;
     const t = dayKey(); if (ST.dLast === t) return;
     ST.streak = ST.dLast === yesterday() ? ST.streak + 1 : 1; ST.dLast = t;
     setTimeout(() => toast(`Задание дня выполнено! 🔥 ${ST.streak}`, 2600), 600);
