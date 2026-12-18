@@ -284,7 +284,8 @@
   .zpill button { padding: 7px 12px; border-radius: 99px; background: rgba(255,255,255,.16); color: #fff; font-weight: 700; font-size: 13.5px; }
   .sb.on { background: var(--pink); }
   #cam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  #stage.light #cam { display: none; }
+  #stage.light #cam, #stage.light #handCover { display: none; }
+  #handCover { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .82; }
   #ov, #ovBg { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; will-change: transform, opacity; pointer-events: none; }
   .mvpill {
     position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--st) + 66px); z-index: 5; display: none; gap: 3px; padding: 3px;
@@ -727,6 +728,7 @@
 <section class="screen" id="draw">
   <div id="stage"><div id="zoomer">
     <video id="cam" autoplay playsinline muted></video>
+    <canvas id="handCover"></canvas>
     <canvas id="ovBg"></canvas>
     <canvas id="ov"></canvas>
     <div id="offMarks"></div>
@@ -793,6 +795,7 @@
             <button class="tg" id="tAutoStep"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/><path d="M3 20h18"/></svg>Авто-шаги</button>
             <button class="tg" id="tOffLine"><svg class="i" viewBox="0 0 24 24"><path d="M4 18c4-8 8 4 16-10"/><circle cx="18" cy="17" r="3"/></svg>Мимо линии</button>
             <button class="tg" id="tLapse"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10l5-3v10l-5-3"/></svg>Таймлапс</button>
+            <button class="tg" id="tNoHand"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V11m0-5.5a1.5 1.5 0 013 0V11m0-4a1.5 1.5 0 013 0v6.5c0 4-2.5 7-6.5 7-2.5 0-4-1.2-5.5-3.5L4 14.5a1.5 1.5 0 012.5-1.6L8 15"/><path d="M3 3l18 18"/></svg>Без руки</button>
             <button class="tg" id="tAlign"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/></svg>Следить</button>
           </div>
         </div>
@@ -926,7 +929,7 @@
   const stage = $('stage'), cam = $('cam'), ov = $('ov'), octx = ov.getContext('2d');
 
   // ---------- настройки и статистика ----------
-  const S = Object.assign({ kind: 'lines', style: 'general', pstyle: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, bw: false, outline: false, bright: 0, contr: 0, cols: 0, grid: false, mirror: false, light: false, autoAlign: true, steps: false, autoStep: true, colorSteps: true, shadeSteps: true, offLine: true, lapse: true },
+  const S = Object.assign({ kind: 'lines', style: 'general', pstyle: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, bw: false, outline: false, bright: 0, contr: 0, cols: 0, grid: false, mirror: false, light: false, autoAlign: true, steps: false, autoStep: true, colorSteps: true, shadeSteps: true, offLine: true, lapse: true, noHand: true },
     JSON.parse(localStorage.getItem('srisovka.settings') || '{}'));
   const ST = Object.assign({ drawn: 0, ms: 0, dLast: '', streak: 0 }, JSON.parse(localStorage.getItem('srisovka.stats') || '{}'));
   const saveS = () => localStorage.setItem('srisovka.settings', JSON.stringify(S));
@@ -1408,12 +1411,12 @@
     syncBgUI();
     anchor = null; scheduleAnchor(2500); startAlignLoop(); startSeenLoop();
     offReset(); clearInterval(offTimer); offTimer = setInterval(offTick, 1200);
-    lapseStart(lapse.cur === cur); lapse.cur = cur;
+    lapseStart(lapse.cur === cur); lapse.cur = cur; startHand();
   }
   function leaveDraw() {
     if (inDraw) { ST.ms += Date.now() - drawStart; saveST(); }
     inDraw = false; sleepCamera(); anchor = null; stopAlignLoop(); stopSeenLoop();
-    clearInterval(offTimer); offTimer = null; offReset(); $('offMarks').innerHTML = ''; lapseStop();
+    clearInterval(offTimer); offTimer = null; offReset(); $('offMarks').innerHTML = ''; lapseStop(); stopHand();
     locked = false; $('bLock').classList.remove('on');
     $('draw').classList.remove('clean'); $('bEye').classList.remove('on');
     $('stepBar').classList.remove('show');
@@ -1474,6 +1477,7 @@
     $('tAutoStep').classList.toggle('on', S.autoStep && !S.light);
     $('tOffLine').classList.toggle('on', S.offLine && !S.light);
     $('tLapse').classList.toggle('on', S.lapse && !S.light);
+    $('tNoHand').classList.toggle('on', S.noHand && !S.light);
     $('tBg').classList.toggle('on', !!bgL);
     syncLookUI();
   }
@@ -2695,6 +2699,79 @@
   }
   renderDaily();
 
+
+  // ---------- «без руки»: помним чистый лист и показываем его там, где рука и её тень ----------
+  const HC = $('handCover'), hcx = HC.getContext('2d');
+  const hLow = document.createElement('canvas'), hLowX = hLow.getContext('2d', { willReadFrequently: true });
+  const hMem = document.createElement('canvas'), hMemX = hMem.getContext('2d');
+  const hTmp = document.createElement('canvas'), hTmpX = hTmp.getContext('2d');
+  const hMaskOk = document.createElement('canvas'), hMaskHand = document.createElement('canvas');
+  let hState = null, hRaf = 0, hLast = 0;
+  function drawCover(ctx, W, H) { // кадр камеры так же, как его показывает экран (object-fit: cover)
+    const vw = cam.videoWidth, vh = cam.videoHeight, k = Math.max(W / vw, H / vh);
+    ctx.drawImage(cam, (W - vw * k) / 2, (H - vh * k) / 2, vw * k, vh * k);
+  }
+  function handReset() { hState = null; hcx.clearRect(0, 0, HC.width, HC.height); }
+  function handTick(t) {
+    hRaf = requestAnimationFrame(handTick);
+    if (t - hLast < 60) return; hLast = t;
+    if (!S.noHand || !camReady()) { if (hState) handReset(); return; }
+    const LW = 96, LH = Math.round(LW * innerHeight / innerWidth), MW = 360, MH = Math.round(MW * innerHeight / innerWidth), n = LW * LH;
+    if (!hState || hState.LW !== LW || hState.LH !== LH) {
+      for (const [c, w, h] of [[hLow, LW, LH], [hMaskOk, LW, LH], [hMaskHand, LW, LH], [hMem, MW, MH], [hTmp, MW, MH], [HC, MW, MH]]) { c.width = w; c.height = h; }
+      hState = { LW, LH, mem: null, still: new Uint8Array(n), prev: null };
+    }
+    drawCover(hLowX, LW, LH);
+    const d = hLowX.getImageData(0, 0, LW, LH).data, lum = new Float32Array(n);
+    for (let i = 0, j = 0; i < n; i++, j += 4) lum[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+    const H_ = hState;
+    if (!H_.mem) { H_.mem = Float32Array.from(lum); H_.rgb = Float32Array.from(d); H_.prev = Float32Array.from(lum); drawCover(hMemX, MW, MH); return; }
+    // рука — цвет кожи (а карандаш серый); рукав/тёмное — только большое пятно; тень — рядом с рукой
+    const skin = new Uint8Array(n), dark = new Uint8Array(n);
+    for (let i = 0, j = 0; i < n; i++, j += 4) {
+      const r = d[j], g = d[j + 1], b = d[j + 2], sat = Math.max(r, g, b) - Math.min(r, g, b);
+      const sat0 = Math.max(H_.rgb[j], H_.rgb[j + 1], H_.rgb[j + 2]) - Math.min(H_.rgb[j], H_.rgb[j + 1], H_.rgb[j + 2]);
+      if (r > g && g > b && r - b > 28 && sat - sat0 > 18) skin[i] = 255;
+      if (H_.mem[i] - lum[i] > 45) dark[i] = 255;
+    }
+    const open = (m, r) => { // убрать всё тоньше 2r+1 клеток
+      const inv = new Uint8Array(n); for (let i = 0; i < n; i++) inv[i] = m[i] ? 0 : 255;
+      const er = maxFilter(inv, LW, LH, r), o = new Uint8Array(n); for (let i = 0; i < n; i++) o[i] = er[i] ? 0 : 255;
+      return maxFilter(o, LW, LH, r);
+    };
+    const sk = open(skin, 1), dk = open(dark, 4), core = new Uint8Array(n);
+    for (let i = 0; i < n; i++) core[i] = sk[i] || dk[i] ? 255 : 0;
+    const hand = maxFilter(core, LW, LH, 7); // с запасом — туда попадает и тень от руки
+    let cnt = 0; for (let i = 0; i < n; i++) if (hand[i]) cnt++;
+    if (cnt > n * 0.55) { H_.mem = null; return; } // телефон сдвинули — запоминаем лист заново
+    // обновляем память там, где руки нет; где стало светлее (рука ушла) — сразу; где долго не меняется — тоже
+    for (let i = 0, j = 0; i < n; i++, j += 4) {
+      const stillNow = Math.abs(lum[i] - H_.prev[i]) < 4; H_.still[i] = stillNow ? Math.min(255, H_.still[i] + 1) : 0;
+      if (!hand[i] || lum[i] > H_.mem[i] + 15 || H_.still[i] > 60) {
+        const a = hand[i] ? 1 : 0.5;
+        H_.mem[i] += (lum[i] - H_.mem[i]) * a; for (let c = 0; c < 3; c++) H_.rgb[j + c] += (d[j + c] - H_.rgb[j + c]) * a;
+      }
+      H_.prev[i] = lum[i];
+    }
+    const mo = hMaskOk.getContext('2d'), mh = hMaskHand.getContext('2d'), io = mo.createImageData(LW, LH), ih = mh.createImageData(LW, LH);
+    for (let i = 0; i < n; i++) { io.data[i * 4 + 3] = hand[i] ? 0 : 255; ih.data[i * 4 + 3] = hand[i]; }
+    mo.putImageData(io, 0, 0); mh.putImageData(ih, 0, 0);
+    // большая «память листа»: свежий кадр везде, кроме руки
+    hTmpX.globalCompositeOperation = 'source-over'; hTmpX.clearRect(0, 0, MW, MH); drawCover(hTmpX, MW, MH);
+    hTmpX.globalCompositeOperation = 'destination-in'; hTmpX.imageSmoothingEnabled = true; hTmpX.drawImage(hMaskOk, 0, 0, MW, MH);
+    hTmpX.globalCompositeOperation = 'source-over'; hMemX.drawImage(hTmp, 0, 0);
+    // поверх руки — запомненный лист (края мягкие)
+    hcx.globalCompositeOperation = 'source-over'; hcx.clearRect(0, 0, MW, MH);
+    if (cnt) { hcx.drawImage(hMem, 0, 0); hcx.globalCompositeOperation = 'destination-in'; hcx.drawImage(hMaskHand, 0, 0, MW, MH); hcx.globalCompositeOperation = 'source-over'; }
+  }
+  function startHand() { cancelAnimationFrame(hRaf); handReset(); hRaf = requestAnimationFrame(handTick); }
+  function stopHand() { cancelAnimationFrame(hRaf); hRaf = 0; handReset(); }
+  $('tNoHand').onclick = () => {
+    if (S.light) { toast('Работает только с камерой'); return; }
+    S.noHand = !S.noHand; saveS(); syncDrawUI(); handReset();
+    toast(S.noHand ? 'Рука станет прозрачной — видно лист под ней' : 'Рука снова видна', 2400);
+  };
+
   // ---------- слежение за листом: телефон сдвинулся → картинка сама встаёт обратно ----------
   // Запоминаем, как выглядел лист в камере, когда картинку поставили. Потом сравниваем новые кадры
   // с этим «снимком» (поворот, размер, сдвиг) и двигаем картинку вместе с листом.
@@ -2863,7 +2940,7 @@
     toast(S.autoAlign ? 'Слежу за листом: сдвинешь телефон — картинка встанет обратно' : 'Слежение выключено', 2600);
     if (S.autoAlign && !anchor) scheduleAnchor(300);
   };
-  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
+  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
 
   // ---------- тема ----------
   function setTheme(t) {
