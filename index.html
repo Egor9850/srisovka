@@ -101,6 +101,38 @@
   }
   .upload .plus svg { width: 28px; height: 28px; stroke-width: 2.6; }
 
+  .fxhead { font-weight: 700; font-size: 15px; margin: 14px 2px 8px; }
+  .fxrow { display: flex; gap: 8px; overflow-x: auto; padding: 0 2px 6px; scrollbar-width: none; }
+  .fxrow::-webkit-scrollbar { display: none; }
+  .fxrow button { flex: none; padding: 9px 14px; border-radius: 99px; background: var(--card); box-shadow: var(--shadow); font-weight: 600; font-size: 14px; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  .fxrow button.on { background: var(--pink); color: #fff; }
+  .fxrow .ai { font-style: normal; font-size: 10px; font-weight: 800; padding: 2px 5px; border-radius: 6px; background: linear-gradient(135deg,#8a5bff,#f2346e); color: #fff; }
+  .fxrow button.on .ai { background: rgba(255,255,255,.3); }
+  /* ===================== манга ===================== */
+  .tile.wide { grid-column: 1 / -1; }
+  #manga { background: #2a2a30; }
+  #manga .hdr { background: var(--bg); }
+  .mgpages { display: flex; gap: 6px; padding: 6px 12px; overflow-x: auto; background: var(--bg); scrollbar-width: none; }
+  .mgpages::-webkit-scrollbar { display: none; }
+  .mgpages button { flex: none; min-width: 38px; padding: 6px 10px; border-radius: 10px; background: var(--card); font-weight: 700; font-size: 13px; box-shadow: var(--shadow); }
+  .mgpages button.on { background: var(--pink); color: #fff; }
+  .mgstage { flex: 1; min-height: 0; position: relative; touch-action: none; }
+  .mgstage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mgsel { display: none; gap: 6px; padding: 8px 10px; background: var(--bg); align-items: center; }
+  .mgsel.on { display: flex; }
+  .mgsel input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--text); font-size: 16px; }
+  .mgsel button { flex: none; padding: 9px 10px; border-radius: 12px; background: var(--card); font-weight: 600; font-size: 13px; box-shadow: var(--shadow); }
+  .mgsel button.del { color: #e5243f; }
+  .mgtools { display: flex; gap: 8px; padding: 10px 12px 6px; overflow-x: auto; background: var(--bg); scrollbar-width: none; min-height: 64px; align-items: stretch; }
+  .mgtools::-webkit-scrollbar { display: none; }
+  .mgtools button { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 64px; padding: 6px 8px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); font-size: 12px; font-weight: 600; line-height: 1.15; }
+  .mgtools button.on { outline: 2.5px solid var(--pink); color: var(--pink); }
+  .mgtools button canvas { width: 40px; height: 40px; }
+  .mgtools button small { font-size: 10px; color: var(--muted); font-weight: 500; }
+  .mgtabs { display: flex; gap: 2px; padding: 4px 6px calc(var(--sb) + 6px); background: var(--bg); overflow-x: auto; scrollbar-width: none; }
+  .mgtabs::-webkit-scrollbar { display: none; }
+  .mgtabs button { flex: 1 0 auto; padding: 9px 10px; border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--text2); }
+  .mgtabs button.on { background: var(--pinkbg); color: var(--pink); }
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
   .tile {
     background: var(--card); border-radius: 18px; padding: 14px; display: flex; align-items: center; gap: 12px;
@@ -532,6 +564,10 @@
         <span class="ti" style="background:linear-gradient(135deg,#1fc8a0,#18a4d8)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span>
         <span><b>Альбом</b><small>Твои рисунки</small></span>
       </button>
+      <button class="tile wide" id="bMangaTile">
+        <span class="ti" style="background:linear-gradient(135deg,#111,#555)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h9M12 3v18M12 14l9-2"/></svg></span>
+        <span><b>Манга</b><small>Своя страница: панели, ракурс, пузыри, эффекты</small></span>
+      </button>
     </div>
     <button class="daily" id="daily" style="display:none"><img id="dImg" alt=""><span class="dt"><b>Задание дня</b><small id="dSub">Срисуй и не теряй серию</small></span><span class="fire" id="dFire">🔥 0</span></button>
     <div class="sec"><h2>Недавние</h2><button id="bEdit" style="display:none">Изменить</button></div>
@@ -614,6 +650,17 @@
   <div class="scroll" style="padding-bottom:16px">
     <div class="pvbox"><canvas id="pv"></canvas>
       <button class="cropbtn" id="bCrop"><svg class="i" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 002 2h14"/><path d="M2 6h14a2 2 0 012 2v14"/></svg>Обрезать</button>
+    </div>
+    <div class="fxhead">Стиль</div>
+    <div class="fxrow" id="fxRow">
+      <button data-fx="none" class="on">Как есть</button>
+      <button data-fx="anime"><i class="ai">ИИ</i>Аниме</button>
+      <button data-fx="film"><i class="ai">ИИ</i>Аниме-фильм</button>
+      <button data-fx="soft"><i class="ai">ИИ</i>Мягкое аниме</button>
+      <button data-fx="manga">Манга</button>
+      <button data-fx="cartoon">Мультик</button>
+      <button data-fx="fantasy">Фэнтези</button>
+      <button data-fx="cyber">Киберпанк</button>
     </div>
     <div id="lookConvSlot">
       <div id="look">
@@ -733,6 +780,27 @@
 </section>
 
 <!-- ========================= РИСОВАНИЕ ========================= -->
+<!-- ========================= МАНГА ========================= -->
+<section class="screen" id="manga">
+  <div class="hdr center">
+    <button class="icon-btn" id="bMgBack"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="name" id="mgTitle">Манга</div>
+    <button class="link" id="bMgGo">Срисовать</button>
+  </div>
+  <div class="mgpages" id="mgPages"></div>
+  <div class="mgstage" id="mgStage"><canvas id="mgCv"></canvas></div>
+  <div class="mgsel" id="mgSel">
+    <input id="mgText" maxlength="80" placeholder="Текст" autocomplete="off">
+    <button id="mgDup">Копия</button><button id="mgFront">Вперёд</button><button id="mgDel" class="del">Удалить</button>
+  </div>
+  <div class="mgtools" id="mgTools"></div>
+  <div class="mgtabs" id="mgTabs">
+    <button data-t="page" class="on">Страница</button><button data-t="panels">Панели</button><button data-t="persp">Ракурс</button>
+    <button data-t="text">Пузыри</button><button data-t="fx">Эффекты</button><button data-t="emo">Эмоции</button><button data-t="photo">Фото</button>
+  </div>
+  <input type="file" id="mgFile" accept="image/*" style="display:none">
+</section>
+
 <section class="screen" id="draw">
   <canvas id="lassoC"></canvas>
   <div id="stage"><div id="zoomer">
@@ -1071,6 +1139,7 @@
   $('pkCam').onclick = () => { closeSheet('shPick'); $('fileCam').click(); };
   $('pkGal').onclick = () => { closeSheet('shPick'); $('fileGal').click(); };
   $('bTextTile').onclick = () => openSheet('shText');
+  $('bMangaTile').onclick = () => openManga();
   $('bAlbumTile').onclick = () => show('profile');
   $('bFuncs').onclick = () => openSheet('shFuncs');
   $('fnPhoto').onclick = () => { closeSheet('shFuncs'); setTimeout(() => openSheet('shPick'), 200); };
@@ -1100,6 +1169,446 @@
     closeSheet('shText'); $('txt').blur();
     S.kind = 'photo'; S.pstyle = 'original'; saveS(); // буквы как есть, фон прозрачный
     openImage(blob, null);
+  };
+
+
+  // ---------- МАНГА: своя страница манги (формат, раскадровка, ракурс, пузыри, эффекты) ----------
+  const MG_FMT = {
+    b5: { name: 'B5', sub: 'томик 182×257', w: 182, h: 257, sw: 150, sh: 220, bl: 3 },
+    b4: { name: 'B4', sub: 'рукопись 220×310', w: 220, h: 310, sw: 180, sh: 270, bl: 5 },
+    a4: { name: 'A4', sub: 'лист 210×297', w: 210, h: 297, sw: 180, sh: 262, bl: 3 },
+  };
+  const MG_LAY = [
+    { id: 'l1', name: '1 большая', rows: [[1, [1]]] },
+    { id: 'l2', name: '2 ряда', rows: [[1, [1]], [1, [1]]] },
+    { id: 'l3', name: '3 ряда', rows: [[1, [1]], [1, [1]], [1, [1]]] },
+    { id: 'l4k', name: '4-кома', rows: [[1, [1]], [1, [1]], [1, [1]], [1, [1]]], narrow: true },
+    { id: 'l4', name: '4 окна', rows: [[1, [1, 1]], [1, [1, 1]]] },
+    { id: 'l3a', name: 'Широкая + 2', rows: [[1.1, [1]], [1, [1, 1]]] },
+    { id: 'l3b', name: '2 + широкая', rows: [[1, [1, 1]], [1.1, [1]]] },
+    { id: 'l5', name: 'Классика', rows: [[1, [1.6, 1]], [1.2, [1]], [1, [1, 1.6]]] },
+    { id: 'l6', name: '6 окон', rows: [[1, [1, 1]], [1, [1, 1]], [1, [1, 1]]] },
+    { id: 'ls', name: 'Косые', rows: [[1, [1]], [1, [1]], [1, [1]]], slant: [0.07, -0.07] },
+    { id: 'ls2', name: 'Экшен', rows: [[1, [1.4, 1]], [1.3, [1]], [1, [1, 1, 1]]], slant: [-0.07, 0.05], cs: 0.05 },
+    { id: 'lbig', name: 'Акцент', rows: [[0.8, [1, 1]], [1.7, [1]], [0.8, [1, 1, 1]]] },
+  ];
+  const MG_ADD = {
+    talk: ['Речь', 'bubble'], think: ['Мысли', 'bubble'], shout: ['Крик', 'bubble'], whisper: ['Шёпот', 'bubble'], box: ['Рассказчик', 'box'], sfx: ['Звук', 'sfx'],
+    speed: ['Линии скорости', 'speed'], focus: ['Концентрация', 'focus'], tone: ['Скринтон', 'tone'], toneg: ['Скринтон-градиент', 'tone'],
+    sweat: ['Капля пота', 'emo'], vein: ['Злость', 'emo'], spark: ['Блеск', 'emo'], blush: ['Румянец', 'emo'], heart: ['Сердце', 'emo'], shock: ['Шок', 'emo'], gloom: ['Уныние', 'emo'],
+  };
+  const MG_CLIP = { speed: 1, focus: 1, tone: 1, img: 1 }, MG_ROT = { sfx: 1, speed: 1, emo: 1, img: 1, tone: 1 };
+  let MG = null, mgTab = 'page', mgSel = -1, mgPanel = 0, mgView = null, mgHist = [], mgPhotoFx = null, mgPhotoImg = null;
+  const mgImgs = new Map();
+  function mgLoad() {
+    try { MG = JSON.parse(localStorage.getItem('srisovka.manga') || 'null'); } catch (e) { MG = null; }
+    if (!MG || !MG.pages || !MG.pages.length) MG = { fmt: 'b5', grid: true, cur: 0, pages: [mgNewPage('l5')] };
+  }
+  function mgNewPage(lay) { return { lay, pp: [], els: [] }; }
+  let mgSaveT = 0;
+  function mgSave() {
+    clearTimeout(mgSaveT);
+    mgSaveT = setTimeout(() => { try { localStorage.setItem('srisovka.manga', JSON.stringify(MG)); } catch (e) { toast('Память заполнена — убери пару фото из манги', 2800); } }, 300);
+  }
+  function mgPush() { mgHist.push(JSON.stringify(MG)); if (mgHist.length > 40) mgHist.shift(); }
+  const mgPage = () => MG.pages[MG.cur], mgF = () => MG_FMT[MG.fmt];
+  const mgPP = (i) => { const pg = mgPage(); while (pg.pp.length <= i) pg.pp.push({}); return pg.pp[i]; };
+
+  // панели страницы: многоугольники в мм + порядок чтения справа налево
+  function mgPanels(pg, f) {
+    const L = MG_LAY.find((l) => l.id === pg.lay) || MG_LAY[0], sx0 = (f.w - f.sw) / 2, sy0 = (f.h - f.sh) / 2;
+    const gy = 5 / f.sh, gx = 2.5 / f.sw, tot = L.rows.reduce((a, r) => a + r[0], 0), out = [];
+    const bnd = [0]; let acc = 0; L.rows.forEach((r) => { acc += r[0]; bnd.push(acc / tot); });
+    const sl = (i) => (i <= 0 || i >= L.rows.length ? 0 : (L.slant || [])[i - 1] || 0);
+    const uMap = (u) => (L.narrow ? 0.18 + 0.64 * u : u);
+    L.rows.forEach((r, ri) => {
+      const vt0 = bnd[ri], vb0 = bnd[ri + 1], ws = r[1].reduce((a, b) => a + b, 0), cols = [0]; let ca = 0; r[1].forEach((wv) => { ca += wv; cols.push(ca / ws); });
+      const vT = (u) => (ri === 0 ? 0 : vt0 + sl(ri) * (u - 0.5) + gy / 2), vB = (u) => (ri === L.rows.length - 1 ? 1 : vb0 + sl(ri + 1) * (u - 0.5) - gy / 2);
+      const row = [];
+      for (let ci = 0; ci < r[1].length; ci++) {
+        const uDiv = (j, v, sh) => { if (j === 0) return 0; if (j === r[1].length) return 1; const t = (v - vt0) / (vb0 - vt0), cs = (L.cs || 0) * ((j + ri) % 2 ? -1 : 1); return cols[j] + cs * (1 - 2 * t) + sh; };
+        const corner = (j, sh, vf) => { let u = cols[j], v = 0; for (let k = 0; k < 4; k++) { v = vf(u); u = uDiv(j, v, sh); } return [u, v]; };
+        const P = [corner(ci, gx / 2, vT), corner(ci + 1, -gx / 2, vT), corner(ci + 1, -gx / 2, vB), corner(ci, gx / 2, vB)];
+        row.push(P);
+      }
+      row.reverse().forEach((P) => out.push(P)); // справа налево
+    });
+    return out.map((P, i) => {
+      const pp = pg.pp[i] || {};
+      const pts = P.map(([u, v]) => {
+        let x = sx0 + uMap(u) * f.sw, y = sy0 + v * f.sh;
+        if (pp.bleed) { if (u <= 1e-9 && !L.narrow) x = -f.bl; if (u >= 1 - 1e-9 && !L.narrow) x = f.w + f.bl; if (v <= 1e-9) y = -f.bl; if (v >= 1 - 1e-9) y = f.h + f.bl; }
+        return [x, y];
+      });
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      return { pts, x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), n: i + 1 };
+    });
+  }
+  const mgInPoly = (x, y, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+  const mgPolyPath = (x, pts) => { x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); };
+  const mgRnd = (seed) => { let s = (Math.abs(Math.floor(seed)) % 2147483646) + 1; return () => ((s = (s * 16807) % 2147483647) / 2147483647); };
+
+  // ---- ракурс (сетка перспективы) ----
+  function mgPerspDefault(m, P) {
+    const cx = (P.x0 + P.x1) / 2, cy = (P.y0 + P.y1) / 2, pw = P.x1 - P.x0, ph = P.y1 - P.y0;
+    if (m === 1) return { m, hy: cy - ph * 0.08, v1: cx };
+    if (m === 2) return { m, hy: cy - ph * 0.05, v1: P.x0 - pw * 0.55, v2: P.x1 + pw * 0.55 };
+    if (m === 3) return { m, hy: P.y0 - ph * 0.35, v1: P.x0 - pw * 0.7, v2: P.x1 + pw * 0.7, v3x: cx, v3y: P.y1 + ph * 1.6 };
+    return { m: -3, hy: P.y1 + ph * 0.35, v1: P.x0 - pw * 0.7, v2: P.x1 + pw * 0.7, v3x: cx, v3y: P.y0 - ph * 1.6 };
+  }
+  function mgVPs(ps) {
+    const v = [];
+    if (ps.m === 1) v.push([ps.v1, ps.hy, 'v1']);
+    else { v.push([ps.v1, ps.hy, 'v1'], [ps.v2, ps.hy, 'v2']); if (Math.abs(ps.m) === 3) v.push([ps.v3x, ps.v3y, 'v3']); }
+    return v;
+  }
+  function mgDrawPersp(x, ps, P, col, lw, dens) {
+    x.save(); mgPolyPath(x, P.pts); x.clip(); x.strokeStyle = col; x.lineWidth = lw;
+    const ray = (vx, vy, n) => {
+      const ang = P.pts.map(([px, py]) => Math.atan2(py - vy, px - vx)); let a0 = Math.min(...ang), a1 = Math.max(...ang);
+      if (a1 - a0 > Math.PI) { const a2 = ang.map((a) => (a < 0 ? a + 2 * Math.PI : a)); a0 = Math.min(...a2); a1 = Math.max(...a2); }
+      const R = 2000; x.beginPath();
+      for (let k = 0; k <= n; k++) { const a = a0 + (a1 - a0) * (k / n); x.moveTo(vx, vy); x.lineTo(vx + Math.cos(a) * R, vy + Math.sin(a) * R); }
+      x.stroke();
+    };
+    const pw = P.x1 - P.x0, step = Math.max(6, pw / (8 * dens));
+    for (const [vx, vy] of mgVPs(ps)) ray(vx, vy, Math.round(22 * dens));
+    x.beginPath();
+    if (ps.m === 1) { for (let yy = P.y0; yy <= P.y1; yy += step) { x.moveTo(P.x0, yy); x.lineTo(P.x1, yy); } }
+    if (ps.m === 1 || ps.m === 2) { for (let xx = P.x0; xx <= P.x1; xx += step) { x.moveTo(xx, P.y0); x.lineTo(xx, P.y1); } }
+    x.stroke();
+    x.lineWidth = lw * 2.2; x.beginPath(); x.moveTo(P.x0 - 5, ps.hy); x.lineTo(P.x1 + 5, ps.hy); x.stroke(); // линия горизонта
+    x.restore();
+  }
+
+  // ---- элементы ----
+  function mgWrap(x, s, maxW) {
+    const out = [];
+    for (const para of String(s || '').split('\n')) {
+      let line = '';
+      for (const w of para.split(/\s+/)) { const t = line ? line + ' ' + w : w; if (line && x.measureText(t).width > maxW) { out.push(line); line = w; } else line = t; }
+      out.push(line);
+    }
+    return out;
+  }
+  function mgText(x, s, cx, cy, mw, mh, bold) {
+    if (!s) return;
+    let fs = 7, lines;
+    for (; fs > 1.6; fs -= 0.25) { x.font = `${bold ? 800 : 600} ${fs}px -apple-system, "Segoe UI", sans-serif`; lines = mgWrap(x, s, mw); if (lines.length * fs * 1.18 <= mh && Math.max(...lines.map((l) => x.measureText(l).width)) <= mw * 1.02) break; }
+    x.fillStyle = '#111'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    lines.forEach((l, i) => x.fillText(l, cx, cy + (i - (lines.length - 1) / 2) * fs * 1.18));
+  }
+  function mgBubblePath(x, e) {
+    const rx = e.w / 2, ry = e.h / 2, tx = e.x + (e.tx || 0), ty = e.y + (e.ty || 0), a = Math.atan2((ty - e.y) / ry, (tx - e.x) / rx);
+    const hasTail = Math.hypot(e.tx || 0, e.ty || 0) > Math.min(rx, ry) * 1.05;
+    x.beginPath();
+    if (e.k === 'shout') {
+      const N = 22, rnd = mgRnd(e.id);
+      for (let k = 0; k < N; k++) { const t = (k / N) * Math.PI * 2, r = k % 2 ? 0.8 + rnd() * 0.06 : 1.08 + rnd() * 0.12; const px = e.x + Math.cos(t) * rx * r, py = e.y + Math.sin(t) * ry * r; k ? x.lineTo(px, py) : x.moveTo(px, py); }
+      x.closePath();
+    } else if (e.k === 'think') {
+      const N = Math.max(8, Math.round((Math.PI * (rx + ry)) / (Math.min(rx, ry) * 0.55)));
+      for (let k = 0; k < N; k++) { const t = (k / N) * Math.PI * 2, r = Math.min(rx, ry) * 0.36; x.moveTo(e.x + Math.cos(t) * rx * 0.8 + r, e.y + Math.sin(t) * ry * 0.8); x.arc(e.x + Math.cos(t) * rx * 0.8, e.y + Math.sin(t) * ry * 0.8, r, 0, Math.PI * 2); }
+      x.moveTo(e.x + rx * 0.85, e.y); x.ellipse(e.x, e.y, rx * 0.85, ry * 0.85, 0, 0, Math.PI * 2);
+      if (hasTail) for (let k = 1; k <= 3; k++) { const t = 0.45 + k * 0.17, r = Math.min(rx, ry) * (0.2 - k * 0.045), px = e.x + (tx - e.x) * t, py = e.y + (ty - e.y) * t; x.moveTo(px + r, py); x.arc(px, py, r, 0, Math.PI * 2); }
+      return;
+    } else { x.ellipse(e.x, e.y, rx, ry, 0, 0, Math.PI * 2); }
+    if (hasTail) {
+      const d = e.k === 'shout' ? 0.12 : 0.22, b1 = [e.x + Math.cos(a - d) * rx * 0.85, e.y + Math.sin(a - d) * ry * 0.85], b2 = [e.x + Math.cos(a + d) * rx * 0.85, e.y + Math.sin(a + d) * ry * 0.85];
+      x.moveTo(b1[0], b1[1]); x.quadraticCurveTo((b1[0] + tx) / 2 + (b2[0] - b1[0]) * 0.25, (b1[1] + ty) / 2 + (b2[1] - b1[1]) * 0.25, tx, ty); x.lineTo(b2[0], b2[1]); x.closePath();
+    }
+  }
+  function mgDrawEl(x, e, panels, exp) {
+    x.save();
+    if (MG_CLIP[e.t] && panels[e.p]) { mgPolyPath(x, panels[e.p].pts); x.clip(); }
+    const lw = 0.45;
+    x.lineJoin = 'round'; x.lineCap = 'round';
+    if (e.t === 'bubble') {
+      mgBubblePath(x, e);
+      if (e.k === 'whisper') { x.fillStyle = '#fff'; x.fill(); x.setLineDash([1.4, 1.1]); x.strokeStyle = '#111'; x.lineWidth = lw; x.stroke(); x.setLineDash([]); }
+      else { x.strokeStyle = '#111'; x.lineWidth = lw * 2; x.stroke(); x.fillStyle = '#fff'; x.fill(); }
+      mgText(x, e.s, e.x, e.y, e.w * (e.k === 'shout' ? 0.6 : 0.7), e.h * (e.k === 'shout' ? 0.55 : 0.66), e.k === 'shout');
+    } else if (e.t === 'box') {
+      x.fillStyle = '#fff'; x.fillRect(e.x - e.w / 2, e.y - e.h / 2, e.w, e.h); x.strokeStyle = '#111'; x.lineWidth = lw; x.strokeRect(e.x - e.w / 2, e.y - e.h / 2, e.w, e.h);
+      mgText(x, e.s, e.x, e.y, e.w * 0.88, e.h * 0.8, false);
+    } else {
+      x.translate(e.x, e.y); x.rotate(e.r || 0);
+      const w = e.w, h = e.h, rnd = mgRnd(e.id);
+      if (e.t === 'sfx') {
+        const s = e.s || ''; x.font = `900 ${h}px "Arial Black", Impact, -apple-system, sans-serif`; const mw = Math.max(1, x.measureText(s).width);
+        x.scale(w / mw, 1); if (e.k === 'sharp') x.transform(1, 0, -0.25, 1, 0, 0);
+        x.textAlign = 'center'; x.textBaseline = 'middle'; x.strokeStyle = '#111'; x.lineWidth = h * 0.2; x.strokeText(s, 0, 0); x.fillStyle = '#fff'; x.fillText(s, 0, 0);
+      } else if (e.t === 'speed') {
+        x.fillStyle = '#111'; const n = Math.round(h / 0.75);
+        for (let k = 0; k < n; k++) { const yy = -h / 2 + rnd() * h, l = w * (0.35 + rnd() * 0.65), x0 = -w / 2 + rnd() * (w - l), th = 0.15 + rnd() * 0.45; x.beginPath(); x.moveTo(x0, yy); x.lineTo(x0 + l * 0.15, yy - th / 2); x.lineTo(x0 + l, yy); x.lineTo(x0 + l * 0.15, yy + th / 2); x.closePath(); x.fill(); }
+      } else if (e.t === 'focus') {
+        x.fillStyle = '#111'; const R = 400; let a = 0;
+        while (a < Math.PI * 2) { const da = 0.012 + rnd() * 0.035, wd = 0.004 + rnd() * 0.012, r0 = 1 + rnd() * 0.35; x.beginPath(); x.moveTo(Math.cos(a) * w / 2 * r0, Math.sin(a) * h / 2 * r0); x.lineTo(Math.cos(a - wd) * R, Math.sin(a - wd) * R); x.lineTo(Math.cos(a + wd) * R, Math.sin(a + wd) * R); x.closePath(); x.fill(); a += da; }
+      } else if (e.t === 'tone') {
+        x.beginPath(); x.rect(-w / 2, -h / 2, w, h); x.clip(); x.fillStyle = '#111'; const per = 1.3;
+        for (let yy = -h / 2 - per; yy < h / 2 + per; yy += per / 2) for (let xx = -w / 2 - per; xx < w / 2 + per; xx += per) {
+          const ox = (Math.round((yy + h) / (per / 2)) % 2) * per / 2, t = e.k === 'toneg' ? Math.max(0, 1 - (yy + h / 2) / h) : 0.55;
+          const r = per * 0.42 * Math.sqrt(t); if (r > 0.05) { x.beginPath(); x.arc(xx + ox, yy, r, 0, Math.PI * 2); x.fill(); }
+        }
+      } else if (e.t === 'img') {
+        const im = mgImgs.get(e.src);
+        if (im && im.complete && im.naturalWidth) x.drawImage(im, -w / 2, -h / 2, w, h); else if (!exp) { x.fillStyle = '#ddd'; x.fillRect(-w / 2, -h / 2, w, h); }
+      } else if (e.t === 'emo') mgEmo(x, e.k, w, h, rnd);
+    }
+    x.restore();
+  }
+  function mgEmo(x, k, w, h, rnd) {
+    x.strokeStyle = '#111'; x.fillStyle = '#fff'; x.lineWidth = Math.max(0.3, w * 0.035);
+    if (k === 'sweat') { x.beginPath(); x.moveTo(0, -h / 2); x.bezierCurveTo(w * 0.1, -h * 0.15, w / 2, h * 0.05, w * 0.3, h * 0.35); x.arc(0, h * 0.18, w * 0.32, 0.55, Math.PI - 0.55); x.bezierCurveTo(-w / 2, h * 0.05, -w * 0.1, -h * 0.15, 0, -h / 2); x.fill(); x.stroke(); x.beginPath(); x.moveTo(w * 0.12, h * 0.05); x.quadraticCurveTo(w * 0.2, h * 0.2, w * 0.1, h * 0.32); x.stroke(); }
+    else if (k === 'vein') { x.lineWidth = w * 0.09; for (let q = 0; q < 4; q++) { x.save(); x.rotate(q * Math.PI / 2); x.beginPath(); x.moveTo(w * 0.1, -h * 0.42); x.quadraticCurveTo(w * 0.12, -h * 0.12, w * 0.42, -h * 0.1); x.stroke(); x.restore(); } }
+    else if (k === 'spark') { const star = (cx, cy, r) => { x.beginPath(); for (let q = 0; q < 8; q++) { const a = q * Math.PI / 4, rr = q % 2 ? r * 0.22 : r; q ? x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr) : x.moveTo(cx + rr, cy); } x.closePath(); x.fill(); x.stroke(); }; star(-w * 0.1, h * 0.05, w * 0.4); star(w * 0.32, -h * 0.3, w * 0.16); }
+    else if (k === 'blush') { x.lineWidth = w * 0.05; for (let q = 0; q < 6; q++) { const xx = -w * 0.4 + q * w * 0.16; x.beginPath(); x.moveTo(xx + w * 0.08, -h * 0.18); x.lineTo(xx - w * 0.02, h * 0.18); x.stroke(); } }
+    else if (k === 'heart') { x.beginPath(); x.moveTo(0, h * 0.4); x.bezierCurveTo(-w * 0.6, -h * 0.05, -w * 0.3, -h * 0.55, 0, -h * 0.2); x.bezierCurveTo(w * 0.3, -h * 0.55, w * 0.6, -h * 0.05, 0, h * 0.4); x.fill(); x.stroke(); }
+    else if (k === 'shock') { x.lineWidth = w * 0.06; for (let q = -2; q <= 2; q++) { const a = -Math.PI / 2 + q * 0.42; x.beginPath(); x.moveTo(Math.cos(a) * w * 0.15, Math.sin(a) * h * 0.15 + h * 0.3); x.lineTo(Math.cos(a) * w * 0.5, Math.sin(a) * h * 0.5 + h * 0.3); x.stroke(); } }
+    else if (k === 'gloom') { x.lineWidth = w * 0.03; for (let q = 0; q < 9; q++) { const xx = -w / 2 + (q + 0.5) * w / 9, l = h * (0.45 + rnd() * 0.55); x.beginPath(); x.moveTo(xx, -h / 2); x.lineTo(xx, -h / 2 + l); x.stroke(); } }
+  }
+
+  // ---- рисуем страницу ----
+  function mgRender(x, opt) {
+    const f = mgF(), pg = mgPage(), panels = mgPanels(pg, f), exp = !!opt.exp;
+    if (!exp) {
+      x.fillStyle = '#ececef'; x.fillRect(-f.bl, -f.bl, f.w + 2 * f.bl, f.h + 2 * f.bl);
+      x.fillStyle = '#fff'; x.fillRect(0, 0, f.w, f.h);
+    } else { x.fillStyle = '#fff'; x.fillRect(-f.bl, -f.bl, f.w + 2 * f.bl, f.h + 2 * f.bl); }
+    panels.forEach((P, i) => { if (!exp && i === mgPanel && mgSel < 0) { mgPolyPath(x, P.pts); x.fillStyle = 'rgba(242,52,110,.08)'; x.fill(); } });
+    panels.forEach((P, i) => { const ps = (pg.pp[i] || {}).ps; if (ps && (!exp || MG.grid)) mgDrawPersp(x, ps, P, exp ? 'rgba(150,150,150,.55)' : 'rgba(30,140,255,.45)', exp ? 0.18 : 0.22, 1); });
+    pg.els.filter((e) => MG_CLIP[e.t]).forEach((e) => mgDrawEl(x, e, panels, exp));
+    x.strokeStyle = '#111'; x.lineWidth = 0.6; x.lineJoin = 'miter'; panels.forEach((P) => { mgPolyPath(x, P.pts); x.stroke(); });
+    pg.els.filter((e) => !MG_CLIP[e.t]).forEach((e) => mgDrawEl(x, e, panels, exp));
+    if (exp) return panels;
+    // направляющие (только на экране)
+    x.save(); x.lineWidth = 0.25;
+    x.strokeStyle = 'rgba(229,36,63,.7)'; x.strokeRect(0, 0, f.w, f.h);
+    x.setLineDash([2, 1.5]); x.strokeStyle = 'rgba(30,123,255,.8)'; x.strokeRect((f.w - f.sw) / 2, (f.h - f.sh) / 2, f.sw, f.sh); x.setLineDash([]);
+    panels.forEach((P) => { const r = 2.6, cx = P.x1 - 4, cy = Math.max(P.y0, 0) + 4; x.fillStyle = 'rgba(0,0,0,.45)'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = '700 3.2px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(P.n, cx, cy + 0.2); });
+    x.restore();
+    return panels;
+  }
+  function mgHandles(e, k) {
+    const H = [], c = Math.cos(e.r || 0), s = Math.sin(e.r || 0), L = (lx, ly) => [e.x + lx * c - ly * s, e.y + lx * s + ly * c];
+    H.push(['size', ...L(e.w / 2, e.h / 2)]);
+    if (MG_ROT[e.t]) H.push(['rot', ...L(0, -e.h / 2 - 9 / k)]);
+    if (e.t === 'bubble') H.push(['tail', e.x + (e.tx || 0), e.y + (e.ty || 0)]);
+    return H;
+  }
+  function mgDraw() {
+    const cv = $('mgCv'), st = $('mgStage'), dpr = Math.min(3, devicePixelRatio || 1), W = st.clientWidth, Hh = st.clientHeight;
+    if (!W || !Hh) return;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
+    const f = mgF();
+    if (!mgView) { const k = Math.min(W / (f.w + 2 * f.bl + 12), Hh / (f.h + 2 * f.bl + 12)); mgView = { k, ox: (W - f.w * k) / 2, oy: (Hh - f.h * k) / 2 }; }
+    const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#2a2a30'; x.fillRect(0, 0, cv.width, cv.height);
+    x.setTransform(dpr * mgView.k, 0, 0, dpr * mgView.k, dpr * mgView.ox, dpr * mgView.oy);
+    const panels = mgRender(x, {});
+    const k = mgView.k, pg = mgPage();
+    // ручки ракурса
+    const ps = (pg.pp[mgPanel] || {}).ps;
+    if (mgTab === 'persp' && ps && panels[mgPanel]) {
+      const vis = mgVisRect();
+      for (const [vx, vy] of mgVPs(ps)) { const [hx, hy] = mgClampVis(vx, vy, vis); mgDot(x, hx, hy, 9 / k, '#1e7bff'); }
+      const P = panels[mgPanel]; mgDot(x, Math.max(P.x0, vis[0] + 10 / k), ps.hy, 8 / k, '#20c060');
+    }
+    const e = pg.els[mgSel];
+    if (e) {
+      x.save(); x.translate(e.x, e.y); x.rotate(e.t === 'bubble' || e.t === 'box' ? 0 : e.r || 0);
+      x.strokeStyle = '#f2346e'; x.lineWidth = 1.5 / k; x.setLineDash([5 / k, 4 / k]); x.strokeRect(-e.w / 2, -e.h / 2, e.w, e.h); x.setLineDash([]); x.restore();
+      for (const [t, hx, hy] of mgHandles(e, k)) mgDot(x, hx, hy, 9 / k, t === 'tail' ? '#ffb800' : t === 'rot' ? '#20c060' : '#f2346e');
+    }
+  }
+  function mgDot(x, cx, cy, r, col) { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = r * 0.35; x.strokeStyle = col; x.stroke(); }
+  function mgVisRect() { const st = $('mgStage'), v = mgView; return [-v.ox / v.k, -v.oy / v.k, (st.clientWidth - v.ox) / v.k, (st.clientHeight - v.oy) / v.k]; }
+  function mgClampVis(vx, vy, r) { const m = 14 / mgView.k; return [Math.max(r[0] + m, Math.min(r[2] - m, vx)), Math.max(r[1] + m, Math.min(r[3] - m, vy))]; }
+
+  // ---- панель инструментов ----
+  function mgThumb(draw) { const c = document.createElement('canvas'); c.width = c.height = 80; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.roundRect ? x.roundRect(0, 0, 80, 80, 14) : x.rect(0, 0, 80, 80); x.fill(); x.save(); draw(x); x.restore(); return c; }
+  function mgTools() {
+    const box = $('mgTools'); box.innerHTML = ''; const pg = mgPage();
+    const btn = (label, sub, on, fn, thumb) => { const b = document.createElement('button'); if (thumb) b.appendChild(thumb); b.insertAdjacentHTML('beforeend', `<span>${label}</span>${sub ? `<small>${sub}</small>` : ''}`); if (on) b.classList.add('on'); b.onclick = fn; box.appendChild(b); return b; };
+    if (mgTab === 'page') {
+      for (const [id, F] of Object.entries(MG_FMT)) btn(F.name, F.sub, MG.fmt === id, () => { mgPush(); MG.fmt = id; mgView = null; mgSave(); mgTools(); mgDraw(); });
+      btn('Сетка ракурса', MG.grid ? 'на листе: да' : 'на листе: нет', MG.grid, () => { MG.grid = !MG.grid; mgSave(); mgTools(); });
+      btn('+ Страница', '', false, () => { mgPush(); MG.pages.push(mgNewPage('l5')); MG.cur = MG.pages.length - 1; mgSel = -1; mgPanel = 0; mgSave(); mgPagesUI(); mgTools(); mgDraw(); });
+      btn('Очистить', 'страницу', false, () => { if (!pg.els.length) return; mgPush(); pg.els = []; pg.pp = []; mgSel = -1; mgSave(); mgDraw(); toast('Страница очищена — «Отменить» вернёт'); });
+      if (MG.pages.length > 1) btn('Удалить', 'страницу', false, () => { mgPush(); MG.pages.splice(MG.cur, 1); MG.cur = Math.max(0, MG.cur - 1); mgSel = -1; mgPanel = 0; mgSave(); mgPagesUI(); mgTools(); mgDraw(); toast('Страница удалена — «Отменить» вернёт'); });
+    } else if (mgTab === 'panels') {
+      const f = mgF();
+      for (const L of MG_LAY) btn(L.name, '', pg.lay === L.id, () => { mgPush(); pg.lay = L.id; pg.pp = []; mgPanel = 0; mgSave(); mgTools(); mgDraw(); }, mgThumb((x) => {
+        const s = 72 / f.h; x.translate(40 - (f.w * s) / 2, 4); x.scale(s, s); x.fillStyle = '#fff'; x.fillRect(0, 0, f.w, f.h);
+        mgPanels({ lay: L.id, pp: [] }, f).forEach((P) => { mgPolyPath(x, P.pts); x.fillStyle = '#e9e9ee'; x.fill(); x.strokeStyle = '#222'; x.lineWidth = 3; x.stroke(); });
+      }));
+      const pp = mgPP(mgPanel);
+      btn('На вылет', pp.bleed ? 'панель ' + (mgPanel + 1) + ': да' : 'панель ' + (mgPanel + 1) + ': нет', !!pp.bleed, () => { mgPush(); pp.bleed = !pp.bleed; mgSave(); mgTools(); mgDraw(); });
+    } else if (mgTab === 'persp') {
+      const pp = mgPP(mgPanel), m = pp.ps ? pp.ps.m : 0, P = mgPanels(pg, mgF())[mgPanel];
+      const sk = (vps, hor) => mgThumb((x) => { x.strokeStyle = '#1e7bff'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, hor); x.lineTo(80, hor); x.stroke(); x.strokeStyle = '#888'; x.lineWidth = 1.2; for (const [vx, vy] of vps) for (let k = 0; k < 9; k++) { const a = (k / 8) * Math.PI * 2; x.beginPath(); x.moveTo(vx, vy); x.lineTo(vx + Math.cos(a) * 120, vy + Math.sin(a) * 120); x.stroke(); } });
+      const set = (mm) => { mgPush(); pp.ps = mm ? mgPerspDefault(mm, P) : null; mgSave(); mgTools(); mgDraw(); };
+      btn('Нет', '', !m, () => set(0));
+      btn('Прямо', '1 точка', m === 1, () => set(1), sk([[40, 34]], 34));
+      btn('Угол', '2 точки', m === 2, () => set(2), sk([[-10, 36], [90, 36]], 36));
+      btn('Сверху', '3 точки', m === 3, () => set(3), sk([[-10, 12], [90, 12], [40, 120]], 12));
+      btn('Снизу', '3 точки', m === -3, () => set(-3), sk([[-10, 68], [90, 68], [40, -40]], 68));
+    } else if (mgTab === 'photo') {
+      if (!mgPhotoImg) btn('Вставить фото', 'в панель ' + (mgPanel + 1), false, () => $('mgFile').click());
+      else {
+        btn('Отмена', '', false, () => { mgPhotoImg = null; mgTools(); });
+        for (const [fx, nm] of [['none', 'Как есть'], ['anime', 'Аниме'], ['film', 'Аниме-фильм'], ['soft', 'Мягкое аниме'], ['manga', 'Манга'], ['cartoon', 'Мультик'], ['fantasy', 'Фэнтези'], ['cyber', 'Киберпанк']])
+          btn(nm, FX_AI[fx] ? 'ИИ' : '', false, () => mgPlacePhoto(fx));
+      }
+    } else {
+      const keys = { text: ['talk', 'think', 'shout', 'whisper', 'box', 'sfx'], fx: ['speed', 'focus', 'tone', 'toneg'], emo: ['sweat', 'vein', 'spark', 'blush', 'heart', 'shock', 'gloom'] }[mgTab];
+      for (const key of keys) btn(MG_ADD[key][0], '', false, () => mgAdd(key), mgThumb((x) => {
+        x.translate(40, 40); x.scale(2.2, 2.2); const e = mgDefault(key, { x0: -16, y0: -16, x1: 16, y1: 16 }); e.x = 0; e.y = 0; const sc = Math.min(30 / e.w, 30 / e.h); e.w *= sc; e.h *= sc; e.tx = (e.tx || 0) * sc; e.ty = (e.ty || 0) * sc;
+        if (e.t === 'focus') { e.w = 18; e.h = 15; } if (e.t === 'bubble' || e.t === 'box') e.s = '';
+        if (e.t === 'tone') { x.setTransform(5, 0, 0, 5, 40, 40); e.w = e.h = 14; }
+        x.save(); x.beginPath(); x.rect(-18, -18, 36, 36); if (e.t === 'tone') { x.restore(); x.save(); } else x.clip();
+        mgDrawEl(x, e, [], true); x.restore();
+      }));
+    }
+  }
+  function mgDefault(key, P) {
+    const [, t] = MG_ADD[key], cx = (P.x0 + P.x1) / 2, cy = (P.y0 + P.y1) / 2, pw = P.x1 - P.x0, ph = P.y1 - P.y0, id = Math.floor(Math.random() * 1e9);
+    if (t === 'bubble') return { t, k: key, id, x: cx, y: cy - ph * 0.15, w: 36, h: 24, tx: 10, ty: 22, s: key === 'shout' ? 'А-А-А!' : key === 'think' ? 'Хм…' : key === 'whisper' ? 'тише…' : 'Привет!' };
+    if (t === 'box') return { t, id, x: P.x0 + 24, y: P.y0 + 10, w: 40, h: 14, s: 'Тем временем…' };
+    if (t === 'sfx') return { t, k: 'sharp', id, x: cx, y: cy, w: 48, h: 18, r: -0.2, s: 'БАХ!' };
+    if (t === 'speed') return { t, id, x: cx, y: cy, w: pw, h: ph, r: 0 };
+    if (t === 'focus') return { t, id, x: cx, y: cy, w: pw * 0.45, h: ph * 0.45 };
+    if (t === 'tone') return { t, k: key, id, x: cx, y: cy, w: pw, h: ph, r: 0 };
+    return { t: 'emo', k: key, id, x: cx + pw * 0.15, y: cy - ph * 0.15, w: 14, h: 14, r: 0 };
+  }
+  function mgAdd(key) {
+    const panels = mgPanels(mgPage(), mgF()), P = panels[mgPanel] || panels[0];
+    mgPush(); const e = mgDefault(key, P); if (MG_CLIP[e.t]) e.p = mgPanel;
+    if (!MG_CLIP[e.t]) { // не класть поверх того, что уже стоит
+      const pw = P.x1 - P.x0, ph = P.y1 - P.y0, busy2 = (x0, y0) => mgPage().els.some((o) => !MG_CLIP[o.t] && Math.abs(o.x - x0) < (o.w + e.w) * 0.4 && Math.abs(o.y - y0) < (o.h + e.h) * 0.4);
+      const tries = [[0, 0], [-0.3, 0], [0.3, 0], [0, 0.3], [-0.3, 0.3], [0.3, 0.3], [0, -0.25], [-0.3, -0.25], [0.3, -0.25]];
+      for (const [fx2, fy2] of tries) { const nx = Math.min(P.x1 - e.w / 2, Math.max(P.x0 + e.w / 2, e.x + fx2 * pw)), ny = Math.min(P.y1 - e.h / 2, Math.max(P.y0 + e.h / 2, e.y + fy2 * ph)); if (!busy2(nx, ny)) { e.x = nx; e.y = ny; break; } }
+    }
+    mgPage().els.push(e); mgSel = mgPage().els.length - 1; mgSave(); mgSelUI(); mgDraw();
+  }
+  async function mgPlacePhoto(fx) {
+    const img = mgPhotoImg; busy(true, FX_AI[fx] ? 'Перерисовываю в стиле «' + FX_NAMES[fx] + '»…' : '');
+    try {
+      const c = fx === 'none' ? canvasOf(img, 1000) : await styledImage(img, fx), out = canvasOf(c, 1000), src = out.toDataURL('image/jpeg', 0.82);
+      const im = new Image(); im.src = src; await im.decode(); mgImgs.set(src, im);
+      const panels = mgPanels(mgPage(), mgF()), P = panels[mgPanel] || panels[0], pw = P.x1 - P.x0, ph = P.y1 - P.y0, s = Math.max(pw / out.width, ph / out.height);
+      mgPush(); mgPage().els.unshift({ t: 'img', id: Date.now(), src, x: (P.x0 + P.x1) / 2, y: (P.y0 + P.y1) / 2, w: out.width * s, h: out.height * s, r: 0, p: mgPanel });
+      mgSel = 0; mgPhotoImg = null; mgSave(); mgSelUI(); mgTools(); mgDraw();
+    } catch (err) { toast(FX_AI[fx] ? 'Не получилось — нужен интернет один раз, чтобы скачать нейросеть' : 'Не получилось', 3000); }
+    busy(false);
+  }
+  $('mgFile').onchange = async (ev) => {
+    const fl = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!fl) return;
+    try { mgPhotoImg = await loadImg(fl); mgTools(); } catch (e) { toast('Не получилось открыть картинку'); }
+  };
+  function mgSelUI() {
+    const e = mgPage().els[mgSel], has = !!e, txt = has && (e.t === 'bubble' || e.t === 'box' || e.t === 'sfx');
+    $('mgSel').classList.toggle('on', has); $('mgText').style.display = txt ? '' : 'none';
+    if (txt && document.activeElement !== $('mgText')) $('mgText').value = e.s || '';
+  }
+  function mgPagesUI() {
+    const box = $('mgPages');
+    box.innerHTML = MG.pages.map((_, i) => `<button data-i="${i}" class="${i === MG.cur ? 'on' : ''}">${i + 1}</button>`).join('') + '<button data-u="1" style="margin-left:auto">Отменить</button><button data-fit="1">⤢</button>';
+  }
+  $('mgPages').onclick = (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.u) { const s = mgHist.pop(); if (!s) { toast('Нечего отменять'); return; } MG = JSON.parse(s); mgSel = -1; mgPanel = 0; mgView = null; mgSave(); mgPagesUI(); mgTools(); mgSelUI(); mgDraw(); return; }
+    if (b.dataset.fit) { mgView = null; mgDraw(); return; }
+    MG.cur = +b.dataset.i; mgSel = -1; mgPanel = 0; mgSave(); mgPagesUI(); mgTools(); mgSelUI(); mgDraw();
+  };
+  $('mgTabs').onclick = (ev) => {
+    const b = ev.target.closest('button'); if (!b) return; mgTab = b.dataset.t; mgPhotoImg = null;
+    document.querySelectorAll('#mgTabs button').forEach((x) => x.classList.toggle('on', x === b)); mgTools(); mgDraw();
+  };
+  $('mgText').oninput = () => { const e = mgPage().els[mgSel]; if (e) { e.s = $('mgText').value; mgSave(); mgDraw(); } };
+  $('mgText').onfocus = () => mgPush();
+  $('mgDel').onclick = () => { if (mgSel < 0) return; mgPush(); mgPage().els.splice(mgSel, 1); mgSel = -1; mgSave(); mgSelUI(); mgDraw(); };
+  $('mgDup').onclick = () => { const e = mgPage().els[mgSel]; if (!e) return; mgPush(); const c = { ...e, id: Math.floor(Math.random() * 1e9), x: e.x + 6, y: e.y + 6 }; mgPage().els.push(c); mgSel = mgPage().els.length - 1; mgSave(); mgDraw(); };
+  $('mgFront').onclick = () => { const els = mgPage().els, e = els[mgSel]; if (!e) return; mgPush(); els.splice(mgSel, 1); els.push(e); mgSel = els.length - 1; mgSave(); mgDraw(); };
+
+  // ---- касания: двигать, менять размер, крутить, хвост пузыря, точки ракурса; два пальца — масштаб листа ----
+  (() => {
+    const st = $('mgStage'), pts = new Map(); let drag = null, pinch = null;
+    const toMM = (cx, cy) => { const r = st.getBoundingClientRect(); return [(cx - r.left - mgView.ox) / mgView.k, (cy - r.top - mgView.oy) / mgView.k]; };
+    const hitEl = (mx, my) => {
+      const els = mgPage().els;
+      for (let i = els.length - 1; i >= 0; i--) {
+        const e = els[i], c = Math.cos(-(e.r || 0)), s = Math.sin(-(e.r || 0)), dx = mx - e.x, dy = my - e.y, lx = dx * c - dy * s, ly = dx * s + dy * c;
+        if (e.t === 'focus') { if ((lx / (e.w / 2)) ** 2 + (ly / (e.h / 2)) ** 2 <= 1) return i; continue; }
+        if (Math.abs(lx) <= e.w / 2 + 1.5 && Math.abs(ly) <= e.h / 2 + 1.5) return i;
+      }
+      return -1;
+    };
+    st.addEventListener('pointerdown', (ev) => {
+      st.setPointerCapture(ev.pointerId); pts.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (pts.size === 2) { if (drag && drag.moved) mgSave(); drag = null; const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, v: { ...mgView } }; return; }
+      if (pts.size > 2) return;
+      const [mx, my] = toMM(ev.clientX, ev.clientY), k = mgView.k, R = 16 / k, pg = mgPage(), e = pg.els[mgSel];
+      if (e) for (const [t, hx, hy] of mgHandles(e, k)) if (Math.hypot(mx - hx, my - hy) < R) { drag = { t, i: mgSel, e0: { ...e }, mx, my }; mgPush(); return; }
+      const ps = (pg.pp[mgPanel] || {}).ps;
+      if (mgTab === 'persp' && ps) {
+        const vis = mgVisRect(), P = mgPanels(pg, mgF())[mgPanel];
+        for (const [vx, vy, nm] of mgVPs(ps)) { const [hx, hy] = mgClampVis(vx, vy, vis); if (Math.hypot(mx - hx, my - hy) < R) { drag = { t: 'vp', nm }; mgPush(); return; } }
+        if (P && Math.hypot(mx - Math.max(P.x0, vis[0] + 10 / k), my - ps.hy) < R) { drag = { t: 'hor' }; mgPush(); return; }
+      }
+      const i = hitEl(mx, my);
+      if (i >= 0 && !(mgTab === 'persp' || mgTab === 'panels')) { mgSel = i; drag = { t: 'move', i, e0: { ...pg.els[i] }, mx, my }; mgPush(); mgSelUI(); mgDraw(); return; }
+      const panels = mgPanels(pg, mgF()), pi = panels.findIndex((P) => mgInPoly(mx, my, P.pts));
+      mgSel = -1; if (pi >= 0) mgPanel = pi; mgSelUI(); mgTools(); mgDraw();
+      drag = { t: 'pan', sx: ev.clientX, sy: ev.clientY, v: { ...mgView } };
+    });
+    st.addEventListener('pointermove', (ev) => {
+      if (!pts.has(ev.pointerId)) return; pts.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (pinch && pts.size >= 2) {
+        const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2, r = st.getBoundingClientRect();
+        const k = Math.max(0.6, Math.min(40, pinch.v.k * d / pinch.d)), px = pinch.cx - r.left, py = pinch.cy - r.top;
+        mgView = { k, ox: cx - r.left - (px - pinch.v.ox) * k / pinch.v.k, oy: cy - r.top - (py - pinch.v.oy) * k / pinch.v.k }; mgDraw(); return;
+      }
+      if (!drag) return;
+      if (drag.t === 'pan') { if (mgView.k <= 0) return; const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy; if (Math.hypot(dx, dy) > 6 || drag.moved) { drag.moved = true; mgView = { ...drag.v, ox: drag.v.ox + dx, oy: drag.v.oy + dy }; mgDraw(); } return; }
+      const [mx, my] = toMM(ev.clientX, ev.clientY), pg = mgPage(); drag.moved = true;
+      if (drag.t === 'vp' || drag.t === 'hor') { const ps = pg.pp[mgPanel].ps; if (drag.t === 'hor') ps.hy = my; else if (drag.nm === 'v3') { ps.v3x = mx; ps.v3y = my; } else { ps[drag.nm] = mx; ps.hy = my; } mgDraw(); return; }
+      const e = pg.els[drag.i], e0 = drag.e0;
+      if (drag.t === 'move') { e.x = e0.x + mx - drag.mx; e.y = e0.y + my - drag.my; }
+      else if (drag.t === 'tail') { e.tx = mx - e.x; e.ty = my - e.y; }
+      else if (drag.t === 'rot') { e.r = Math.atan2(my - e.y, mx - e.x) + Math.PI / 2; }
+      else if (drag.t === 'size') {
+        const c = Math.cos(-(e.r || 0)), s = Math.sin(-(e.r || 0)), dx = mx - e.x, dy = my - e.y, lx = dx * c - dy * s, ly = dx * s + dy * c;
+        if (e.t === 'img' || e.t === 'emo') { const sc = Math.max(0.1, Math.max(lx / (e0.w / 2), ly / (e0.h / 2))); e.w = Math.max(4, e0.w * sc); e.h = Math.max(4, e0.h * sc); }
+        else { e.w = Math.max(6, lx * 2); e.h = Math.max(4, ly * 2); }
+      }
+      mgDraw();
+    });
+    const up = (ev) => {
+      pts.delete(ev.pointerId);
+      if (pts.size < 2) pinch = null;
+      if (drag && drag.t !== 'pan') {
+        if (!drag.moved) mgHist.pop(); // ничего не поменялось — не засоряем «Отменить»
+        else { const e = mgPage().els[drag.i]; if (e && MG_CLIP[e.t] && drag.t === 'move') { const pi = mgPanels(mgPage(), mgF()).findIndex((P) => mgInPoly(e.x, e.y, P.pts)); if (pi >= 0) e.p = pi; } mgSave(); }
+      }
+      if (pts.size === 0) drag = null;
+      mgDraw();
+    };
+    st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+    window.addEventListener('resize', () => { if (current === 'manga') { mgView = null; mgDraw(); } });
+  })();
+
+  function openManga() {
+    if (!MG) mgLoad();
+    MG.pages.forEach((pg) => pg.els.forEach((e) => { if (e.t === 'img' && !mgImgs.has(e.src)) { const im = new Image(); im.onload = () => mgDraw(); im.src = e.src; mgImgs.set(e.src, im); } }));
+    mgSel = -1; mgView = null; show('manga'); mgPagesUI(); mgTools(); mgSelUI(); requestAnimationFrame(mgDraw);
+  }
+  $('bMgBack').onclick = () => { mgSave(); show('home'); };
+  $('bMgGo').onclick = async () => {
+    const f = mgF(), px = 8, c = document.createElement('canvas'); c.width = Math.round(f.w * px); c.height = Math.round(f.h * px);
+    const x = c.getContext('2d'); x.scale(px, px); mgRender(x, { exp: true });
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    S.kind = 'photo'; S.pstyle = 'original'; saveS();
+    openImage(blob, null, { crop: { x: 0, y: 0, w: 1, h: 1 }, manga: 1 });
   };
 
   // ---------- каталог ----------
@@ -1199,19 +1708,19 @@
   // ---------- открыть картинку → обработка ----------
   let cur = null; // { rec, blob, cut, base, small }
   let DT = null, dtId = 0, lassoOn = false, lassoPath = null; // разбор сложного места
-  async function openImage(blob, rec) {
+  async function openImage(blob, rec, extra) {
     busy(true);
     try {
       if (!rec) {
         blob = new Blob([await blob.arrayBuffer()], { type: blob.type || 'image/jpeg' }); // своя копия в памяти
         const img = await loadImg(blob);
-        rec = { id: 'r' + Date.now(), t: Date.now(), blob, thumb: thumb(img) };
+        rec = Object.assign({ id: 'r' + Date.now(), t: Date.now(), blob, thumb: thumb(img) }, extra || {});
         await put('recent', rec); trimRecent();
       }
-      cur = { rec, blob, cut: rec.cutV === 2 ? rec.cut : null, step: 0 };
+      cur = { rec, blob, cut: rec.cutV === 2 ? rec.cut : null, step: 0, fx: rec.fx || 'none' };
       if (S.cutBg && !cur.cut) S.cutBg = false;
       await buildCur();
-      show('convert'); syncLookUI(); refresh(true);
+      show('convert'); syncLookUI(); syncFx(); refresh(true);
       busy(false); return true;
     } catch (e) { toast('Не получилось открыть картинку'); }
     busy(false); return false;
@@ -1226,7 +1735,13 @@
     const src = await loadImg(S.cutBg && cur.cut ? cur.cut : cur.blob);
     // keepFrame: тот же кусок картинки, что и раньше (чтобы рисунок на экране не прыгал)
     const img = cur.rec.crop ? applyCrop(src, cur.rec.crop) : cur.keepFrame ? (cur.autoRect ? applyCrop(src, cur.autoRect) : src) : cropToContent(src);
-    cur.base = makeBase(img, 1400); cur.small = makeBase(img, 240);
+    let src2 = img;
+    if (cur.fx && cur.fx !== 'none') {
+      const key = [cur.fx, JSON.stringify(cur.rec.crop || null), S.cutBg && cur.cut ? 1 : 0, cur.keepFrame ? 1 : 0].join('|');
+      if (!cur.fxCache || cur.fxCache.key !== key) cur.fxCache = { key, canvas: await styledImage(img, cur.fx) };
+      src2 = cur.fxCache.canvas;
+    }
+    cur.base = makeBase(src2, 1400); cur.small = makeBase(src2, 240);
   }
   // обрезаем пустые поля вокруг рисунка — чтобы сам рисунок был крупным, а не терялся в белом
   function cropToContent(img) {
@@ -1252,6 +1767,147 @@
     o.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, o.width, o.height);
     if (cur) cur.autoRect = { x: sx / W, y: sy / H, w: sw / W, h: sh / H };
     return o;
+  }
+
+  // ---------- стили для фото: аниме (нейросеть прямо на телефоне) и фильтры ----------
+  const FX_AI = { anime: 'ai/models/anime.onnx', film: 'ai/models/paprika.onnx', soft: 'ai/models/soft.onnx' };
+  const FX_NAMES = { anime: 'Аниме', film: 'Аниме-фильм', soft: 'Мягкое аниме', manga: 'Манга', cartoon: 'Мультик', fantasy: 'Фэнтези', cyber: 'Киберпанк' };
+  function syncFx() { document.querySelectorAll('#fxRow button').forEach((b) => b.classList.toggle('on', b.dataset.fx === ((cur && cur.fx) || 'none'))); }
+  $('fxRow').onclick = async (e) => {
+    const b = e.target.closest('button'); if (!b || !cur) return;
+    const prev = cur.fx; cur.fx = b.dataset.fx; syncFx();
+    busy(true, FX_AI[cur.fx] ? 'Перерисовываю в стиле «' + FX_NAMES[cur.fx] + '»…' : '');
+    try {
+      await buildCur(); cur.rec.fx = cur.fx; put('recent', cur.rec); cur.step = 0;
+      if (cur.fx !== 'none' && (S.kind !== 'photo' || S.pstyle !== 'original')) { S.kind = 'photo'; S.pstyle = 'original'; saveS(); syncLookUI(); } // чтобы стиль было видно целиком
+      refresh(true);
+    }
+    catch (err) { cur.fx = prev; syncFx(); toast(FX_AI[b.dataset.fx] ? 'Не получилось — нужен интернет один раз, чтобы скачать нейросеть' : 'Не получилось', 3000); try { await buildCur(); } catch (e2) {} refresh(true); }
+    busy(false);
+  };
+  const canvasOf = (img, maxSide) => {
+    const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, k = Math.min(1, maxSide / Math.max(W, H));
+    const c = document.createElement('canvas'); c.width = Math.max(8, Math.round(W * k)); c.height = Math.max(8, Math.round(H * k));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
+  };
+  async function styledImage(img, fx) {
+    if (FX_AI[fx]) return aiStyle(img, fx);
+    const c = canvasOf(img, 1100), x = c.getContext('2d', { willReadFrequently: true }), w = c.width, h = c.height;
+    const id = x.getImageData(0, 0, w, h);
+    ({ manga: fxManga, cartoon: fxCartoon, fantasy: fxFantasy, cyber: fxCyber })[fx](id.data, w, h);
+    x.putImageData(id, 0, 0);
+    if (fx === 'fantasy') fxFantasyGlow(c);
+    if (fx === 'cyber') fxCyberGlow(c);
+    return c;
+  }
+  // нейросеть (AnimeGANv2, MIT) через onnxruntime-web — всё считается на телефоне, фото никуда не уходит
+  let ortReady = null; const ortSess = {};
+  function loadOrt() {
+    if (ortReady) return ortReady;
+    ortReady = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'ai/ort.wasm.min.js'; sc.onload = () => { try { ort.env.wasm.wasmPaths = new URL('ai/', location.href).href; ort.env.wasm.numThreads = 1; res(); } catch (e) { rej(e); } }; sc.onerror = rej; document.head.appendChild(sc); });
+    ortReady.catch(() => { ortReady = null; });
+    return ortReady;
+  }
+  async function fetchProgress(url, label) {
+    const r = await fetch(url); if (!r.ok) throw new Error('net');
+    const total = +r.headers.get('content-length') || 0; if (!r.body || !total) return new Uint8Array(await r.arrayBuffer());
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $('busyTxt').style.display = 'block'; $('busyTxt').textContent = `${label}: скачиваю нейросеть (один раз) ${Math.round(got / total * 100)}%`; }
+    const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+  }
+  async function aiStyle(img, fx) {
+    await loadOrt();
+    if (!ortSess[fx]) { const buf = await fetchProgress(FX_AI[fx], FX_NAMES[fx]); $('busyTxt').textContent = 'Перерисовываю в стиле «' + FX_NAMES[fx] + '»…'; ortSess[fx] = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'] }); }
+    const W0 = img.naturalWidth || img.width, H0 = img.naturalHeight || img.height, k = Math.min(1, 560 / Math.max(W0, H0));
+    const w = Math.max(64, Math.round(W0 * k / 8) * 8), h = Math.max(64, Math.round(H0 * k / 8) * 8);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
+    x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h), n = w * h, inp = new Float32Array(3 * n);
+    for (let i = 0; i < n; i++) { inp[i] = d.data[i * 4] / 127.5 - 1; inp[n + i] = d.data[i * 4 + 1] / 127.5 - 1; inp[2 * n + i] = d.data[i * 4 + 2] / 127.5 - 1; }
+    await new Promise((r) => setTimeout(r, 30)); // дать экрану показать надпись
+    const res = await ortSess[fx].run({ input: new ort.Tensor('float32', inp, [1, 3, h, w]) }), o = res.output.data;
+    for (let i = 0; i < n; i++) { d.data[i * 4] = (o[i] + 1) * 127.5; d.data[i * 4 + 1] = (o[n + i] + 1) * 127.5; d.data[i * 4 + 2] = (o[2 * n + i] + 1) * 127.5; d.data[i * 4 + 3] = 255; }
+    x.putImageData(d, 0, 0); return c;
+  }
+  const lumOf = (d, n) => { const L = new Float32Array(n); for (let i = 0; i < n; i++) L[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; return L; };
+  const blurRGB = (d, w, h, r) => { const n = w * h, ch = [0, 1, 2].map((c) => { const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = d[i * 4 + c]; return boxBlur(boxBlur(a, w, h, r), w, h, r); }); return ch; };
+  const sobelMag = (L, w, h) => { const m = new Float32Array(w * h); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; const gx = L[i - w + 1] + 2 * L[i + 1] + L[i + w + 1] - L[i - w - 1] - 2 * L[i - 1] - L[i + w - 1], gy = L[i + w - 1] + 2 * L[i + w] + L[i + w + 1] - L[i - w - 1] - 2 * L[i - w] - L[i - w + 1]; m[i] = Math.hypot(gx, gy); } return m; };
+  const pct = (a, q) => { const s = Array.from(a.filter((_, i) => i % 7 === 0)).sort((p, c) => p - c); return s[Math.floor(s.length * q)] || 0; };
+  // манга: тушь, чёрные заливки и скринтон точками
+  function fxManga(d, w, h) {
+    const n = w * h, L0 = lumOf(d, n), lo = pct(L0, 0.02), hi = pct(L0, 0.98), L = L0.map((v) => Math.max(0, Math.min(255, (v - lo) * 255 / Math.max(30, hi - lo))));
+    const a = boxBlur(L, w, h, 1), b2 = boxBlur(boxBlur(L, w, h, 2), w, h, 1), u = Math.max(w, h), per = Math.max(4, Math.round(u / 150));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, v = a[i], dog = a[i] - b2[i];
+      let out = 255;
+      if (dog < -6) out = 0;                       // линии тушью
+      else if (v < 55) out = 0;                    // чёрная заливка
+      else if (v < 185) {                          // скринтон: точки на сетке под 45°
+        const X = (x + y) / Math.SQRT2, Y = (x - y) / Math.SQRT2, cx = ((X % per) + per) % per - per / 2, cy = ((Y % per) + per) % per - per / 2;
+        const rr = per * 0.62 * Math.sqrt((185 - v) / 130); out = cx * cx + cy * cy < rr * rr ? 0 : 255;
+      }
+      d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = out;
+    }
+  }
+  // мультик: плоские цвета (несколько красок) + жирный контур
+  function fxCartoon(d, w, h) {
+    const n = w * h, [R, G, B] = blurRGB(d, w, h, 2), L = lumOf(d, n);
+    const K = 10, cen = []; for (let k = 0; k < K; k++) { const i = Math.floor((k + 0.5) / K * n * 0.999); cen.push([R[i], G[i], B[i]]); }
+    const S2 = []; for (let i = 0; i < n; i += 13) S2.push(i);
+    for (let it = 0; it < 8; it++) {
+      const acc = cen.map(() => [0, 0, 0, 0]);
+      for (const i of S2) { let bk = 0, bd = 1e9; for (let k = 0; k < K; k++) { const dd = (R[i] - cen[k][0]) ** 2 + (G[i] - cen[k][1]) ** 2 + (B[i] - cen[k][2]) ** 2; if (dd < bd) { bd = dd; bk = k; } } const q = acc[bk]; q[0] += R[i]; q[1] += G[i]; q[2] += B[i]; q[3]++; }
+      acc.forEach((q, k) => { if (q[3]) cen[k] = [q[0] / q[3], q[1] / q[3], q[2] / q[3]]; });
+    }
+    const e = sobelMag(boxBlur(L, w, h, 1), w, h), t = pct(e, 0.9), line = maxFilter(e.map((v) => (v > t ? 255 : 0)), w, h, Math.max(1, Math.round(Math.max(w, h) / 600)));
+    for (let i = 0; i < n; i++) {
+      let bk = 0, bd = 1e9; for (let k = 0; k < K; k++) { const dd = (R[i] - cen[k][0]) ** 2 + (G[i] - cen[k][1]) ** 2 + (B[i] - cen[k][2]) ** 2; if (dd < bd) { bd = dd; bk = k; } }
+      const c = cen[bk], sat = 1.25, m = (c[0] + c[1] + c[2]) / 3;
+      for (let ch = 0; ch < 3; ch++) d[i * 4 + ch] = line[i] ? 35 : Math.max(0, Math.min(255, m + (c[ch] - m) * sat));
+    }
+  }
+  // фэнтези: сказочный свет — тёплые блики, сиреневые тени, мягкость
+  function fxFantasy(d, w, h) {
+    const n = w * h, [R, G, B] = blurRGB(d, w, h, 1);
+    for (let i = 0; i < n; i++) {
+      let r = R[i] * 0.6 + d[i * 4] * 0.4, g = G[i] * 0.6 + d[i * 4 + 1] * 0.4, b = B[i] * 0.6 + d[i * 4 + 2] * 0.4;
+      const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255, sh = 1 - l;
+      r += 40 * l * l - 10 * sh; g += 22 * l * l - 14 * sh; b += -18 * l * l + 30 * sh;   // свет золотой, тени фиолетово-синие
+      const m = (r + g + b) / 3; r = m + (r - m) * 1.3; g = m + (g - m) * 1.3; b = m + (b - m) * 1.3;
+      d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b;
+    }
+  }
+  function fxFantasyGlow(c) {
+    const w = c.width, h = c.height, x = c.getContext('2d'), g = document.createElement('canvas'); g.width = w >> 2; g.height = h >> 2;
+    const gx = g.getContext('2d'); gx.filter = 'brightness(1.4) contrast(1.6) blur(' + Math.max(3, w / 120) + 'px)'; gx.drawImage(c, 0, 0, g.width, g.height);
+    x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.45; x.drawImage(g, 0, 0, w, h); x.globalAlpha = 1;
+    // светлячки-искры
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let k = 0; k < 45; k++) { const px = rnd() * w, py = rnd() * h, r = (0.004 + rnd() * 0.012) * w, gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, 'rgba(255,240,190,.9)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, 2 * r, 2 * r); }
+    x.globalCompositeOperation = 'source-over';
+    const v = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75); v.addColorStop(0, 'rgba(30,10,50,0)'); v.addColorStop(1, 'rgba(30,10,50,.45)'); x.fillStyle = v; x.fillRect(0, 0, w, h);
+  }
+  // киберпанк: неоновые цвета (тени синие, середина малиновая, свет бирюзовый), свечение контуров, развод цветов
+  function fxCyber(d, w, h) {
+    const n = w * h, L = lumOf(d, n), lo = pct(L, 0.02), hi = pct(L, 0.98), src = d.slice();
+    const st = [[8, 4, 30], [70, 15, 120], [235, 40, 150], [255, 120, 200], [40, 245, 255]];
+    const sh = Math.max(1, Math.round(w / 300));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, t = Math.max(0, Math.min(0.999, (L[i] - lo) / Math.max(30, hi - lo))) * (st.length - 1), k = Math.floor(t), f = t - k;
+      const gm = [0, 1, 2].map((c) => st[k][c] * (1 - f) + st[k + 1][c] * f);
+      const rS = src[(y * w + Math.min(w - 1, x + sh)) * 4], bS = src[(y * w + Math.max(0, x - sh)) * 4 + 2]; // развод красного и синего
+      const scan = y % 3 === 0 ? 0.88 : 1;
+      d[i * 4] = (gm[0] * 0.72 + rS * 0.28) * scan; d[i * 4 + 1] = (gm[1] * 0.72 + src[i * 4 + 1] * 0.28) * scan; d[i * 4 + 2] = (gm[2] * 0.72 + bS * 0.28) * scan;
+    }
+  }
+  function fxCyberGlow(c) {
+    const w = c.width, h = c.height, x = c.getContext('2d', { willReadFrequently: true }), id = x.getImageData(0, 0, w, h), n = w * h, L = lumOf(id.data, n);
+    const e = sobelMag(boxBlur(L, w, h, 1), w, h), t = pct(e, 0.88), g = document.createElement('canvas'); g.width = w; g.height = h;
+    const gx = g.getContext('2d'), gi = gx.createImageData(w, h);
+    for (let i = 0; i < n; i++) if (e[i] > t) { const left = (i % w) < w / 2; gi.data[i * 4] = left ? 0 : 255; gi.data[i * 4 + 1] = left ? 240 : 50; gi.data[i * 4 + 2] = 255; gi.data[i * 4 + 3] = 255; }
+    gx.putImageData(gi, 0, 0);
+    const b = document.createElement('canvas'); b.width = w; b.height = h; const bx = b.getContext('2d'); bx.filter = 'blur(' + Math.max(2, w / 250) + 'px)'; bx.drawImage(g, 0, 0);
+    x.globalCompositeOperation = 'screen'; x.drawImage(b, 0, 0); x.globalAlpha = 0.6; x.drawImage(g, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
   }
   $('bConvBack').onclick = () => show('home');
 
