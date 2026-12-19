@@ -313,6 +313,9 @@
   .score { font-size: 44px; font-weight: 800; text-align: center; line-height: 1; margin: 4px 0 6px; }
   .legend { display: flex; gap: 12px; justify-content: center; font-size: 12.5px; color: var(--text2); margin-bottom: 14px; flex-wrap: wrap; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+  #lapseSpeed { display: flex; gap: 6px; margin: 0 0 12px; }
+  #lapseSpeed button { flex: 1; padding: 10px 0; border-radius: 12px; background: rgba(127,127,127,.16); font-weight: 700; font-size: 14px; color: inherit; }
+  #lapseSpeed button.on { background: var(--pink); color: #fff; }
   #lapseVid { width: 100%; max-height: 52vh; border-radius: 14px; background: #000; display: block; margin-bottom: 12px; }
   .stepbar {
     position: absolute; left: 50%; transform: translateX(-50%); z-index: 6; display: none; align-items: center; gap: 6px; padding: 5px;
@@ -666,7 +669,7 @@
             <span class="toggle"><input type="checkbox" id="tColorSteps"><i></i></span>
           </label>
           <label class="sw-row">
-            <span><b>Тени по шагам</b><small>В конце — штриховка линиями: косые, крест-накрест, плотно</small></span>
+            <span><b>Тени по шагам</b><small>Как у художников: свет, слои от 2H до 6B, штрих по форме, растушёвка, блики</small></span>
             <span class="toggle"><input type="checkbox" id="tShadeSteps"><i></i></span>
           </label>
         </div>
@@ -803,6 +806,7 @@
             <button class="tg" id="tBg"><svg class="i" viewBox="0 0 24 24"><path d="M3 18l5-6 4 4 3-3 6 5"/><circle cx="16" cy="7" r="2"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>Фон</button>
             <button class="tg" id="tAutoStep"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/><path d="M3 20h18"/></svg>Авто-шаги</button>
             <button class="tg" id="tOffLine"><svg class="i" viewBox="0 0 24 24"><path d="M4 18c4-8 8 4 16-10"/><circle cx="18" cy="17" r="3"/></svg>Мимо линии</button>
+            <button class="tg" id="tShadeGo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 7l4.5-2.6M12 11l7-4M12 15l8.2-4.6M12 19l5.5-3.2"/></svg>Тени</button>
             <button class="tg" id="tLapse"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10l5-3v10l-5-3"/></svg>Таймлапс</button>
             <button class="tg" id="tNoHand"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V11m0-5.5a1.5 1.5 0 013 0V11m0-4a1.5 1.5 0 013 0v6.5c0 4-2.5 7-6.5 7-2.5 0-4-1.2-5.5-3.5L4 14.5a1.5 1.5 0 012.5-1.6L8 15"/><path d="M3 3l18 18"/></svg>Без руки</button>
             <button class="tg" id="tAlign"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/></svg>Следить</button>
@@ -913,6 +917,7 @@
   <div class="sheet">
     <div class="sheet-top"><h3>Таймлапс</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <video id="lapseVid" playsinline controls loop muted></video>
+    <div class="seg" id="lapseSpeed"><button data-v="1" class="on">Нормально</button><button data-v="1.5">1,5×</button><button data-v="2">2×</button></div>
     <button class="btn" id="bLapseSave">Сохранить видео</button>
   </div>
 </div>
@@ -2241,20 +2246,80 @@
     });
     return out;
   }
-  // тени = штриховка в 3 слоя: косые линии → крест-накрест → плотно в самых тёмных
+  // тени как у художников: сначала решаем, где свет (блики не трогаем), потом тон слоями от светлого к тёмному
+  // (твёрдый карандаш → мягкий), штрих идёт по форме предмета, в конце растушёвка и блики ластиком
   function shadeSteps(b) {
     const { w, h, gray } = b, u = Math.max(w, h), r = Math.max(2, Math.round(u / 220));
-    const g = boxBlur(boxBlur(gray, w, h, r), w, h, r), alpha = b.rgba, D = 3, W = Math.ceil(w / D), H = Math.ceil(h / D);
-    const lv = [[175, 'Штриховка · косые линии', 1, 70], [125, 'Штриховка · крест-накрест', -1, 70], [75, 'Штриховка · самые тёмные', 0, 110]];
-    const out = [];
-    lv.forEach(([t, name, ang, dens]) => {
-      const grid = new Uint8Array(W * H); let area = 0;
-      for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Math.min(h - 1, Y * D + 1) * w + Math.min(w - 1, X * D + 1); if (alpha[i * 4 + 3] > 128 && g[i] < t) { grid[Y * W + X] = 1; area++; } }
-      if (area < 4) return;
-      const ps = patches(grid, W, H, D, w, h, W * H * 0.004, 5);
-      ps.forEach((q, i) => out.push({ type: 'shade', name, css: '#6b6b6b', idx: q.idx, ang, sp: Math.max(4, Math.round(u / dens)), rest: q.rest,
-        part: q.rest ? 'мелкие места' : ps.filter((z) => !z.rest).length > 1 ? `место ${i + 1} из ${ps.filter((z) => !z.rest).length}` : '' }));
+    const g = boxBlur(boxBlur(gray, w, h, r), w, h, r), alpha = b.rgba, D = 3, W = Math.ceil(w / D), H = Math.ceil(h / D), N = W * H;
+    const gv = new Float32Array(N), inside = new Uint8Array(N);
+    for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Math.min(h - 1, Y * D + 1) * w + Math.min(w - 1, X * D + 1); gv[Y * W + X] = g[i]; inside[Y * W + X] = alpha[i * 4 + 3] > 128 ? 1 : 0; }
+    // тон картинки растягиваем на всю шкалу: у тёмной и у светлой фотки будут все слои
+    const vals = []; for (let i = 0; i < N; i++) if (inside[i] && gv[i] < 245) vals.push(gv[i]);
+    if (vals.length < N * 0.03) return [];
+    vals.sort((a, c) => a - c);
+    const lo = vals[Math.floor(vals.length * 0.03)], hi = Math.max(lo + 40, Math.min(250, vals[Math.floor(vals.length * 0.97)] + 8));
+    const v = new Float32Array(N); for (let i = 0; i < N; i++) v[i] = inside[i] ? Math.max(0, Math.min(1, (gv[i] - lo) / (hi - lo))) : 1;
+    const open = (m, rr) => { // убрать тонкие линии контура — тень это пятно, а не линия
+      const inv = new Uint8Array(N); for (let i = 0; i < N; i++) inv[i] = m[i] ? 0 : 255;
+      const er = maxFilter(inv, W, H, rr), o = new Uint8Array(N); for (let i = 0; i < N; i++) o[i] = er[i] ? 0 : 255;
+      const di = maxFilter(o, W, H, rr), out = new Uint8Array(N); for (let i = 0; i < N; i++) out[i] = di[i] && m[i] ? 1 : 0; return out;
+    };
+    // направление штриха по форме: вдоль линий одинаковой яркости (как художник ведёт штрих по объёму)
+    const formRad = (idx) => {
+      let jxx = 0, jyy = 0, jxy = 0;
+      for (let t = 0; t < idx.length; t += 3) {
+        const i = idx[t], x = i % w, y = (i / w) | 0; if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) continue;
+        const gx = g[i + 2] - g[i - 2], gy = g[i + 2 * w] - g[i - 2 * w]; jxx += gx * gx; jyy += gy * gy; jxy += gx * gy;
+      }
+      const coh = Math.sqrt((jxx - jyy) ** 2 + 4 * jxy * jxy) / Math.max(1e-6, jxx + jyy);
+      return coh < 0.2 ? -Math.PI / 4 : 0.5 * Math.atan2(2 * jxy, jxx - jyy) + Math.PI / 2;
+    };
+    // у большого куска — своё направление на каждом участке (как художник меняет штрих на разных плоскостях формы)
+    const TS = Math.max(24, Math.round(u / 7)), TW = Math.ceil(w / TS), TH = Math.ceil(h / TS);
+    const formField = (idx, base, dRad) => {
+      const jx = new Float64Array(TW * TH), jy = new Float64Array(TW * TH), jc = new Float64Array(TW * TH), cnt = new Int32Array(TW * TH);
+      for (let t = 0; t < idx.length; t += 2) {
+        const i = idx[t], x = i % w, y = (i / w) | 0; if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) continue;
+        const gx = g[i + 2] - g[i - 2], gy = g[i + 2 * w] - g[i - 2 * w], k = ((y / TS) | 0) * TW + ((x / TS) | 0);
+        jx[k] += gx * gx; jy[k] += gy * gy; jc[k] += gx * gy; cnt[k]++;
+      }
+      const ang = new Float32Array(TW * TH);
+      for (let k = 0; k < TW * TH; k++) {
+        const coh = Math.sqrt((jx[k] - jy[k]) ** 2 + 4 * jc[k] ** 2) / Math.max(1e-6, jx[k] + jy[k]);
+        ang[k] = (cnt[k] > 30 && coh > 0.25 ? 0.5 * Math.atan2(2 * jc[k], jx[k] - jy[k]) + Math.PI / 2 : base) + dRad;
+      }
+      return { TS, TW, ang };
+    };
+    const L = [ // порог тона, название, карандаш, сдвиг угла (перекрёстная штриховка), частота
+      [0.80, 'Полутень', '2H · легко, без нажима', 0, 55],
+      [0.58, 'Средний тон', 'HB · ровным слоем', -Math.PI / 4, 65],
+      [0.36, 'Собственная тень', '2B · крест-накрест', Math.PI / 4, 80],
+      [0.17, 'Самое тёмное', '6B · с нажимом', Math.PI / 2, 105]];
+    const out = [], layers = [];
+    L.forEach(([t]) => { const m = new Uint8Array(N); for (let i = 0; i < N; i++) if (inside[i] && v[i] < t) m[i] = 1; layers.push(open(m, 1)); });
+    let area1 = 0; for (let i = 0; i < N; i++) area1 += layers[0][i]; if (area1 < 4) return [];
+    // свет: самые светлые места внутри предмета (рядом с тенью), их оставляем белыми с самого начала
+    // фон (светлое, соединённое с краем картинки) — не блик, его просто не трогаем
+    const bg = new Uint8Array(N), st = [];
+    for (let X = 0; X < W; X++) for (const Y of [0, H - 1]) st.push(Y * W + X);
+    for (let Y = 0; Y < H; Y++) for (const X of [0, W - 1]) st.push(Y * W + X);
+    while (st.length) { const i = st.pop(); if (bg[i] || (inside[i] && v[i] < 0.86)) continue; bg[i] = 1; const x = i % W, y = (i / W) | 0;
+      if (x > 0) st.push(i - 1); if (x < W - 1) st.push(i + 1); if (y > 0) st.push(i - W); if (y < H - 1) st.push(i + W); }
+    const near = maxFilter(layers[0].map((q) => q * 255), W, H, 4), light = new Uint8Array(N);
+    for (let i = 0; i < N; i++) if (inside[i] && !bg[i] && near[i] && !layers[0][i] && v[i] > 0.9) light[i] = 1;
+    const lightO = open(light, 1); let la = 0; for (let i = 0; i < N; i++) la += lightO[i];
+    const lp = la >= 4 ? patches(lightO, W, H, D, w, h, N * 0.002, 4) : [];
+    const lightIdx = lp.length ? Int32Array.from(lp.flatMap((q) => [...q.idx])) : null;
+    if (lightIdx) out.push({ type: 'shade', kind: 'light', name: 'Где свет', part: 'эти места не закрашивай', css: '#ffd640', idx: lightIdx });
+    L.forEach(([, name, pen, dRad, dens], k) => {
+      let a = 0; for (let i = 0; i < N; i++) a += layers[k][i]; if (a < 4) return;
+      const ps = patches(layers[k], W, H, D, w, h, N * 0.004, 5), big = ps.filter((z) => !z.rest).length;
+      ps.forEach((q, i) => { const rad = formRad(q.idx); out.push({ type: 'shade', name: `${name} · ${pen}`, css: '#6b6b6b', idx: q.idx, rad: rad + dRad, field: q.idx.length > TS * TS * 2 ? formField(q.idx, rad, dRad) : null, sp: Math.max(4, Math.round(u / dens)), rest: q.rest,
+        part: q.rest ? 'мелкие места' : big > 1 ? `место ${i + 1} из ${big}` : '' }); });
     });
+    const all = patches(layers[0], W, H, D, w, h, 0, 1e9);
+    out.push({ type: 'shade', kind: 'blend', name: 'Растушёвка', part: 'бумажной салфеткой, по форме', css: '#9e9e9e', idx: Int32Array.from(all.flatMap((q) => [...q.idx])) });
+    if (lightIdx) out.push({ type: 'shade', kind: 'erase', name: 'Блики', part: 'подотри ластиком — станут ярче', css: '#ffffff', idx: lightIdx });
     return out;
   }
   function buildPlan(b) {
@@ -2284,6 +2349,8 @@
     syncStepBar(PL.n);
   }
   // линии-штрихи по которым вести карандаш: ang 1 = «/», -1 = «\», 0 = «—»
+  // штрих под любым углом (по форме предмета)
+  const hatchAt = (x, y, rad, sp, lw) => { const t = -x * Math.sin(rad) + y * Math.cos(rad); return ((t % sp) + sp) % sp < lw; };
   const onHatch = (x, y, ang, sp, lw) => (ang === 0 ? y : ang > 0 ? x + y : x - y + 100000) % sp < lw;
   let curMask = null;
   function drawGrid(ctx, w, h) {
@@ -2315,7 +2382,11 @@
         const lc = now ? [242, 52, 110] : [90, 90, 90], a = now ? 255 : 110, lw2 = now ? lw + 1 : lw;
         for (let t = 0; t < I.length; t++) {
           const i = I[t];
-          if (now && e.rest) put(i, [120, 120, 120], 200); else if (onHatch(i % w, (i / w) | 0, e.ang, e.sp, lw2)) put(i, lc, a);
+          if (e.kind) { // свет / растушёвка / блики — пятном, без штрихов
+            if (!now) continue;
+            put(i, e.kind === 'light' ? [255, 200, 40] : e.kind === 'erase' ? [255, 255, 255] : [150, 150, 150], e.kind === 'erase' ? 235 : e.kind === 'light' ? 110 : 95);
+          } else if (now && e.rest) put(i, [120, 120, 120], 200);
+          else if (e.rad != null ? hatchAt(i % w, (i / w) | 0, e.field ? e.field.ang[(((i / w) | 0) / e.field.TS | 0) * e.field.TW + ((i % w) / e.field.TS | 0)] : e.rad, e.sp, lw2) : onHatch(i % w, (i / w) | 0, e.ang, e.sp, lw2)) put(i, lc, a);
         }
       }
       if (!now) return;
@@ -2694,6 +2765,17 @@
     if (cur && cur.base && cur.base.plan) syncStepBar(cur.base.plan.n);
   };
   $('tColorSteps').onchange = () => { S.colorSteps = $('tColorSteps').checked; saveS(); refresh(false); };
+  // «Тени» в «Ещё»: сразу к шагам теней (включаем шаги, если были выключены)
+  $('tShadeGo').onclick = () => {
+    if (!cur || !cur.base) return;
+    if (DT) exitDetail(false);
+    S.steps = true; S.shadeSteps = true; saveS(); syncLookUI();
+    const PL = buildPlan(cur.base), k = PL.extra.findIndex((e) => e.type === 'shade');
+    if (k < 0) { toast('В этой картинке почти нет теней'); refresh(false, 0); return; }
+    cur.step = PL.lineN + k; resetSeen(); refresh(false, 0);
+    $('panel').classList.add('folded'); // убираем панель, чтобы было видно картинку
+    toast('Тени: от светлого к тёмному', 2200);
+  };
   $('tShadeSteps').onchange = () => { S.shadeSteps = $('tShadeSteps').checked; saveS(); refresh(false); };
   $('tSteps').onchange = () => {
     S.steps = $('tSteps').checked; saveS(); syncLookUI();
@@ -2865,8 +2947,28 @@
   };
 
   // ---------- таймлапс: кадр камеры раз в пару секунд → ускоренное видео ----------
-  const lapse = { frames: [], every: 2000, last: 0, timer: null, busy: false };
-  const lapseFps = (n) => Math.max(6, Math.min(30, Math.round(n / 20)));
+  const lapse = { frames: [], every: 2000, last: 0, timer: null, busy: false, thumb: null };
+  // «Нормально» — спокойная скорость (кадр ≈ 2 с рисования); 1,5× и 2× — быстрее
+  const lapseFps = (n, sp = 1) => Math.max(2, Math.min(24, Math.round(n / 50))) * sp;
+  const lapseThumbC = document.createElement('canvas'), lapseThumbX = lapseThumbC.getContext('2d', { willReadFrequently: true });
+  // снимаем только сам процесс рисования: лист в кадре и на нём что-то меняется (рука, карандаш),
+  // а не телефон на кружке, не пустой стол и не момент, когда телефон переносят
+  function lapseWorth(c) {
+    const TW = 64, TH = Math.round(TW * c.height / c.width); lapseThumbC.width = TW; lapseThumbC.height = TH;
+    lapseThumbX.drawImage(c, 0, 0, TW, TH);
+    const d = lapseThumbX.getImageData(0, 0, TW, TH).data, n = TW * TH, g = new Uint8Array(n);
+    let paper = 0, mid = 0;
+    for (let i = 0, j = 0; i < n; i++, j += 4) {
+      g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+      const x = i % TW, y = (i / TW) | 0;
+      if (x > TW * 0.15 && x < TW * 0.85 && y > TH * 0.15 && y < TH * 0.85) { mid++; if (g[i] > 140 && Math.max(d[j], d[j + 1], d[j + 2]) - Math.min(d[j], d[j + 1], d[j + 2]) < 45) paper++; }
+    }
+    const prev = lapse.thumb;
+    if (paper < mid * 0.3) return { ok: false, paper: false, g };  // в кадре нет листа
+    if (!prev || prev.length !== n) return { ok: true, paper: true, g };
+    let ch = 0; for (let i = 0; i < n; i++) if (Math.abs(g[i] - prev[i]) > 10) ch++;
+    return { ok: ch > n * 0.004 && ch < n * 0.45, paper: true, g }; // ничего не происходит / телефон двигают
+  }
   function lapseGrab(force) {
     if (!S.lapse || !camReady() || lapse.busy) return;
     const now = Date.now(); if (!force && now - lapse.last < lapse.every) return;
@@ -2874,6 +2976,9 @@
     const w = 480, h = Math.round(w * innerHeight / innerWidth), c = document.createElement('canvas'); c.width = w; c.height = h;
     const vw = cam.videoWidth, vh = cam.videoHeight, k = Math.max(w / vw, h / vh);
     c.getContext('2d').drawImage(cam, (w - vw * k) / 2, (h - vh * k) / 2, vw * k, vh * k);
+    const wz = lapseWorth(c);
+    if (force ? !wz.paper : !wz.ok) return; // последний кадр («Готово») — если лист в кадре
+    lapse.thumb = wz.g;
     lapse.busy = true;
     c.toBlob((b) => {
       lapse.busy = false; if (!b) return;
@@ -2882,27 +2987,35 @@
     }, 'image/jpeg', 0.72);
   }
   function lapseStart(sameCur) {
-    if (!sameCur) { lapse.frames = []; lapse.every = 2000; }
+    if (!sameCur) { lapse.frames = []; lapse.every = 2000; lapse.thumb = null; }
     clearInterval(lapse.timer); lapse.timer = setInterval(() => lapseGrab(false), 500);
   }
   function lapseStop() { clearInterval(lapse.timer); lapse.timer = null; }
   let lapseUrl = null, lapseFile = null;
-  async function makeLapse() {
+  let lapseSp = 1, lapseMadeSp = 0;
+  async function makeLapse(sp = 1, open = true) {
     const frames = lapse.frames.slice(); if (frames.length < 6) return;
     if (!window.MediaRecorder) { toast('Телефон не умеет делать видео'); return; }
     const first = await createImageBitmap(frames[0]), w = first.width, h = first.height;
     const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
     const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
-    const fps = lapseFps(frames.length), stream = c.captureStream(30);
+    const fps = lapseFps(frames.length, sp), stream = c.captureStream(30);
     const rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 2500000 } : undefined), chunks = [];
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     const run = lapseRun = { stop: false }; busy(true, 'Делаю таймлапс… 0%'); $('busyCancel').style.display = 'block';
     x.drawImage(first, 0, 0); rec.start(250);
-    const list = [...frames, frames[frames.length - 1], frames[frames.length - 1], frames[frames.length - 1]]; // в конце — подольше готовый рисунок
+    const tail = Math.max(3, Math.round(fps * 2)), last = frames[frames.length - 1];
+    const list = [...frames, ...Array(tail).fill(last)]; // в конце — пару секунд готовый рисунок
+    // между кадрами — плавный переход, чтобы на медленной скорости не дёргалось
+    let prev = first;
     for (let i = 0; i < list.length && !run.stop; i++) {
-      const bm = await createImageBitmap(list[i]); x.drawImage(bm, 0, 0, w, h); bm.close && bm.close();
+      const bm = await createImageBitmap(list[i]), steps = Math.max(1, Math.round(30 / fps)), t0 = performance.now();
+      for (let k = 1; k <= steps && !run.stop; k++) {
+        x.globalAlpha = 1; x.drawImage(prev, 0, 0, w, h); x.globalAlpha = k / steps; x.drawImage(bm, 0, 0, w, h); x.globalAlpha = 1;
+        const wait = t0 + k * 1000 / fps / steps - performance.now(); if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      }
+      if (prev !== first && prev.close) prev.close(); prev = bm;
       $('busyTxt').textContent = `Делаю таймлапс… ${Math.round(i / list.length * 100)}%`;
-      await new Promise((r) => setTimeout(r, 1000 / fps));
     }
     await new Promise((r) => { rec.onstop = r; rec.stop(); });
     busy(false); $('busyCancel').style.display = 'none'; lapseRun = null;
@@ -2911,11 +3024,27 @@
     if (lapseUrl) URL.revokeObjectURL(lapseUrl);
     lapseUrl = URL.createObjectURL(blob);
     lapseFile = new File([blob], 'srisovka-timelapse.' + (mt.includes('mp4') ? 'mp4' : 'webm'), { type: mt });
-    $('lapseVid').src = lapseUrl; openSheet('shLapse'); $('lapseVid').play().catch(() => {});
+    lapseMadeSp = sp;
+    $('lapseVid').src = lapseUrl; $('lapseVid').playbackRate = lapseSp / sp;
+    if (open) { openSheet('shLapse'); $('lapseVid').play().catch(() => {}); }
+    return true;
   }
-  $('bFinLapse').onclick = () => { closeSheet('shFinish'); makeLapse().catch(() => { lapseRun = null; busy(false); $('busyCancel').style.display = 'none'; toast('Не получилось сделать видео'); }); };
+  $('lapseVid').addEventListener('loadedmetadata', () => { $('lapseVid').playbackRate = lapseSp / (lapseMadeSp || 1); });
+  function syncLapseSpeed() { document.querySelectorAll('#lapseSpeed button').forEach((b) => b.classList.toggle('on', +b.dataset.v === lapseSp)); }
+  // скорость меняем сразу при просмотре; сохраняем видео уже с выбранной скоростью
+  $('lapseSpeed').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    lapseSp = +b.dataset.v; syncLapseSpeed();
+    const v = $('lapseVid'); v.playbackRate = lapseSp / (lapseMadeSp || 1); v.play().catch(() => {});
+  };
+  $('bFinLapse').onclick = () => { closeSheet('shFinish'); lapseSp = 1; syncLapseSpeed(); makeLapse(2).catch(() => { lapseRun = null; busy(false); $('busyCancel').style.display = 'none'; toast('Не получилось сделать видео'); }); };
   $('bLapseSave').onclick = async () => {
     if (!lapseFile) return;
+    if (lapseSp !== lapseMadeSp) { // переделываем видео с выбранной скоростью
+      try { if (!(await makeLapse(lapseSp, false))) return; } catch (e) { lapseRun = null; busy(false); $('busyCancel').style.display = 'none'; toast('Не получилось сделать видео'); return; }
+      $('lapseVid').play().catch(() => {});
+      toast('Видео готово — нажми «Сохранить видео»', 2600); return; // телефон разрешает сохранить только сразу после нажатия
+    }
     if (navigator.canShare && navigator.canShare({ files: [lapseFile] })) { try { await navigator.share({ files: [lapseFile] }); } catch (e) {} return; }
     const a = document.createElement('a'); a.href = lapseUrl; a.download = lapseFile.name; a.click();
   };
