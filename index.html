@@ -2308,10 +2308,11 @@
   // ---------- обработка картинки ----------
   function makeBase(img, MAXS) {
     let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-    const k = Math.min(1, MAXS / Math.max(w, h));
+    // маленькие картинки из интернета увеличиваем: тонкие штрихи и пёрышки будут чёткими, а не кашей
+    const mx0 = Math.max(w, h), k = MAXS >= 1000 && mx0 < 1000 ? 1000 / mx0 : Math.min(1, MAXS / mx0);
     w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
     const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const x = c.getContext('2d', { willReadFrequently: true });
+    const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high';
     x.drawImage(img, 0, 0, w, h);
     const rgba = x.getImageData(0, 0, w, h).data;
     const n = w * h, gray = new Float32Array(n);
@@ -2822,16 +2823,24 @@
     return { lab, len };
   }
   function buildSteps(b) {
-    const key = [S.kind, S.style, S.amount].join('|');
+    const defer = !!(S.shadeSteps && S.steps), key = [S.kind, S.style, S.amount, defer].join('|');
     if (b.steps && b.steps.key === key) return b.steps;
-    const { w, h } = b, { lab, len } = splitLines(thinLines(b), w, h);
+    const { w, h } = b, { lab, len } = splitLines(thinLines(b), w, h), u = Math.max(w, h);
+    // как у художников: сначала крупный контур, потом тон, а мелкие штрихи фактуры (пёрышки, шерстинки, волоски) — в самом конце
+    const late = new Uint8Array(len.length);
+    if (defer) {
+      const sf = strokeField(b), tc = new Int32Array(len.length);
+      for (let i = 0; i < w * h; i++) { const l = lab[i]; if (l >= 0 && sf.tex[sfAt(sf, i % w, (i / w) | 0)]) tc[l]++; }
+      let all = 0, lt = 0; len.forEach((L, i) => { all += L; if (L < u / 22 && tc[i] > L * 0.5) { late[i] = 1; lt += L; } });
+      if (lt > all * 0.8) late.fill(0); // почти всё — фактура? тогда контура не останется, не откладываем
+    }
     // от длинных к коротким; шаги примерно равны по «количеству рисования», поэтому длинные линии идут по одной
-    const order = len.map((l, i) => i).sort((a, c) => len[c] - len[a]);
-    const total = len.reduce((a, c) => a + c, 0) || 1;
+    const order = len.map((l, i) => i).filter((i) => !late[i]).sort((a, c) => len[c] - len[a]);
+    const total = order.reduce((a, i) => a + len[i], 0) || 1;
     const N = Math.max(1, Math.min(60, order.length, Math.round(3 * Math.sqrt(order.length))));
-    const stepOf = new Int16Array(len.length); let sIdx = 0, acc = 0;
+    const stepOf = new Int16Array(len.length).fill(-1); let sIdx = 0, acc = 0;
     for (const id of order) { stepOf[id] = sIdx; acc += len[id]; if (acc >= total * (sIdx + 1) / N && sIdx < N - 1) sIdx++; }
-    return (b.steps = { key, lab, stepOf, n: Math.min(N, sIdx + 1) });
+    return (b.steps = { key, lab, stepOf, late, n: Math.min(N, sIdx + 1) });
   }
   // после линий: раскраска (карандаш за карандашом) и тени (светлые → тёмные)
   const PENCILS = [['Жёлтый', '#fdd835'], ['Бежевый (цвет кожи)', '#f1c9a0'], ['Светло-розовый', '#f8bbd0'], ['Розовый', '#ec6f9c'], ['Оранжевый', '#fb8c00'],
@@ -2902,6 +2911,71 @@
     });
     return out;
   }
+  // поле направлений штриха из самой картинки: тонкая фактура (перья, шерсть, волосы) задаёт направление,
+  // там, где фактуры нет — штрих идёт по форме (вдоль линий одинаковой яркости)
+  function strokeField(b) {
+    if (b._sf) return b._sf;
+    const { w, h, gray } = b, u = Math.max(w, h), D = 2, W = Math.ceil(w / D), H = Math.ceil(h / D), N = W * H;
+    const f1 = boxBlur(gray, w, h, 1), R2 = Math.max(3, Math.round(u / 90)), f2 = boxBlur(boxBlur(gray, w, h, R2), w, h, R2);
+    const a = new Float32Array(N), bb = new Float32Array(N), c = new Float32Array(N), fa = new Float32Array(N), fb = new Float32Array(N), fc = new Float32Array(N), paper = new Uint8Array(N);
+    for (let Y = 1; Y < H - 1; Y++) for (let X = 1; X < W - 1; X++) {
+      const x = X * D, y = Y * D; if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) continue; const i = y * w + x, k = Y * W + X;
+      const gx = f1[i + 1] - f1[i - 1], gy = f1[i + w] - f1[i - w]; a[k] = gx * gx; bb[k] = gy * gy; c[k] = gx * gy;
+      const hx = f2[i + 2] - f2[i - 2], hy = f2[i + 2 * w] - f2[i - 2 * w]; fa[k] = hx * hx; fb[k] = hy * hy; fc[k] = hx * hy;
+      paper[k] = f2[i] > 238 ? 1 : 0;
+    }
+    const rs = Math.max(2, Math.round(u / 220 / D)), sm = (q) => boxBlur(boxBlur(q, W, H, rs), W, H, rs), rf = rs * 3, smf = (q) => boxBlur(boxBlur(q, W, H, rf), W, H, rf);
+    const A = sm(a), B = sm(bb), C = sm(c), FA = smf(fa), FB = smf(fb), FC = smf(fc);
+    const ev = []; for (let k = 0; k < N; k += 3) if (!paper[k]) ev.push(A[k] + B[k]); ev.sort((p, q) => p - q);
+    const eT = Math.max(25, ev.length ? ev[Math.floor(ev.length * 0.45)] : 25);
+    const ang = new Float32Array(N), tex = new Uint8Array(N);
+    for (let k = 0; k < N; k++) {
+      const E = A[k] + B[k], coh = Math.sqrt((A[k] - B[k]) ** 2 + 4 * C[k] * C[k]) / Math.max(1e-6, E);
+      if (E > eT && coh > 0.2) { ang[k] = 0.5 * Math.atan2(2 * C[k], A[k] - B[k]) + Math.PI / 2; tex[k] = coh > 0.42 ? 2 : 1; } // 2 — пряди волос, 1 — шерсть/перья
+      else { const fE = FA[k] + FB[k], fcoh = Math.sqrt((FA[k] - FB[k]) ** 2 + 4 * FC[k] * FC[k]) / Math.max(1e-6, fE); ang[k] = fcoh > 0.08 ? 0.5 * Math.atan2(2 * FC[k], FA[k] - FB[k]) + Math.PI / 2 : -Math.PI / 4; }
+    }
+    return (b._sf = { D, W, H, ang, tex });
+  }
+  const sfAt = (sf, x, y) => Math.min(sf.H - 1, Math.max(0, (y / sf.D) | 0)) * sf.W + Math.min(sf.W - 1, Math.max(0, (x / sf.D) | 0));
+  // штрихи-«потоки»: каждый штрих идёт по направлению перьев / волос / формы, как рука художника
+  function flowStrokes(b, e) {
+    if (e._st) return e._st;
+    const sf = strokeField(b), { w, h } = b, u = Math.max(w, h), M = new Uint8Array(w * h); for (let t = 0; t < e.idx.length; t++) M[e.idx[t]] = 1;
+    const sp = e.sp, cs = Math.max(2, sp * 0.45), CW = Math.ceil(w / cs), occ = new Int32Array(CW * Math.ceil(h / cs) + CW).fill(-1);
+    let seed = (e.idx.length * 2654435761) % 2147483646 + 1; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const dirAt = (x, y) => { const k = sfAt(sf, x, y), t = sf.tex[k]; return [sf.ang[k] + (t ? 0 : e.dRad || 0), t]; };
+    const out = [];
+    for (let y0 = sp / 2; y0 < h; y0 += sp) for (let x0 = sp / 2; x0 < w; x0 += sp) {
+      const sx = x0 + (rnd() - 0.5) * sp * 0.7, sy = y0 + (rnd() - 0.5) * sp * 0.7, ix = sx | 0, iy = sy | 0;
+      if (ix < 0 || iy < 0 || ix >= w || iy >= h || !M[iy * w + ix]) continue;
+      const ci = ((sy / cs) | 0) * CW + ((sx / cs) | 0); if (occ[ci] >= 0) continue;
+      const [a0, t0] = dirAt(sx, sy), L = (t0 === 2 ? u / 9 : t0 === 1 ? u / 40 : u / 16) * (0.7 + rnd() * 0.6), id = out.length;
+      occ[ci] = id;
+      const half = (sgn) => {
+        const pts = []; let x = sx, y = sy, vx = Math.cos(a0) * sgn, vy = Math.sin(a0) * sgn, len = 0;
+        while (len < L / 2) {
+          const [a] = dirAt(x, y); let dx = Math.cos(a), dy = Math.sin(a); if (dx * vx + dy * vy < 0) { dx = -dx; dy = -dy; }
+          if (dx * vx + dy * vy < 0.55) break; // резкий поворот — штрих кончается
+          x += dx * 1.5; y += dy * 1.5; len += 1.5; vx = dx; vy = dy;
+          const X = x | 0, Y = y | 0; if (X < 0 || Y < 0 || X >= w || Y >= h || !M[Y * w + X]) break;
+          const c2 = ((y / cs) | 0) * CW + ((x / cs) | 0); if (occ[c2] >= 0 && occ[c2] !== id) break; occ[c2] = id; pts.push(x, y);
+        }
+        return pts;
+      };
+      const f = half(1), bk = half(-1); if (f.length + bk.length < 4) continue;
+      const pl = []; for (let i = bk.length - 2; i >= 0; i -= 2) pl.push(bk[i], bk[i + 1]); pl.push(sx, sy); for (const v of f) pl.push(v);
+      out.push(Float32Array.from(pl));
+    }
+    return (e._st = out);
+  }
+  // на чём основан кусок: пряди волос, шерсть/перья или гладкая форма
+  function texKind(b, idx) {
+    const sf = strokeField(b), cnt = [0, 0, 0], w = b.w;
+    for (let t = 0; t < idx.length; t += 7) { const i = idx[t]; cnt[sf.tex[sfAt(sf, i % w, (i / w) | 0)]]++; }
+    const tot = cnt[0] + cnt[1] + cnt[2] || 1;
+    return cnt[2] / tot > 0.35 ? 2 : (cnt[1] + cnt[2]) / tot > 0.4 ? 1 : 0;
+  }
+  const TECH = ['штрих по форме', 'короткие штрихи по направлению', 'длинные штрихи по направлению'];
   // тени как у художников: сначала решаем, где свет (блики не трогаем), потом тон слоями от светлого к тёмному
   // (твёрдый карандаш → мягкий), штрих идёт по форме предмета, в конце растушёвка и блики ластиком
   function shadeSteps(b) {
@@ -2909,6 +2983,14 @@
     const g = boxBlur(boxBlur(gray, w, h, r), w, h, r), alpha = b.rgba, D = 3, W = Math.ceil(w / D), H = Math.ceil(h / D), N = W * H;
     const gv = new Float32Array(N), inside = new Uint8Array(N);
     for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = Math.min(h - 1, Y * D + 1) * w + Math.min(w - 1, X * D + 1); gv[Y * W + X] = g[i]; inside[Y * W + X] = alpha[i * 4 + 3] > 128 ? 1 : 0; }
+    // фото рисунка на бумаге: бумага серая и темнеет к углам — выравниваем свет, чтобы бумага стала белой, а не «тенью»
+    { const bd = []; for (let X = 0; X < W; X++) bd.push(gv[X], gv[(H - 1) * W + X]); for (let Y = 0; Y < H; Y++) bd.push(gv[Y * W], gv[Y * W + W - 1]);
+      bd.sort((p2, q2) => p2 - q2); const med = bd[bd.length >> 1];
+      if (med < 236 && med > 110) {
+        const R = Math.max(3, Math.round(Math.max(W, H) / 14)), g8 = Uint8Array.from(gv, (q2) => Math.max(0, Math.min(255, q2)));
+        const il = boxBlur(maxFilter(g8, W, H, R), W, H, R);
+        for (let i = 0; i < N; i++) gv[i] = Math.min(255, (gv[i] * 250) / Math.max(60, il[i]));
+      } }
     // тон картинки растягиваем на всю шкалу: у тёмной и у светлой фотки будут все слои
     const vals = []; for (let i = 0; i < N; i++) if (inside[i] && gv[i] < 245) vals.push(gv[i]);
     if (vals.length < N * 0.03) return [];
@@ -2920,37 +3002,11 @@
       const er = maxFilter(inv, W, H, rr), o = new Uint8Array(N); for (let i = 0; i < N; i++) o[i] = er[i] ? 0 : 255;
       const di = maxFilter(o, W, H, rr), out = new Uint8Array(N); for (let i = 0; i < N; i++) out[i] = di[i] && m[i] ? 1 : 0; return out;
     };
-    // направление штриха по форме: вдоль линий одинаковой яркости (как художник ведёт штрих по объёму)
-    const formRad = (idx) => {
-      let jxx = 0, jyy = 0, jxy = 0;
-      for (let t = 0; t < idx.length; t += 3) {
-        const i = idx[t], x = i % w, y = (i / w) | 0; if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) continue;
-        const gx = g[i + 2] - g[i - 2], gy = g[i + 2 * w] - g[i - 2 * w]; jxx += gx * gx; jyy += gy * gy; jxy += gx * gy;
-      }
-      const coh = Math.sqrt((jxx - jyy) ** 2 + 4 * jxy * jxy) / Math.max(1e-6, jxx + jyy);
-      return coh < 0.2 ? -Math.PI / 4 : 0.5 * Math.atan2(2 * jxy, jxx - jyy) + Math.PI / 2;
-    };
-    // у большого куска — своё направление на каждом участке (как художник меняет штрих на разных плоскостях формы)
-    const TS = Math.max(24, Math.round(u / 7)), TW = Math.ceil(w / TS), TH = Math.ceil(h / TS);
-    const formField = (idx, base, dRad) => {
-      const jx = new Float64Array(TW * TH), jy = new Float64Array(TW * TH), jc = new Float64Array(TW * TH), cnt = new Int32Array(TW * TH);
-      for (let t = 0; t < idx.length; t += 2) {
-        const i = idx[t], x = i % w, y = (i / w) | 0; if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) continue;
-        const gx = g[i + 2] - g[i - 2], gy = g[i + 2 * w] - g[i - 2 * w], k = ((y / TS) | 0) * TW + ((x / TS) | 0);
-        jx[k] += gx * gx; jy[k] += gy * gy; jc[k] += gx * gy; cnt[k]++;
-      }
-      const ang = new Float32Array(TW * TH);
-      for (let k = 0; k < TW * TH; k++) {
-        const coh = Math.sqrt((jx[k] - jy[k]) ** 2 + 4 * jc[k] ** 2) / Math.max(1e-6, jx[k] + jy[k]);
-        ang[k] = (cnt[k] > 30 && coh > 0.25 ? 0.5 * Math.atan2(2 * jc[k], jx[k] - jy[k]) + Math.PI / 2 : base) + dRad;
-      }
-      return { TS, TW, ang };
-    };
     const L = [ // порог тона, название, карандаш, сдвиг угла (перекрёстная штриховка), частота
       [0.80, 'Полутень', '2H · легко, без нажима', 0, 55],
       [0.58, 'Средний тон', 'HB · ровным слоем', -Math.PI / 4, 65],
-      [0.36, 'Собственная тень', '2B · крест-накрест', Math.PI / 4, 80],
-      [0.17, 'Самое тёмное', '6B · с нажимом', Math.PI / 2, 105]];
+      [0.36, 'Собственная тень', '2B · гуще', Math.PI / 4, 85],
+      [0.17, 'Самое тёмное', '4B · с нажимом', Math.PI / 2, 120]];
     const out = [], layers = [];
     L.forEach(([t]) => { const m = new Uint8Array(N); for (let i = 0; i < N; i++) if (inside[i] && v[i] < t) m[i] = 1; layers.push(open(m, 1)); });
     let area1 = 0; for (let i = 0; i < N; i++) area1 += layers[0][i]; if (area1 < 4) return [];
@@ -2963,19 +3019,70 @@
       if (x > 0) st.push(i - 1); if (x < W - 1) st.push(i + 1); if (y > 0) st.push(i - W); if (y < H - 1) st.push(i + W); }
     const near = maxFilter(layers[0].map((q) => q * 255), W, H, 4), light = new Uint8Array(N);
     for (let i = 0; i < N; i++) if (inside[i] && !bg[i] && near[i] && !layers[0][i] && v[i] > 0.9) light[i] = 1;
+    { // блики посреди тёмного: искорка в глазу, блеск волос, светлые полоски на крыле
+      const RB = Math.max(4, Math.round(u / 45)), gb = boxBlur(boxBlur(gray, w, h, RB), w, h, RB);
+      for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const k = Y * W + X, i = Math.min(h - 1, Y * D + 1) * w + Math.min(w - 1, X * D + 1); if (inside[k] && !bg[k] && g[i] > 165 && g[i] - gb[i] > 30) light[k] = 1; }
+    }
     const lightO = open(light, 1); let la = 0; for (let i = 0; i < N; i++) la += lightO[i];
     const lp = la >= 4 ? patches(lightO, W, H, D, w, h, N * 0.002, 4) : [];
     const lightIdx = lp.length ? Int32Array.from(lp.flatMap((q) => [...q.idx])) : null;
     if (lightIdx) out.push({ type: 'shade', kind: 'light', name: 'Где свет', part: 'эти места не закрашивай', css: '#ffd640', idx: lightIdx });
-    L.forEach(([, name, pen, dRad, dens], k) => {
-      let a = 0; for (let i = 0; i < N; i++) a += layers[k][i]; if (a < 4) return;
+    const sf = strokeField(b);
+    const layerSteps = (k) => {
+      const [, name, pen, dRad, dens] = L[k]; let a = 0; for (let i = 0; i < N; i++) a += layers[k][i]; if (a < 4) return;
       const ps = patches(layers[k], W, H, D, w, h, N * 0.004, 5), big = ps.filter((z) => !z.rest).length;
-      ps.forEach((q, i) => { const rad = formRad(q.idx); out.push({ type: 'shade', name: `${name} · ${pen}`, css: '#6b6b6b', idx: q.idx, rad: rad + dRad, field: q.idx.length > TS * TS * 2 ? formField(q.idx, rad, dRad) : null, sp: Math.max(4, Math.round(u / dens)), rest: q.rest,
-        part: q.rest ? 'мелкие места' : big > 1 ? `место ${i + 1} из ${big}` : '' }); });
-    });
-    const all = patches(layers[0], W, H, D, w, h, 0, 1e9);
-    out.push({ type: 'shade', kind: 'blend', name: 'Растушёвка', part: 'бумажной салфеткой, по форме', css: '#9e9e9e', idx: Int32Array.from(all.flatMap((q) => [...q.idx])) });
+      ps.forEach((q, i) => { const tk = texKind(b, q.idx); out.push({ type: 'shade', flow: true, name: `${name} · ${pen}`, css: '#6b6b6b', idx: q.idx, dRad, sp: Math.max(4, Math.round(u / dens)), rest: q.rest,
+        part: (q.rest ? 'мелкие места · ' : big > 1 ? `место ${i + 1} из ${big} · ` : '') + TECH[tk] }); });
+    };
+    layerSteps(0); layerSteps(1); layerSteps(2);
+    // растушёвка — только гладкие места (кожа, гладкий бок); шерсть и волосы не размазываем, иначе пропадёт фактура
+    { const sm2 = new Uint8Array(N); let a = 0;
+      for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const k = Y * W + X; if (layers[0][k] && !sf.tex[sfAt(sf, X * D + 1, Y * D + 1)]) { sm2[k] = 1; a++; } }
+      const so = a > 4 ? open(sm2, 1) : sm2, all = a > 4 ? patches(so, W, H, D, w, h, 0, 1e9) : [];
+      if (all.length) out.push({ type: 'shade', kind: 'blend', name: 'Растушёвка гладких мест', part: 'салфеткой, по форме · штрихи фактуры не размазывай', css: '#9e9e9e', idx: Int32Array.from(all.flatMap((q) => [...q.idx])) }); }
+    layerSteps(3);
+    // самые тёмные точки (зрачок, глубокие щели, тёмные углы) — плотно, без просветов бумаги
+    { const m = new Uint8Array(N); let a = 0; for (let i = 0; i < N; i++) if (inside[i] && v[i] < 0.07) { m[i] = 1; a++; }
+      if (a >= 3) { const ps = patches(m, W, H, D, w, h, 0, 1e9); if (ps.length) out.push({ type: 'shade', kind: 'dark', name: 'Самые тёмные места · 6B–8B', part: 'закрась плотно, без просветов', css: '#111', idx: Int32Array.from(ps.flatMap((q) => [...q.idx])) }); } }
+    texSteps(b, bg, W, H, D).forEach((e) => out.push(e));
     if (lightIdx) out.push({ type: 'shade', kind: 'erase', name: 'Блики', part: 'подотри ластиком — станут ярче', css: '#ffffff', idx: lightIdx });
+    return out;
+  }
+  // настоящие мелкие штрихи рисунка: перья, шерстинки, волоски, крапинки — показываем каждый, кусок за куском
+  function texSteps(b, bg, BW, BH, BD) {
+    const { w, h, gray } = b, n = w * h, u = Math.max(w, h), P = buildSteps(b);
+    const f1 = boxBlur(gray, w, h, 1), f3 = boxBlur(boxBlur(gray, w, h, 3), w, h, 2), obj = (i) => !bg[Math.min(BH - 1, ((i / w) | 0) / BD | 0) * BW + Math.min(BW - 1, (i % w) / BD | 0)];
+    const vals = []; for (let i = 0; i < n; i += 5) if (obj(i)) vals.push(f1[i] - f3[i]); if (vals.length < 50) return [];
+    vals.sort((a, c) => a - c); const T = Math.max(7, -vals[Math.floor(vals.length * 0.1)]);
+    const line = maxFilter(Uint8Array.from(P.lab, (l) => (l >= 0 && P.stepOf[l] >= 0 ? 255 : 0)), w, h, 1);
+    const tm = new Uint8Array(n); for (let i = 0; i < n; i++) if (!line[i] && ((f1[i] - f3[i] < -T && obj(i)) || (P.lab[i] >= 0 && P.late[P.lab[i]]))) tm[i] = 1;
+    // куски: точки-крапинки отдельно от штрихов
+    const sfT = strokeField(b), lab = new Int32Array(n).fill(-1), dots = new Uint8Array(n), strokes = new Uint8Array(n), st = [], comp = [], dotMax = Math.max(8, Math.round((u / 160) ** 2 * 2));
+    for (let i0 = 0; i0 < n; i0++) {
+      if (!tm[i0] || lab[i0] >= 0) continue; st.length = 0; comp.length = 0; st.push(i0); lab[i0] = i0; let x0 = w, y0 = h, x1 = 0, y1 = 0;
+      while (st.length) { const i = st.pop(), x = i % w, y = (i / w) | 0; comp.push(i); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = Y * w + X; if (tm[j] && lab[j] < 0) { lab[j] = i0; st.push(j); } } }
+      if (comp.length < 4) continue;
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1, isDot = comp.length <= dotMax && Math.max(bw, bh) <= Math.min(bw, bh) * 2.2;
+      if (isDot && sfT.tex[sfAt(sfT, (x0 + x1) / 2, (y0 + y1) / 2)] === 2) continue; // «точка» посреди прядей — это обрывок волоска, не крапинка
+      for (const i of comp) (isDot ? dots : strokes)[i] = 1;
+    }
+    const out = [], D2 = Math.max(6, Math.round(u / 120)), W2 = Math.ceil(w / D2), H2 = Math.ceil(h / D2), grid = new Uint8Array(W2 * H2), cnt = new Int32Array(W2 * H2);
+    for (let i = 0; i < n; i++) if (strokes[i]) cnt[(((i / w) | 0) / D2 | 0) * W2 + ((i % w) / D2 | 0)]++;
+    for (let k = 0; k < W2 * H2; k++) if (cnt[k] >= 3) grid[k] = 255;
+    const gd = maxFilter(grid, W2, H2, 1);
+    const ps = patches(gd, W2, H2, D2, w, h, W2 * H2 * 0.012, 8), big = ps.filter((q) => !q.rest).length, thick = u > 900 ? 1 : 0;
+    const NAMES = ['Мелкие штрихи', 'Короткие штрихи', 'Длинные штрихи'], HOW = ['тонко, остро заточенным карандашом', 'по направлению, от тёмного к светлому', 'по направлению, с отрывом в конце'];
+    ps.forEach((q, k) => {
+      const m = new Uint8Array(n); let a = 0; for (let t = 0; t < q.idx.length; t++) { const i = q.idx[t]; if (strokes[i]) { m[i] = 255; a++; } }
+      if (a < 12) return;
+      const md = maxFilter(m, w, h, thick), idx = []; for (let t = 0; t < q.idx.length; t++) if (md[q.idx[t]]) idx.push(q.idx[t]);
+      const tk = texKind(b, Int32Array.from(idx));
+      out.push({ type: 'shade', kind: 'tex', name: `${NAMES[tk]} · каждый штрих`, part: (q.rest ? 'мелкие места · ' : big > 1 ? `место ${k + 1} из ${big} · ` : '') + HOW[tk], css: '#555', idx: Int32Array.from(idx) });
+    });
+    let da = 0; for (let i = 0; i < n; i++) da += dots[i];
+    if (da >= 12) { const md = maxFilter(dots.map((v) => v * 255), w, h, thick), idx = []; for (let i = 0; i < n; i++) if (md[i]) idx.push(i);
+      out.push({ type: 'shade', kind: 'tex', name: 'Крапинки и точки', part: 'кончиком острого карандаша', css: '#555', idx: Int32Array.from(idx) }); }
     return out;
   }
   function buildPlan(b) {
@@ -2990,7 +3097,7 @@
     cur.step = Math.max(0, Math.min(cur.step || 0, PL.n - 1));
     if (cur.step >= P.n) { renderExtra(canvas, b, PL); return; }
     let done = new Uint8Array(n), now = new Uint8Array(n);
-    for (let i = 0; i < n; i++) { const l = P.lab[i]; if (l < 0) continue; const s = P.stepOf[l]; if (s < cur.step) done[i] = 255; else if (s === cur.step) now[i] = 255; }
+    for (let i = 0; i < n; i++) { const l = P.lab[i]; if (l < 0) continue; const s = P.stepOf[l]; if (s < 0) continue; if (s < cur.step) done[i] = 255; else if (s === cur.step) now[i] = 255; }
     const r = Math.round(sc * (0.5 + S.thick * 0.6));
     done = maxFilter(done, w, h, r); now = maxFilter(now, w, h, r + Math.max(1, Math.round(sc)));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -3038,7 +3145,9 @@
         const lc = now ? [242, 52, 110] : [90, 90, 90], a = now ? 255 : 110, lw2 = now ? lw + 1 : lw;
         for (let t = 0; t < I.length; t++) {
           const i = I[t];
-          if (e.kind) { // свет / растушёвка / блики — пятном, без штрихов
+          if (e.kind === 'tex' || e.kind === 'dark') { put(i, now ? [242, 52, 110] : [60, 60, 60], now ? 255 : e.kind === 'dark' ? 150 : 175); }
+          else if (e.flow) { if (now) put(i, [242, 52, 110], 26); }
+          else if (e.kind) { // свет / растушёвка / блики — пятном, без штрихов
             if (!now) continue;
             put(i, e.kind === 'light' ? [255, 200, 40] : e.kind === 'erase' ? [255, 255, 255] : [150, 150, 150], e.kind === 'erase' ? 235 : e.kind === 'light' ? 110 : 95);
           } else if (now && e.rest) put(i, [120, 120, 120], 200);
@@ -3048,6 +3157,7 @@
       if (!now) return;
       if (!curMask || curMask.length !== n) curMask = new Uint8Array(n); else curMask.fill(0);
       for (let t = 0; t < I.length; t++) curMask[I[t]] = 1;
+      if (e.kind === 'tex') return; // сами штрихи уже розовые — обводка не нужна
       if (e.rest) { // мелкие детали: розовая обводка снаружи, чтобы каждую было видно
         const big = maxFilter(curMask, w, h, Math.max(2, Math.round(sc * 2.5)));
         for (let i = 0; i < n; i++) if (big[i] && !curMask[i]) put(i, [242, 52, 110], 255);
@@ -3057,8 +3167,17 @@
       }
     });
     const [r1, g1, b1] = hexRgb(S.color);
-    for (let i = 0; i < n; i++) if (P.lab[i] >= 0) { const j = i * 4; if (o[j + 3] < 200) { o[j] = r1; o[j + 1] = g1; o[j + 2] = b1; o[j + 3] = 150; } }
+    for (let i = 0; i < n; i++) if (P.lab[i] >= 0 && P.stepOf[P.lab[i]] >= 0) { const j = i * 4; if (o[j + 3] < 200) { o[j] = r1; o[j + 1] = g1; o[j + 2] = b1; o[j + 3] = 150; } }
     ctx.putImageData(out, 0, 0);
+    // штрихи-потоки: по перьям, шерсти, волосам и форме
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    PL.extra.forEach((e, idx) => {
+      if (idx > k || !e.flow) return; const now = idx === k, st = flowStrokes(b, e);
+      ctx.strokeStyle = now ? '#f2346e' : 'rgba(80,80,80,.5)'; ctx.lineWidth = now ? lw + 0.7 : lw; ctx.beginPath();
+      for (const p of st) { ctx.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]); }
+      ctx.stroke();
+    });
+    ctx.restore();
     drawGrid(ctx, w, h);
     syncStepBar(PL.n);
   }
