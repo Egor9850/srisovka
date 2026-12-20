@@ -862,6 +862,7 @@
           <div class="prow"><label>Поворот</label><input type="range" id="sRot" min="-180" max="180" value="0"><output id="oRot">0°</output></div>
           <div class="lbl" style="margin-top:6px">Камера</div>
           <div class="zooms" id="zooms"></div>
+          <div class="zooms" id="lenses" style="margin-top:8px"></div>
           <div class="muted" id="zoomNote" style="margin-top:8px"></div>
         </div>
         <div class="tab" data-tab="lines"><div id="lookDrawSlot"></div></div>
@@ -2014,10 +2015,12 @@
     if (stream) stopCamera();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Камера недоступна'); return; }
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      const want = (id) => ({ audio: false, video: id ? { deviceId: { exact: id }, width: { ideal: 1920 }, height: { ideal: 1080 } } : { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      let s; try { s = await navigator.mediaDevices.getUserMedia(want(S.camId)); } catch (e2) { if (!S.camId) throw e2; S.camId = null; saveS(); s = await navigator.mediaDevices.getUserMedia(want(null)); }
+      focusLocked = false; blurHits = 0;
       if (!inDraw || S.light) { s.getTracks().forEach((t) => t.stop()); return; }
       stream = s; cam.srcObject = s; await cam.play().catch(() => {});
-      buildZooms();
+      buildZooms(); buildLenses();
     } catch (e) { if (inDraw) toast('Разреши доступ к камере', 2600); }
   }
   function sleepCamera() {
@@ -2032,6 +2035,71 @@
     if (stream) stream.getTracks().forEach((t) => t.stop());
     stream = null; cam.srcObject = null; torchOn = false; $('tbTorch').classList.remove('act');
   }
+  // ---- против размытия: камера сама переводит фокус на карандаш (он ближе листа) — лист расплывается ----
+  let focusLocked = false, blurHits = 0, blurBase = 0, blurTold = false;
+  async function lockFocus() { // где телефон разрешает (Android и др.) — закрепляем фокус на листе
+    const tr = stream && stream.getVideoTracks()[0]; if (!tr || focusLocked) return; focusLocked = true;
+    const c = caps(), modes = c.focusMode || [];
+    try {
+      const fd = tr.getSettings ? tr.getSettings().focusDistance : null;
+      if (modes.includes('manual') && c.focusDistance && fd) await tr.applyConstraints({ advanced: [{ focusMode: 'manual', focusDistance: fd }] });
+      else if (modes.includes('single-shot')) await tr.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] });
+    } catch (e) {}
+  }
+  const lensName = (l) => {
+    l = (l || '').toLowerCase();
+    if (/front|передн|facetime|truedepth/.test(l)) return null;
+    if (/ultra|сверхшир/.test(l)) return 'Широкая 0.5× · без размытия';
+    if (/tele|теле/.test(l)) return 'Теле';
+    if (/dual|triple|двойн|тройн/.test(l)) return 'Авто';
+    if (/back|задн|rear/.test(l)) return 'Обычная';
+    return null;
+  };
+  const LENS_ORDER = ['Обычная', 'Широкая 0.5× · без размытия', 'Авто', 'Теле'];
+  let lensList = [];
+  async function buildLenses() {
+    const box = $('lenses'); box.innerHTML = '';
+    let devs = []; try { devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput'); } catch (e) {}
+    lensList = devs.map((d) => ({ id: d.deviceId, n: lensName(d.label) })).filter((d) => d.n && d.id).sort((a, c) => LENS_ORDER.indexOf(a.n) - LENS_ORDER.indexOf(c.n));
+    if (lensList.length < 2 || !stream) return;
+    const curId = (stream.getVideoTracks()[0].getSettings() || {}).deviceId;
+    for (const L of lensList) {
+      const b = document.createElement('button'); b.className = 'zc' + (L.id === curId ? ' on' : ''); b.textContent = L.n;
+      b.onclick = () => switchLens(L.id);
+      box.appendChild(b);
+    }
+  }
+  function rescaleOverlay(r) {
+    const top = parseFloat(ov.style.top) || innerHeight / 2, cy = innerHeight / 2;
+    for (const t of [T, TB]) { t.s *= r; t.x *= r; t.y = (top + t.y - cy) * r + cy - top; }
+    applyT(true, true);
+  }
+  const LENS_F = { 'Обычная': 1, 'Авто': 1, 'Широкая 0.5× · без размытия': 0.5, 'Теле': 2.5 }; // во сколько раз крупнее лист, чем на обычной
+  async function switchLens(id, quiet) {
+    if (!stream) return; const was = (stream.getVideoTracks()[0].getSettings() || {}).deviceId; if (was === id) return;
+    const fOld = LENS_F[(lensList.find((L) => L.id === was) || {}).n] || 1, fNew = LENS_F[(lensList.find((L) => L.id === id) || {}).n] || 1;
+    S.camId = id; saveS(); stopCamera(); await startCamera();
+    if (fNew !== fOld) rescaleOverlay(fNew / fOld);
+    anchor = null; scheduleAnchor(1500);
+    if (!quiet) toast('Камера сменилась — если картинка чуть съехала, подвинь её на лист', 3000);
+  }
+  // замечаем, что лист расплывается, когда рука с карандашом рядом, — один раз подсказываем широкую камеру
+  const blurC = document.createElement('canvas'); blurC.width = 160; blurC.height = 120;
+  setInterval(() => {
+    if (!inDraw || !stream || S.light || blurTold || document.visibilityState !== 'visible' || !cam.videoWidth) return;
+    const x = blurC.getContext('2d', { willReadFrequently: true }), vw = cam.videoWidth, vh = cam.videoHeight;
+    x.drawImage(cam, vw * 0.2, vh * 0.2, vw * 0.6, vh * 0.6, 0, 0, 160, 120);
+    const d = x.getImageData(0, 0, 160, 120).data; let e = 0;
+    for (let y = 1; y < 119; y++) for (let X = 1; X < 159; X++) { const i = (y * 160 + X) * 4, c = d[i + 1] * 4 - d[i - 3] - d[i + 5] - d[i - 639] - d[i + 641]; e += c * c; }
+    e /= 158 * 118;
+    const hand = hState && hState.mask ? hState.mask.reduce((a, v) => a + (v ? 1 : 0), 0) / hState.mask.length : null;
+    if (hand === null ? !blurBase || e > blurBase * 0.6 : hand < 0.02) { blurBase = blurBase ? Math.max(blurBase * 0.98, e) : e; blurHits = 0; return; }
+    if (blurBase > 20 && e < blurBase * 0.35) blurHits++; else blurHits = Math.max(0, blurHits - 1);
+    if (blurHits >= 4) {
+      blurTold = true; const wide = lensList.find((L) => /Широкая/.test(L.n));
+      if (wide && (stream.getVideoTracks()[0].getSettings() || {}).deviceId !== wide.id) { switchLens(wide.id, true); toast('Лист расплывался — включил широкую камеру, у неё размытия почти нет', 3500); }
+    }
+  }, 1000);
   function caps() { const t = stream && stream.getVideoTracks()[0]; return t && t.getCapabilities ? t.getCapabilities() : {}; }
   let camZoom = 1;
   function buildZooms() {
@@ -2046,11 +2114,7 @@
       b.onclick = async () => {
         const was = camZoom;
         try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: v }] }); camZoom = v; } catch (e) {}
-        if (camZoom !== was) { // лист в камере стал больше/меньше — картинку туда же, чтобы не оторвалась
-          const r = camZoom / was, top = parseFloat(ov.style.top) || innerHeight / 2, cy = innerHeight / 2;
-          for (const t of [T, TB]) { t.s *= r; t.x *= r; t.y = (top + t.y - cy) * r + cy - top; }
-          applyT(true, true);
-        }
+        if (camZoom !== was) rescaleOverlay(camZoom / was); // лист в камере стал больше/меньше — картинку туда же, чтобы не оторвалась
         box.querySelectorAll('.zc').forEach((x) => x.classList.toggle('on', x === b));
         anchor = null; scheduleAnchor(1500);
       };
@@ -4086,6 +4150,7 @@
     anchorTimer = setTimeout(() => {
       if (!camReady() || ptrs.size) { scheduleAnchor(1500); return; }
       try { anchor = { E: grabCam(), T: { ...T }, TB: { ...TB }, t: Date.now() }; lastEst = null; } catch (e) {}
+      lockFocus(); // лист в кадре и стоит спокойно — фокус на нём и держим
     }, delay);
   }
   // тяжёлый подсчёт — в отдельном потоке, чтобы экран не подтормаживал
