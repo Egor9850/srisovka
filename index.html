@@ -355,14 +355,14 @@
     bottom: 240px; transition: bottom .2s;
   }
   .stepbar.show { display: flex; }
-  .stepbar button { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); color: #fff; }
+  .stepbar button { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); color: #fff; }
   .stepbar button:active { transform: scale(.92); }
   .stepbar button:disabled { opacity: .3; }
   .stepbar #bStNext { background: var(--pink); }
   .stepbar .stl { min-width: 118px; max-width: calc(100vw - 150px); text-align: center; }
   .stepbar .stl small { display: block; font-size: 12px; opacity: .9; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .stepbar .stl small:empty { display: none; }
-  .stepbar .stl b { font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+  .stepbar .stl b { font-size: 13.5px; font-weight: 700; white-space: nowrap; }
   .stepbar .sdot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin: 0 4px -1px 2px; border: 1.5px solid rgba(255,255,255,.8); }
   .stepbar .stp { height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); margin-top: 5px; overflow: hidden; }
   .stepbar .stp i { display: block; height: 100%; width: 0; background: var(--pink); transition: width .2s; }
@@ -374,17 +374,22 @@
 
   .dtop {
     position: absolute; left: 0; right: 0; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px;
-    padding: calc(var(--st) + 8px) 12px 10px; background: rgba(0,0,0,.45); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    color: #fff;
+    padding: calc(var(--st) + 6px) 12px 0; color: #fff; justify-content: space-between; pointer-events: none;
   }
-  .dtop .name { flex: 1; text-align: center; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .dtop .name img { width: 26px; height: 26px; border-radius: 7px; }
+  .dtop > * { pointer-events: auto; }
+  .dtop .icon-btn, .dtop .finish { height: 38px; border: 0; border-radius: 99px; background: rgba(0,0,0,.42); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .dtop .icon-btn { width: 38px; display: grid; place-items: center; padding: 0; }
+  .dtop .finish { padding: 0 15px; }
   .dtop .icon-btn:active { background: rgba(255,255,255,.15); }
   .finish { border: 1.5px solid rgba(255,255,255,.7); border-radius: 10px; padding: 7px 12px; font-weight: 700; font-size: 14px; }
 
   .side {
-    position: absolute; right: 12px; z-index: 5; display: flex; flex-direction: column; gap: 10px; top: calc(var(--st) + 80px);
+    position: absolute; right: 12px; z-index: 5; display: flex; flex-direction: column; gap: 8px; top: calc(var(--st) + 52px);
   }
+  .side > .sb:not(#bTools) { display: none; }
+  .side.open > .sb:not(#bTools) { display: grid; }
+  .side > #bTools { width: 38px; height: 38px; margin-left: auto; }
+  .side:not(.open):has(.sb.on:not(#bTools)) > #bTools { box-shadow: inset 0 0 0 2px var(--pink); }
   .sb {
     width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff;
     background: rgba(0,0,0,.45); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform .12s;
@@ -443,9 +448,16 @@
   .tb.act .tbi { background: var(--pink); color: #fff; }
   .tb svg.i { width: 21px; height: 21px; }
 
-  #draw.clean .dtop, #draw.clean .dbot, #draw.clean .side > :not(#bEye) { opacity: 0; pointer-events: none; }
-  #draw .dtop, #draw .dbot, #draw .side > * { transition: opacity .25s; }
-  #draw.clean .side { top: auto; bottom: calc(var(--sb) + 20px); }
+  #draw.clean .dtop, #draw.clean .dbot, #draw.clean .side, #draw.clean .zpill:not(#lassoPill) { opacity: 0; pointer-events: none; }
+  #draw .dtop, #draw .dbot, #draw .side, #draw .zpill { transition: opacity .25s; }
+  #draw.clean .dtop > *, #draw.clean .side > *, #draw.clean .zpill > * { pointer-events: none; }
+  /* пока рисуешь, остаются только маленькие стрелки шагов */
+  #draw.clean .stepbar { background: rgba(0,0,0,.28); backdrop-filter: none; -webkit-backdrop-filter: none; padding: 3px; gap: 4px; }
+  #draw.clean .stepbar button { width: 38px; height: 38px; }
+  #draw.clean .stepbar #bStNext { background: rgba(242,52,110,.75); }
+  #draw.clean .stepbar small, #draw.clean .stepbar .stp { display: none; }
+  #draw.clean .stepbar .stl { min-width: 0; padding: 0 4px; }
+  #draw.clean .stepbar .stl b { font-size: 12.5px; }
 
   input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 30px; background: transparent; margin: 0; }
   input[type=range]::-webkit-slider-runnable-track {
@@ -816,7 +828,6 @@
 
   <div class="dtop">
     <button class="icon-btn" id="bDrawBack"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="name"><img src="icons/icon-192.png" alt="">Срисовка</div>
     <button class="finish" id="bFinish">Готово</button>
   </div>
 
@@ -827,12 +838,12 @@
   </div>
   <div class="mvpill" id="mvPill"><button data-m="pic" class="on">Двигать рисунок</button><button data-m="bg">Двигать фон</button></div>
 
-  <div class="side">
+  <div class="side" id="side">
+    <button class="sb" id="bTools" aria-label="Инструменты"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
     <button class="sb" id="bLock" aria-label="Закрепить"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 017.6-1.7"/></svg></button>
     <button class="sb" id="bReset" aria-label="Сбросить"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button class="sb" id="bLupa" aria-label="Лупа"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3M8.5 11h5M11 8.5v5"/></svg></button>
     <button class="sb" id="bDetail" aria-label="Разобрать место"><svg class="i" viewBox="0 0 24 24"><path stroke-dasharray="3 2.6" d="M5.5 8.5C7 5 11 3.6 14.6 4.6 19 5.8 20.8 10 19.3 13.8 17.7 17.8 12.6 19.6 8.6 18.2 5 17 3.9 12.3 5.5 8.5z"/><path d="M9.5 14.5c1-2.5 2-3.6 3-4.5M11.5 15c.8-1.6 1.7-2.6 2.8-3.3M9 11.6c.6-1.2 1.4-2 2.4-2.6"/></svg></button>
-    <button class="sb" id="bEye" aria-label="Скрыть кнопки"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
 
   <div class="dbot">
@@ -2138,7 +2149,7 @@
   // ---------- экран рисования ----------
   function enterDraw() {
     inDraw = true; drawStart = Date.now();
-    show('draw'); syncDrawUI();
+    show('draw'); syncDrawUI(); $('panel').classList.add('folded'); pokeIdle();
     stage.classList.toggle('light', S.light);
     if (S.light) sleepCamera(); else startCamera();
     buildZooms(); keepAwake();
@@ -2153,7 +2164,7 @@
     inDraw = false; sleepCamera(); anchor = null; stopAlignLoop(); stopSeenLoop();
     clearInterval(offTimer); offTimer = null; offReset(); $('offMarks').innerHTML = ''; lapseStop(); stopHand(); setLasso(false); DT = null; $('dtPill').classList.remove('show');
     locked = false; $('bLock').classList.remove('on');
-    $('draw').classList.remove('clean'); $('bEye').classList.remove('on');
+    stopIdle();
     $('stepBar').classList.remove('show');
     lupa = false; $('bLupa').classList.remove('on'); resetZ();
   }
@@ -2194,7 +2205,29 @@
 
   $('bLock').onclick = () => { scheduleAnchor(600); locked = !locked; ptrs.clear(); g0 = null; $('bLock').classList.toggle('on', locked); toast(locked ? 'Картинка закреплена — пальцами теперь приближаешь' : 'Можно двигать'); };
   $('bReset').onclick = () => { const A = act(); A.x = 0; A.y = 0; A.s = 1; A.r = 0; applyT(); toast('По центру'); };
-  $('bEye').onclick = () => { const c = $('draw').classList.toggle('clean'); $('bEye').classList.toggle('on', c); placeStepBar(); };
+  // ---------- пока рисуешь, кнопки сами прячутся; тап по экрану — возвращаются ----------
+  let idleT = null, tapT = null, tap0 = null;
+  function setClean(on) {
+    $('draw').classList.toggle('clean', on); $('side').classList.remove('open');
+    if (on) $('panel').classList.add('folded');
+    placeStepBar(); if (!on) pokeIdle();
+  }
+  const busyUI = () => lassoOn || moveBg || ptrs.size > 0 || !!document.querySelector('.sheet-wrap.open');
+  function pokeIdle() {
+    clearTimeout(idleT); if (!inDraw || $('draw').classList.contains('clean')) return;
+    idleT = setTimeout(() => { if (!inDraw) return; if (busyUI()) pokeIdle(); else setClean(true); }, $('panel').classList.contains('folded') ? 4000 : 9000);
+  }
+  function stopIdle() { clearTimeout(idleT); clearTimeout(tapT); tapT = null; $('draw').classList.remove('clean'); $('side').classList.remove('open'); }
+  ['pointerdown', 'pointerup', 'input', 'click'].forEach((ev) => $('draw').addEventListener(ev, pokeIdle));
+  stage.addEventListener('pointerdown', (e) => { tap0 = ptrs.size > 0 ? 'multi' : { x: e.clientX, y: e.clientY, t: Date.now() }; });
+  stage.addEventListener('pointerup', (e) => {
+    const t = tap0; if (ptrs.size <= 1) tap0 = null;
+    if (!t || t === 'multi' || lassoOn || Date.now() - t.t > 300 || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10) return;
+    if (tapT) { clearTimeout(tapT); tapT = null; return; } // двойной тап — это лупа
+    tapT = setTimeout(() => { tapT = null; if (inDraw) setClean(!$('draw').classList.contains('clean')); }, 300);
+  });
+  stage.addEventListener('pointercancel', () => { tap0 = null; });
+  $('bTools').onclick = () => $('side').classList.toggle('open');
   $('tMirror').onclick = () => { S.mirror = !S.mirror; saveS(); syncDrawUI(); applyT(); };
   $('tGrid').onclick = () => { S.grid = !S.grid; saveS(); syncDrawUI(); refresh(); };
   $('tRot90').onclick = () => { act().r += Math.PI / 2; applyT(); };
@@ -3448,7 +3481,7 @@
   }
   function placeStepBar() {
     const clean = $('draw').classList.contains('clean');
-    $('stepBar').style.bottom = (clean ? 24 : document.querySelector('#draw .dbot').offsetHeight + 10) + 'px';
+    $('stepBar').style.bottom = clean ? 'calc(var(--sb) + 6px)' : document.querySelector('#draw .dbot').offsetHeight + 8 + 'px';
   }
   if (window.ResizeObserver) new ResizeObserver(placeStepBar).observe(document.querySelector('#draw .dbot'));
   $('bStPrev').onclick = () => {
