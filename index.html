@@ -2406,9 +2406,30 @@
     }
     return out;
   }
+  // тёмная или бледная картинка: растягиваем контраст, иначе линий на ней не видно
+  function lineGray(b) {
+    if (b._lg) return b._lg;
+    const { gray } = b, n = gray.length, H = new Uint32Array(256); for (let i = 0; i < n; i++) H[Math.max(0, Math.min(255, gray[i] | 0))]++;
+    let lo = 0, hi = 255, a = 0; while (lo < 255 && (a += H[lo]) < n * 0.002) lo++; a = 0; while (hi > 0 && (a += H[hi]) < n * 0.002) hi--;
+    const r = hi - lo; b._flat = r < 14; if (r < 14 || r > 110) return (b._lg = gray);
+    const k = Math.min(5, 200 / r), o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = Math.max(0, Math.min(255, (gray[i] - lo) * k));
+    return (b._lg = o);
+  }
+  // большие чёрные места обводим по краю, а не заливаем; тонкие чёрные линии остаются как есть
+  function darkEdges(d, w, h) {
+    const n = w * h, R = Math.max(3, Math.round(Math.max(w, h) / 170)), inv = new Uint8Array(n); for (let i = 0; i < n; i++) inv[i] = d[i] ? 0 : 255;
+    const er = maxFilter(inv, w, h, R), core = new Uint8Array(n); for (let i = 0; i < n; i++) core[i] = er[i] ? 0 : 255;
+    const near = maxFilter(core, w, h, R + 1), o = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      if (!d[i]) continue; if (!near[i]) { o[i] = 1; continue; }
+      const x = i % w; // край самой картинки — не линия
+      if ((x > 0 && !d[i - 1]) || (x < w - 1 && !d[i + 1]) || (i >= w && !d[i - w]) || (i < n - w && !d[i + w])) o[i] = 1;
+    }
+    return o;
+  }
   function getMap(b, key) {
     if (b.maps[key]) return b.maps[key];
-    const { w, h, gray } = b, n = w * h, u = Math.max(w, h);
+    const { w, h } = b, gray = key[0] === 'L' ? lineGray(b) : b.gray, n = w * h, u = Math.max(w, h);
     let m;
     if (key === 'L:general' || key === 'L:graphic') {
       const g = boxBlur(boxBlur(gray, w, h, Math.max(1, Math.round(u / 900))), w, h, 1);
@@ -2417,6 +2438,9 @@
         // графика: контуры + залитые самые тёмные места, как в комиксе
         const sm = boxBlur(gray, w, h, 1), H2 = hist(sm.map((x) => 255 - x)), t = 255 - thresholdFor(H2, 0.14);
         m.dark = new Uint8Array(n); for (let i = 0; i < n; i++) m.dark[i] = sm[i] < Math.min(t, 60) ? 1 : 0;
+        m.edge = darkEdges(m.dark, w, h);
+        let c = 0; for (let i = 0; i < n; i++) c += m.dark[i];
+        if (c > n * 0.45) m.dark = m.edge; // тёмный фон — это не рисунок, целиком не закрашиваем
       }
     } else if (key === 'L:portrait') {
       // портрет: сильнее сглаживаем — остаются только главные плавные линии
@@ -2565,7 +2589,7 @@
       if (kind === 'lines') {
         const map = getMap(b, 'L:' + style), A = S.amount;
         // «количество линий»: какую долю всех найденных контуров оставить
-        const hi = Math.max(thresholdFor(map.H, 0.04 + A * 0.0042), style === 'portrait' ? 10 : 14), lo = hi * 0.45;
+        const hi = Math.max(Math.min(thresholdFor(map.H, 0.04 + A * 0.0042), map.H.mx * (0.8 - A * 0.006)), style === 'portrait' ? 10 : 14), lo = hi * 0.45;
         const minLen = Math.round(u / (style === 'portrait' ? 45 : 90) * (1.4 - A / 100));
         if (isInk(b)) al = inkLines(b);
         else { al = traceLines(map.v, w, h, hi, lo, Math.max(3, minLen));
@@ -2929,10 +2953,10 @@
     if (isInk(b)) return inkLines(b);
     const { w, h } = b, u = Math.max(w, h), L = S.kind === 'lines', style = L ? S.style : 'general';
     const map = getMap(b, 'L:' + style), A = L ? S.amount : 50;
-    const hi = Math.max(thresholdFor(map.H, 0.04 + A * 0.0042), style === 'portrait' ? 10 : 14), lo = hi * 0.45;
+    const hi = Math.max(Math.min(thresholdFor(map.H, 0.04 + A * 0.0042), map.H.mx * (0.8 - A * 0.006)), style === 'portrait' ? 10 : 14), lo = hi * 0.45;
     const minLen = Math.round(u / (style === 'portrait' ? 45 : 90) * (1.4 - A / 100));
     const al = traceLines(map.v, w, h, hi, lo, Math.max(3, minLen));
-    if (map.dark) for (let i = 0; i < w * h; i++) if (map.dark[i]) al[i] = 255;
+    if (map.edge) for (let i = 0; i < w * h; i++) if (map.edge[i]) al[i] = 255;
     return al;
   }
   // развилки (где сходятся 3+ линии) разрезают сеть контуров на отдельные линии
@@ -3176,6 +3200,7 @@
   // тени как у художников: сначала решаем, где свет (блики не трогаем), потом тон слоями от светлого к тёмному
   // (твёрдый карандаш → мягкий), штрих идёт по форме предмета, в конце растушёвка и блики ластиком
   function shadeSteps(b) {
+    lineGray(b); if (b._flat) return []; // один сплошной цвет — рисовать нечего
     if (isInk(b)) return []; // чистый контур: теней в нём нет, не выдумываем
     const { w, h, gray } = b, u = Math.max(w, h), r = Math.max(2, Math.round(u / 220));
     const g = boxBlur(boxBlur(gray, w, h, r), w, h, r), alpha = b.rgba, D = 3, W = Math.ceil(w / D), H = Math.ceil(h / D), N = W * H;
@@ -3294,6 +3319,7 @@
     const { w, h } = b, n = w * h, P = buildSteps(b), PL = buildPlan(b), sc = Math.max(0.35, w / 700);
     cur.step = Math.max(0, Math.min(cur.step || 0, PL.n - 1));
     if (cur.step >= P.n) { renderExtra(canvas, b, PL); return; }
+    if (!b._few) { b._few = 1; let c = 0; for (let i = 0; i < n; i++) if (P.lab[i] >= 0) c++; if (c < Math.max(w, h) / 12) toast('На этой картинке не видно линий — возьми другую', 3500); }
     let done = new Uint8Array(n), now = new Uint8Array(n);
     for (let i = 0; i < n; i++) { const l = P.lab[i]; if (l < 0) continue; const s = P.stepOf[l]; if (s < 0) continue; if (s < cur.step) done[i] = 255; else if (s === cur.step) now[i] = 255; }
     const r = Math.round(sc * (0.5 + S.thick * 0.6));
@@ -4342,7 +4368,7 @@
     toast(S.autoAlign ? 'Слежу за листом: сдвинешь телефон — картинка встанет обратно' : 'Слежение выключено', 2600);
     if (S.autoAlign && !anchor) scheduleAnchor(300);
   };
-  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { isInk, makeBase, buildSteps, buildPlan, loadImg, S, edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, get DT() { return DT; }, marks, matchScore, get alignDbg() { return alignDbg; }, get seenHits() { return seenHits; }, get seenBase() { return seenBase; }, hotSpots, enterDetail, exitDetail, screenToImg, imgToScreen, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
+  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { isInk, makeBase, renderTo, buildSteps, buildPlan, loadImg, S, edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, get DT() { return DT; }, marks, matchScore, get alignDbg() { return alignDbg; }, get seenHits() { return seenHits; }, get seenBase() { return seenBase; }, hotSpots, enterDetail, exitDetail, screenToImg, imgToScreen, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
 
   // ---------- тема ----------
   function setTheme(t) {
