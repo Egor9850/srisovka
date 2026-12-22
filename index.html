@@ -2909,8 +2909,17 @@
     }
     return m;
   }
+  // граница «чернила / бумага»: на максимуме ползунка ловит и бледные линии, но не шум и не саму бумагу
+  function inkLevel(b, amount) {
+    if (!b._ih) { const H = b._ih = new Uint32Array(256); for (let i = 0; i < b.gray.length; i++) H[Math.max(0, Math.min(255, b.gray[i] | 0))]++; }
+    const H = b._ih; let paper = 255, best = 0, dark = 0; for (let g = 200; g < 256; g++) if (H[g] > best) { best = H[g]; paper = g; }
+    for (let g = 0; g < 150; g++) dark += H[g];
+    let t = Math.round(120 + Math.max(0, Math.min(100, amount)) / 100 * Math.max(0, paper - 50 - 120)), a = 0; for (let g = 0; g < t; g++) a += H[g];
+    while (t > 120 && a > dark * 2.2) a -= H[--t]; // пятна и тени на бумаге — не линии
+    return t;
+  }
   function inkLines(b) {
-    const { w, h, gray } = b, n = w * h, u = Math.max(w, h), t = 120 + S.amount * 1.6; // ползунок «количество линий»: больше — видны и самые бледные трещинки
+    const { w, h, gray } = b, n = w * h, u = Math.max(w, h), t = inkLevel(b, S.amount); // ползунок «количество линий»: больше — видны и самые бледные трещинки
     if (b._inkL && b._inkL.t === t) return b._inkL.al.slice();
     const m = new Uint8Array(n); for (let i = 0; i < n; i++) if (gray[i] < t) m[i] = 1;
     // сплошные чёрные пятнышки (зрачки, носик) обводим по краю — от серединки осталась бы чёрточка
@@ -2949,7 +2958,14 @@
     cov /= Math.max(1, (x1 - x0 + 1) * (y1 - y0 + 1)); // насколько совпало бы случайно
     return best > 0.68 && best > cov + 0.25 ? ax : null;
   }
+  // защита: линии не могут занимать треть листа — значит, это заливка, оставляем только её край
   function thinLines(b) {
+    const al = thinLines0(b), n = al.length; let c = 0; for (let i = 0; i < n; i++) if (al[i]) c++;
+    if (c < n * 0.3) return al;
+    const e = darkEdges(al, b.w, b.h); for (let i = 0; i < n; i++) e[i] = e[i] ? 255 : 0;
+    return e;
+  }
+  function thinLines0(b) {
     if (isInk(b)) return inkLines(b);
     const { w, h } = b, u = Math.max(w, h), L = S.kind === 'lines', style = L ? S.style : 'general';
     const map = getMap(b, 'L:' + style), A = L ? S.amount : 50;
