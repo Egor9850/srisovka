@@ -2627,7 +2627,7 @@
         if (isInk(b)) al = inkLines(b);
         else { al = traceLines(map.v, w, h, hi, lo, Math.max(3, minLen));
           if (map.dark) { for (let i = 0; i < n; i++) if (map.dark[i]) al[i] = 255; al = despeckle(al, w, h); } }
-        al = maxFilter(al, w, h, Math.round(sc * (0.5 + S.thick * 0.6)));
+        al = isInk(b) ? inkBody(b, al, inkExtra(sc)) : maxFilter(al, w, h, Math.round(sc * (0.5 + S.thick * 0.6)));
       } else if (style === 'graphic') {
         const map = getMap(b, 'P:graphic'), t = Math.max(thresholdFor(map.H, 0.22), 12);
         al = new Uint8Array(n); for (let i = 0; i < n; i++) al[i] = map.v[i] > t ? 255 : 0;
@@ -2947,14 +2947,86 @@
     if (!b._ih) { const H = b._ih = new Uint32Array(256); for (let i = 0; i < b.gray.length; i++) H[Math.max(0, Math.min(255, b.gray[i] | 0))]++; }
     const H = b._ih; let paper = 255, best = 0, dark = 0; for (let g = 200; g < 256; g++) if (H[g] > best) { best = H[g]; paper = g; }
     for (let g = 0; g < 150; g++) dark += H[g];
-    let t = Math.round(120 + Math.max(0, Math.min(100, amount)) / 100 * Math.max(0, paper - 50 - 120)), a = 0; for (let g = 0; g < t; g++) a += H[g];
+    b._paper = paper; let t = Math.round(120 + Math.max(0, Math.min(100, amount)) / 100 * Math.max(0, paper - 50 - 120)), a = 0; for (let g = 0; g < t; g++) a += H[g];
     while (t > 120 && a > dark * 2.2) a -= H[--t]; // пятна и тени на бумаге — не линии
     return t;
   }
+  // «усики» — крошечные ответвления, которые появляются на толстых углах; на рисунке их нет
+  function pruneSpurs(m, ink, blob, w, h) {
+    const n = w * h, D = [1, -1, w, -w, w + 1, w - 1, -w + 1, -w - 1], nb = (i) => { let c = 0; for (const d of D) if (m[i + d]) c++; return c; };
+    const half = (i) => { let r = 0; const x = i % w, y = (i / w) | 0; for (; r < 12; r++) { const q = r + 1; if (x < q || y < q || x + q >= w || y + q >= h || !ink[i + q] || !ink[i - q] || !ink[i + q * w] || !ink[i - q * w]) break; } return r; };
+    for (let i0 = w + 1; i0 < n - w - 1; i0++) {
+      if (!m[i0] || (blob && blob[i0]) || nb(i0) !== 1) continue;
+      const path = [i0]; let prev = -1, i = i0, fork = false;
+      while (path.length < 26) {
+        const nx = []; for (const d of D) { const j = i + d; if (j >= 0 && j < n && m[j] && j !== prev && !path.includes(j)) nx.push(j); }
+        if (!nx.length) break; if (nx.length > 1) { fork = true; break; }
+        prev = i; i = nx[0]; path.push(i);
+      }
+      if (fork && path.length <= 2 * half(i) + 2) for (const j of path) if (j !== i) m[j] = 0;
+    }
+  }
+  // настоящая толщина: каждой точке чернил — ближайшая точка серединки (−1 — бумага)
+  function inkMap(b) {
+    inkLines(b); const L = b._inkL; if (L.src) return L;
+    const { w, h, gray } = b, n = w * h, paper = b._paper || 255, src = new Int32Array(n).fill(-1), q = new Int32Array(n); let e = 0;
+    for (let i = 0; i < n; i++) if (L.al[i]) { src[i] = i; q[e++] = i; }
+    for (let k = 0; k < e; k++) {
+      const i = q[k], x = i % w, s0 = src[i], lim = gray[s0] + (paper - gray[s0]) * 0.55;
+      for (let dy = -w; dy <= w; dy += w) for (let dx = -1; dx <= 1; dx++) { if ((x === 0 && dx < 0) || (x === w - 1 && dx > 0)) continue; const j = i + dy + dx; if (j < 0 || j >= n || src[j] >= 0 || gray[j] > lim) continue; src[j] = s0; q[e++] = j; }
+    }
+    // room — на сколько точек тут можно сделать линию толще, чтобы белый просвет до соседней линии остался
+    const dist = new Uint8Array(n).fill(6), room = new Uint8Array(n); let fr = []; for (let i = 0; i < n; i++) if (src[i] >= 0) { dist[i] = 0; fr.push(i); }
+    for (let k = 1; k < 6; k++) { const nf = []; for (const i of fr) { const x = i % w; for (const d of [1, -1, w, -w]) { const j = i + d; if (j < 0 || j >= n || dist[j] <= k || (x === 0 && d === -1) || (x === w - 1 && d === 1)) continue; dist[j] = k; nf.push(j); } } fr = nf; }
+    const lm = maxFilter(dist, w, h, 4); for (let i = 0; i < n; i++) room[i] = lm[i] >= 6 ? 9 : lm[i] >= 4 ? 1 : 0;
+    // толщина каждого отрезка (от развилки до развилки): контур или тонкая трещинка
+    const cnt = new Float32Array(n), wide = new Uint8Array(n), D = [1, -1, w, -w, w + 1, w - 1, 1 - w, -1 - w], al = L.al; for (let i = 0; i < n; i++) if (src[i] >= 0) cnt[src[i]] += Math.max(0, paper - gray[i]) / paper; // сколько чернил: бледная тонкая линия весит мало
+    const ok = (j) => j >= 0 && j < n && al[j], fork = new Uint8Array(n), seen = new Uint8Array(n), segs = [];
+    for (let i = 0; i < n; i++) if (al[i]) { let t = 0; const R8 = [1, 1 + w, w, w - 1, -1, -1 - w, -w, 1 - w]; for (let k = 0; k < 8; k++) if (!ok(i + R8[k]) && ok(i + R8[(k + 1) & 7])) t++; if (t >= 3) fork[i] = 1; }
+    for (let i0 = 0; i0 < n; i0++) {
+      if (!al[i0] || fork[i0] || seen[i0]) continue; const c = [i0]; seen[i0] = 1;
+      for (let k = 0; k < c.length; k++) for (const d of D) { const j = c[k] + d; if (ok(j) && !fork[j] && !seen[j]) { seen[j] = 1; c.push(j); } }
+      const v = c.map((i) => cnt[i]).sort((a, z) => a - z), a = v.length >> 2, m = v.slice(a, Math.max(a + 1, v.length - a)); // середина без случайных выбросов
+      segs.push({ c, t: m.reduce((q, z) => q + z, 0) / m.length });
+    }
+    const byT = segs.slice().sort((a, z) => a.t - z.t); let tot = 0, acc = 0, p80 = 0; for (const g of byT) tot += g.c.length; for (const g of byT) { acc += g.c.length; if (acc >= tot * 0.8) { p80 = g.t; break; } }
+    for (const g of segs) if (g.t >= p80 * 0.78) for (const i of g.c) wide[i] = 1;
+    for (let r = 0; r < 2; r++) { const add = []; for (let i = 0; i < n; i++) if (fork[i] && !wide[i] && D.some((d) => ok(i + d) && wide[i + d])) add.push(i); for (const i of add) wide[i] = 1; }
+    L.src = src; L.room = room; L.wide = wide; L.p80 = p80; return L;
+  }
+  // линии (по серединке) → линии настоящей толщины; e — на сколько точек сделать толще, просветы остаются
+  function inkBody(b, m, e, bright) {
+    const { w, h } = b, n = w * h, { src, room, wide } = inkMap(b), out = new Uint8Array(n);
+    for (let i = 0; i < n; i++) if (m[i] || (src[i] >= 0 && m[src[i]])) out[i] = 255;
+    // e кругов утолщения: контур растёт с ползунком, тонкие трещинки — максимум на один круг; просветы не закрываем
+    const own = new Int32Array(n).fill(-1); for (let i = 0; i < n; i++) if (out[i]) own[i] = src[i];
+    for (let k = 0; k < e; k++) {
+      const add = []; for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x; if (out[i] || src[i] >= 0 || room[i] <= k) continue;
+        let c = 0, o = -1; for (const d of k & 1 ? [1, -1, w, -w, w + 1, w - 1, 1 - w, -1 - w] : [1, -1, w, -w]) if (out[i + d]) { const z = own[i + d]; if (z >= 0 && wide[z]) { c++; o = z; } }
+        if (c) add.push(i, o);
+      }
+      for (let q = 0; q < add.length; q += 2) { out[add[q]] = 255; own[add[q]] = add[q + 1]; }
+    }
+    if (bright) { // текущий шаг чуть заметнее: +1 точка с одной стороны, тонкие трещинки остаются тонкими
+      for (let y = h - 1; y > 0; y--) for (let x = w - 1; x > 0; x--) { const i = y * w + x; if (!out[i] && src[i] < 0 && room[i] > e && (out[i - 1] || out[i - w])) out[i] = 255; }
+    }
+    return out;
+  }
+  const inkExtra = (sc) => (S.thick <= 0 ? 0 : Math.max(1, Math.round((S.thick < 6 ? 1 : 2) * Math.min(1.5, sc))));
   function inkLines(b) {
     const { w, h, gray } = b, n = w * h, u = Math.max(w, h), t = inkLevel(b, S.amount); // ползунок «количество линий»: больше — видны и самые бледные трещинки
     if (b._inkL && b._inkL.t === t) return b._inkL.al.slice();
-    const m = new Uint8Array(n); for (let i = 0; i < n; i++) if (gray[i] < t) m[i] = 1;
+    const m = new Uint8Array(n), paper = b._paper || 255;
+    // серый просвет между двумя чёрными линиями — это бумага, а не линия (иначе узкие полоски слипаются в пятно)
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, g = gray[i]; if (g >= t) continue; m[i] = 1; if (g < 110) continue;
+      for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+        let a = 255, c = 255; for (let k = 1; k <= 3; k++) { const X = x + dx * k, Y = y + dy * k, P = x - dx * k, Q = y - dy * k; if (X >= 0 && Y >= 0 && X < w && Y < h) a = Math.min(a, gray[Y * w + X]); if (P >= 0 && Q >= 0 && P < w && Q < h) c = Math.min(c, gray[Q * w + P]); }
+        if (Math.max(a, c) < g - (paper - Math.min(a, c)) * 0.22) { m[i] = 0; break; }
+      }
+    }
+    const ink0 = m.slice();
     // сплошные чёрные пятнышки (зрачки, носик) обводим по краю — от серединки осталась бы чёрточка
     // «пятнышко» — то, что заметно толще обычной линии этого рисунка
     let area = 0, skel = 0; for (let i = 0; i < n; i++) area += m[i];
@@ -2969,6 +3041,7 @@
     const near = has ? maxFilter(core, w, h, R + 1) : null, blob = has ? new Uint8Array(n) : null;
     if (has) for (let i = 0; i < n; i++) if (near[i] && !inv[i]) blob[i] = 1;
     if (has) for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (blob[i]) m[i] = blob[i - 1] && blob[i + 1] && blob[i - w] && blob[i + w] ? 0 : 1; }
+    pruneSpurs(m, ink0, blob, w, h);
     // соринки (в пару точек) убираем, короткие штрихи оставляем
     const seen = new Uint8Array(n), min = Math.max(4, Math.round(u / 200)), st = [];
     for (let i0 = 0; i0 < n; i0++) {
@@ -3056,6 +3129,13 @@
     }
     let leftover = false; for (let i = 0; i < n; i++) if (al[i] && lab[i] < 0) { leftover = true; break; }
     if (leftover) { const id = len.length; len.push(0); for (let i = 0; i < n; i++) if (al[i] && lab[i] < 0) { lab[i] = id; len[id]++; } }
+    if (ink) {
+      const lim = Math.max(6, Math.round(Math.max(w, h) / 90)), adj = len.map(() => null), up = len.map((_, i) => i), root = (a) => { while (up[a] !== a) a = up[a]; return a; };
+      for (let i = 0; i < n; i++) { const a = lab[i]; if (a < 0 || len[a] > lim) continue; for (let k = 0; k < 8; k++) { const X = i % w + OX[k], Y = ((i / w) | 0) + OY[k]; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const c = lab[Y * w + X]; if (c >= 0 && c !== a) (adj[a] || (adj[a] = new Set())).add(c); } }
+      len.map((_, i) => i).filter((i) => adj[i]).sort((a, c) => len[a] - len[c]).forEach((a) => { let best = -1; for (const c of adj[a]) { const r = root(c); if (r !== a && (best < 0 || len[r] > len[best])) best = r; } if (best >= 0 && root(a) === a) { up[a] = best; len[best] += len[a]; len[a] = 0; } });
+      const id = new Map(), nl = []; for (let i = 0; i < n; i++) if (lab[i] >= 0) { const r = root(lab[i]); if (!id.has(r)) { id.set(r, nl.length); nl.push(0); } lab[i] = id.get(r); nl[lab[i]]++; }
+      len.length = 0; for (const v of nl) len.push(v);
+    }
     return { lab, len };
   }
   function buildSteps(b) {
@@ -3110,7 +3190,23 @@
       };
       split(rest, Math.max(1, axis != null ? Math.round((N - nx) / 2) : N - nx));
     }
-    return (b.steps = { key, lab, stepOf, late, names, axis, n: Math.max(1, nx) });
+    // кусочек вплотную к уже нарисованной линии рисуем вместе с ней — чтобы не просить обводить то же самое ещё раз
+    const R = Math.max(3, Math.round(u / 220)), at = new Int32Array(nL + 1), of = new Int32Array(w * h);
+    for (let l = 0; l < nL; l++) at[l + 1] = at[l] + pc[l];
+    const fill = at.slice(); for (let i = 0; i < w * h; i++) if (lab[i] >= 0) of[fill[lab[i]]++] = i;
+    [...Array(nL).keys()].filter((l) => stepOf[l] > 0).sort((a, c) => stepOf[a] - stepOf[c]).forEach((l) => {
+      const s0 = stepOf[l], votes = new Map(); let hit = 0, left = pc[l] * 0.2;
+      for (let k = at[l]; k < at[l + 1] && left >= 0; k++) {
+        const x = of[k] % w, y = (of[k] / w) | 0; let bd = 1e9, bs = -1;
+        for (let Y = Math.max(0, y - R); Y <= Math.min(h - 1, y + R); Y++) for (let X = Math.max(0, x - R); X <= Math.min(w - 1, x + R); X++) { const q = lab[Y * w + X]; if (q < 0 || q === l || stepOf[q] < 0 || stepOf[q] >= s0) continue; const d = (X - x) ** 2 + (Y - y) ** 2; if (d < bd) { bd = d; bs = stepOf[q]; } }
+        if (bs >= 0) { hit++; votes.set(bs, (votes.get(bs) || 0) + 1); } else left--;
+      }
+      if (hit > pc[l] * 0.8) stepOf[l] = [...votes].sort((a, c) => c[1] - a[1])[0][0];
+    });
+    const used = new Uint8Array(nx + 1), map = []; for (let l = 0; l < nL; l++) if (stepOf[l] >= 0) used[stepOf[l]] = 1;
+    let nn = 0; const nm = []; for (let k = 0; k < nx; k++) if (used[k]) { map[k] = nn; nm[nn++] = k > 0 && !used[k - 1] ? names[k].replace(' · то же, что слева', '') : names[k]; }
+    for (let l = 0; l < nL; l++) if (stepOf[l] >= 0) stepOf[l] = map[stepOf[l]];
+    return (b.steps = { key, lab, stepOf, late, names: nm, axis, n: Math.max(1, nn) });
   }
   // после линий: раскраска (карандаш за карандашом) и тени (светлые → тёмные)
   const PENCILS = [['Жёлтый', '#fdd835'], ['Бежевый (цвет кожи)', '#f1c9a0'], ['Светло-розовый', '#f8bbd0'], ['Розовый', '#ec6f9c'], ['Оранжевый', '#fb8c00'],
@@ -3372,7 +3468,8 @@
     let done = new Uint8Array(n), now = new Uint8Array(n);
     for (let i = 0; i < n; i++) { const l = P.lab[i]; if (l < 0) continue; const s = P.stepOf[l]; if (s < 0) continue; if (s < cur.step) done[i] = 255; else if (s === cur.step) now[i] = 255; }
     const r = Math.round(sc * (0.5 + S.thick * 0.6));
-    done = maxFilter(done, w, h, r); now = maxFilter(now, w, h, r + Math.max(1, Math.round(sc)));
+    if (isInk(b)) { const e = inkExtra(sc); done = inkBody(b, done, e); now = inkBody(b, now, e, true); }
+    else { done = maxFilter(done, w, h, r); now = maxFilter(now, w, h, r + Math.max(1, Math.round(sc))); }
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const ctx = canvas.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
     const [r1, g1, b1] = hexRgb(S.color), hl = S.color === '#f2346e' ? [30, 123, 255] : [242, 52, 110];
@@ -3601,7 +3698,11 @@
       const tgt = k === DT.step ? now : done; for (let t = 0; t < I.length; t++) { const j = loc(I[t]); if (j >= 0) tgt[j] = 255; }
     });
     // место приближено лупой — линии и так толще в Z раз, поэтому рисуем их тоньше
-    const r = Math.max(0, Math.round(sc * (0.3 + S.thick * 0.45) * 2 / Math.max(2, Z.s))), dn = maxFilter(done, cw, ch, r), nw = maxFilter(now, cw, ch, Z.s >= 2.5 ? r : r + 1);
+    const r = Math.max(0, Math.round(sc * (0.3 + S.thick * 0.45) * 2 / Math.max(2, Z.s))); let dn, nw;
+    if (isInk(b)) {
+      const full = (a, br) => { const F = new Uint8Array(n); for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (a[y * cw + x]) F[(y + y0) * w + x + x0] = 255; const B = inkBody(b, F, Math.min(1, inkExtra(sc)), br), c = new Uint8Array(cw * ch); for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) c[y * cw + x] = B[(y + y0) * w + x + x0]; return c; };
+      dn = full(done, false); nw = full(now, Z.s < 2.5);
+    } else { dn = maxFilter(done, cw, ch, r); nw = maxFilter(now, cw, ch, Z.s >= 2.5 ? r : r + 1); }
     for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const j = y * cw + x, i = (y + y0) * w + x + x0; if (nw[j]) put(i, hl, 255); else if (dn[j] && o[i * 4 + 3] < 200) put(i, [r1, g1, b1], 120); }
     ctx.putImageData(out, 0, 0);
     // граница места пунктиром
@@ -4417,7 +4518,7 @@
     toast(S.autoAlign ? 'Слежу за листом: сдвинешь телефон — картинка встанет обратно' : 'Слежение выключено', 2600);
     if (S.autoAlign && !anchor) scheduleAnchor(300);
   };
-  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { isInk, makeBase, renderTo, buildSteps, buildPlan, loadImg, S, edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, get DT() { return DT; }, marks, matchScore, get alignDbg() { return alignDbg; }, get seenHits() { return seenHits; }, get seenBase() { return seenBase; }, hotSpots, enterDetail, exitDetail, screenToImg, imgToScreen, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
+  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { isInk, inkBody, inkExtra, makeBase, renderTo, buildSteps, buildPlan, loadImg, S, edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, get DT() { return DT; }, marks, matchScore, get alignDbg() { return alignDbg; }, get seenHits() { return seenHits; }, get seenBase() { return seenBase; }, hotSpots, enterDetail, exitDetail, screenToImg, imgToScreen, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
 
   // ---------- тема ----------
   function setTheme(t) {
