@@ -401,9 +401,9 @@
   .side {
     position: absolute; right: 12px; z-index: 5; display: flex; flex-direction: column; gap: 8px; top: calc(var(--st) + 52px);
   }
-  .side > .sb:not(#bTools) { display: none; }
+  .side > .sb:not(#bTools):not(#bAdapt) { display: none; }
   .side.open > .sb:not(#bTools) { display: grid; }
-  .side > #bTools { width: 38px; height: 38px; margin-left: auto; }
+  .side > #bTools, .side > #bAdapt { width: 38px; height: 38px; margin-left: auto; }
   .side:not(.open):has(.sb.on:not(#bTools)) > #bTools { box-shadow: inset 0 0 0 2px var(--pink); }
   .sb {
     width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff;
@@ -463,7 +463,7 @@
   .tb.act .tbi { background: var(--pink); color: #fff; }
   .tb svg.i { width: 21px; height: 21px; }
 
-  #draw.clean .dtop, #draw.clean .dbot, #draw.clean .side, #draw.clean .zpill:not(#lassoPill):not(#pipPill):not(#fdPill) { opacity: 0; pointer-events: none; }
+  #draw.clean .dtop, #draw.clean .dbot, #draw.clean .side, #draw.clean .zpill:not(#lassoPill):not(#pipPill):not(#fdPill):not(#adPill) { opacity: 0; pointer-events: none; }
   #draw .dtop, #draw .dbot, #draw .side, #draw .zpill { transition: opacity .25s; }
   #draw.clean .dtop > *, #draw.clean .side > *, #draw.clean .zpill > * { pointer-events: none; }
   /* пока рисуешь, остаются только маленькие стрелки шагов */
@@ -917,6 +917,7 @@
   <button id="refPic"><img id="refImg" alt=""></button>
   <div class="zpill dpill" id="dtPill"><b>Разбор места</b><button id="dtDone">Готово</button></div>
   <div id="pipLayer"><div id="pipDot"></div></div>
+  <div class="zpill dpill" id="adPill"><b id="adTxt"></b><button id="adBack">Вернуть</button></div>
   <div class="zpill dpill" id="fdPill"><b>Ищу твой рисунок…</b><button id="fdStop">Отмена</button></div>
   <div class="zpill dpill" id="pipPill"><span id="pipSw"></span><b id="pipTxt"></b><button id="pipDone">Готово</button></div>
   <div class="zpill" id="zPill"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg><b id="zLbl">2×</b><button id="zReset">1×</button></div>
@@ -935,6 +936,7 @@
 
   <div class="side" id="side">
     <button class="sb" id="bTools" aria-label="Инструменты"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+    <button class="sb" id="bAdapt" aria-label="Подстроить под мой штрих"><svg class="i" viewBox="0 0 24 24"><path d="M3 17c5 0 5-10 10-10h4"/><path d="M14 4l3 3-3 3"/><path d="M3 21h18" stroke-dasharray="2.5 3"/></svg></button>
     <button class="sb" id="bLock" aria-label="Закрепить"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 017.6-1.7"/></svg></button>
     <button class="sb" id="bReset" aria-label="Сбросить"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button class="sb" id="bLupa" aria-label="Лупа"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3M8.5 11h5M11 8.5v5"/></svg></button>
@@ -982,7 +984,7 @@
             <button class="tg" id="tAdd"><svg class="i" viewBox="0 0 24 24"><path d="M3 16.5c3 2 15 2 18 0M6.5 15.5L8 6.5c2-1.4 6-1.4 8 0l1.5 9M7.4 12c2.6 1.3 6.6 1.3 9.2 0"/></svg>Добавить</button>
             <button class="tg" id="tGhost" style="display:none"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path stroke-dasharray="3 2.4" d="M4.5 21a7.5 7.5 0 0115 0"/></svg>Персонаж</button>
             <button class="tg" id="tAutoStep"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/><path d="M3 20h18"/></svg>Авто-шаги</button>
-            <button class="tg" id="tAdapt"><svg class="i" viewBox="0 0 24 24"><path d="M3 17c5 0 5-10 10-10h4"/><path d="M14 4l3 3-3 3"/><path d="M3 21h18" stroke-dasharray="2.5 3"/></svg>Мой штрих</button>
+            <button class="tg" id="tAdapt"><svg class="i" viewBox="0 0 24 24"><path d="M3 17c5 0 5-10 10-10h4"/><path d="M14 4l3 3-3 3"/><path d="M3 21h18" stroke-dasharray="2.5 3"/></svg>Под мой штрих</button>
             <button class="tg" id="tOffLine"><svg class="i" viewBox="0 0 24 24"><path d="M4 18c4-8 8 4 16-10"/><circle cx="18" cy="17" r="3"/></svg>Мимо линии</button>
             <button class="tg" id="tShadeGo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 7l4.5-2.6M12 11l7-4M12 15l8.2-4.6M12 19l5.5-3.2"/></svg>Тени</button>
             <button class="tg" id="tPip"><svg class="i" viewBox="0 0 24 24"><path d="M13.5 6.5l4 4M4 20l1-4 9.5-9.5 3 3L8 19z"/><path d="M15 5l1.6-1.6a2 2 0 012.9 0l1.1 1.1a2 2 0 010 2.9L19 9z"/></svg>Пипетка</button>
@@ -1260,7 +1262,7 @@
   const stage = $('stage'), cam = $('cam'), ov = $('ov'), octx = ov.getContext('2d');
 
   // ---------- настройки и статистика ----------
-  const S = Object.assign({ kind: 'lines', style: 'general', pstyle: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, bw: false, outline: false, bright: 0, contr: 0, cols: 0, grid: false, mirror: false, light: false, autoAlign: true, steps: false, autoStep: true, adapt: true, colorSteps: true, shadeSteps: true, offLine: true, lapse: true, noHand: true, real: false, paper: 'white', zones: false, dens: 'full', free: '' },
+  const S = Object.assign({ kind: 'lines', style: 'general', pstyle: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, bw: false, outline: false, bright: 0, contr: 0, cols: 0, grid: false, mirror: false, light: false, autoAlign: true, steps: false, autoStep: true, colorSteps: true, shadeSteps: true, offLine: true, lapse: true, noHand: true, real: false, paper: 'white', zones: false, dens: 'full', free: '' },
     JSON.parse(localStorage.getItem('srisovka.settings') || '{}'));
   const ST = Object.assign({ drawn: 0, ms: 0, dLast: '', streak: 0 }, JSON.parse(localStorage.getItem('srisovka.stats') || '{}'));
   const saveS = () => localStorage.setItem('srisovka.settings', JSON.stringify(S));
@@ -2420,7 +2422,7 @@
     buildZooms(); keepAwake();
     if (bgL && bgL.cur !== cur) { bgL = null; ovBg.width = 0; moveBg = false; bgPrevCut = null; } // фон был для другой картинки
     syncBgUI();
-    anchor = null; scheduleAnchor(2500); startAlignLoop(); startSeenLoop(); adStart();
+    anchor = null; scheduleAnchor(2500); startAlignLoop(); startSeenLoop();
     offReset(); clearInterval(offTimer); offTimer = setInterval(offTick, 1200);
     lapseStart(lapse.cur === cur); lapse.cur = cur; startHand();
   }
@@ -2515,7 +2517,6 @@
     $('tAlign').classList.toggle('on', S.autoAlign && !S.light);
     $('tAutoStep').classList.toggle('on', S.autoStep && !S.light);
     $('tOffLine').classList.toggle('on', S.offLine && !S.light);
-    $('tAdapt').classList.toggle('on', S.adapt && !S.light);
     $('tLapse').classList.toggle('on', S.lapse && !S.light);
     $('tNoHand').classList.toggle('on', S.noHand && !S.light);
     $('tFade').classList.toggle('on', !!S.fade || !!S.free); $('tBg').classList.toggle('on', !!bgL);
@@ -4437,8 +4438,8 @@
 
   // ---------- подстройка под мой штрих: линию повёл чуть иначе — картинка рядом плавно изгибается под неё ----------
   // b._ad = { cps: Map(клетка → { x, y, dx, dy, key, t0, miss }), f: поле сдвига, ver }. Всё в точках картинки, dx/dy — куда линия ушла.
-  let holdGrid = false, adBase = null, adTimer = null, adBad = 0; const adDbg = {};
-  const adField = (b) => (S.adapt && !S.free && !S.light && (S.kind === 'lines' || S.steps || DT) && b && b._ad && b._ad.f) || null;
+  let holdGrid = false, adBase = null, adBad = 0; const adDbg = {};
+  const adField = (b) => (!S.free && !S.light && (S.kind === 'lines' || S.steps || DT) && b && b._ad && b._ad.f) || null;
   function adReset(b) { adBase = null; if (b && b._ad) { b._ad = null; okCache = null; } }
   function adBuild(b) {
     const A = b._ad, { w, h } = b, u = Math.max(w, h), cs = Math.max(4, u / 90), gw = Math.ceil(w / cs) + 2, gh = Math.ceil(h / cs) + 2, C = [...A.cps.values()];
@@ -4526,6 +4527,8 @@
     else if (!DT) { const al = thinCached(b); for (let i = 0; i < n; i++) if (al[i]) now.push(i); }
     return (b._adL = { key, now, done });
   }
+  // всё, что уже должно быть на листе: линии прошлых шагов и текущего
+  function adDrawn(b) { const L = adLines(b); if (DT) return { key: 'man' + L.key, now: L.now, done: L.done }; return { key: 'man', now: L.done.length ? L.done.concat(L.now) : L.now, done: [] }; }
   // готовые линии закрепляем там, где они сейчас: новый штрих их уже не потянет
   function adPin(b, L) {
     const A = b._ad || (b._ad = { cps: new Map(), f: null, ver: 0 }), { w, h } = b, cell = Math.max(3, Math.max(w, h) / 90), seen = new Set();
@@ -4534,15 +4537,15 @@
       const x = i % w + 0.5, y = ((i / w) | 0) + 0.5, k = ((y / cell) | 0) * 4096 + ((x / cell) | 0); if (seen.has(k)) continue; seen.add(k);
       if (A.cps.has(k)) continue; const d = A.f ? adAt(A.f, x, y) : [0, 0]; A.cps.set(k, { x, y, dx: d[0], dy: d[1], key: 'done', t0: Date.now(), miss: 0, p: null });
     }
-    A.soft = new Map(); for (const i of L.now) { const x = i % w + 0.5, y = ((i / w) | 0) + 0.5, k = ((y / cell) | 0) * 4096 + ((x / cell) | 0); if (!A.soft.has(k)) A.soft.set(k, { x, y }); }
+    for (const c of A.cps.values()) if (c.key !== 'done') c.key = L.key; A.soft = new Map(); for (const i of L.now) { const x = i % w + 0.5, y = ((i / w) | 0) + 0.5, k = ((y / cell) | 0) * 4096 + ((x / cell) | 0); if (!A.soft.has(k)) A.soft.set(k, { x, y }); }
     A.pin = L.key;
   }
   function adTick() {
-    if (!S.adapt || S.light || !cur || !cur.base || !camReady() || ptrs.size || lassoOn || bgRunning || !(S.steps || DT)) return; // без шагов видно все линии сразу — не понять, какую из них ты ведёшь
+    if (!adRun || S.light || !cur || !cur.base || !camReady() || ptrs.size || lassoOn || bgRunning) return;
     adDbg.n = (adDbg.n || 0) + 1; if (lastEst && S.autoAlign) { adDbg.wait = (adDbg.wait || 0) + 1; if (adBase) adBase.hit.fill(0); return; } // лист, похоже, сдвинули — сначала встанет картинка
     const b = cur.base, { w, h } = b, u = Math.max(w, h);
-    if (S.steps && !DT && (!b.steps || (b.plan && cur.step >= b.plan.lineN))) return; // раскраска и тени — не линии
-    const L = adLines(b); if (!L.now.length) return;
+    if (S.steps && !DT && !b.steps) return;
+    const L = adDrawn(b); if (!L.now.length) return;
     const z = DT ? Math.max(1, Z.s) : 1, px = 1 / z, G = DT ? Math.min(3, Math.max(1, 1 / Math.max(innerWidth / cam.videoWidth, innerHeight / cam.videoHeight))) : 1;
     const toS = imgToScreen(b), o0 = toS(0, 0), ex = toS(1, 0), ey = toS(0, 1), a1 = ex[0] - o0[0], a2 = ex[1] - o0[1], b1 = ey[0] - o0[0], b2 = ey[1] - o0[1], det = a1 * b2 - a2 * b1;
     const toI = (dx, dy) => [(dx * b2 - dy * b1) / det, (dy * a1 - dx * a2) / det], scr = Math.sqrt(Math.abs(det)); // scr — сколько точек экрана в одной точке картинки
@@ -4557,7 +4560,7 @@
     const { W, H } = F, pm = pencilMap(F, Math.max(3, Math.round(5.5 * G))), key = [L.key, W, H, F.ox, F.oy, T.x, T.y, T.s, T.r, S.mirror, ov.style.width, ov.style.top].join('|');
     if (!adBase || adBase.key !== key) {
       if (!b._ad || b._ad.pin !== L.key) adPin(b, L);
-      const near = maxFilter(pm, W, H, Math.round(2 * G)), old = []; for (let i = 0; i < W * H; i += 3) if (pm[i]) old.push(i);
+      const near = new Uint8Array(W * H), old = []; for (let i = 0; i < W * H; i += 3) if (pm[i]) old.push(i);
       adDbg.base = (adDbg.base || 0) + 1; adBase = { key, box, near, old, E: S.autoAlign ? grabCam() : null, hit: new Uint8Array(W * H) }; adBad = 0; return;
     }
     // лист на месте? старые линии должны быть видны там же (их может закрыть рука — тогда просто ждём)
@@ -4616,17 +4619,25 @@
         const t0 = Date.now(); A.cps.set(ck, { x, y, dx: ddx, dy: ddy, key: L.key, n: nn, t0, miss: 0, p: o ? (t0 - o.t0 > 7000 ? { x: o.x, y: o.y, dx: o.dx, dy: o.dy } : o.p) : null }); // p — как было до этого
       }
     }
-    if (changed > 1.5) { adBuild(b); offReset(); refresh(false, 0); if (A.f && !A.said) { A.said = 1; toast('Линии подстроились под твой штрих', 2200); } }
+    adRun.ok++; if (changed > 1.5) { adRun.moved = 1; adBuild(b); offReset(); refresh(false, 0); }
   }
-  // лист, оказывается, ехал: то, что приняли за штрих только что, — не считается
-  function adUndo(ms) { adBase = null; const A = cur && cur.base && cur.base._ad; if (!A) return; A.pin = ''; let c = 0; for (const [k, v] of A.cps) if (Date.now() - v.t0 < ms) { if (v.p) { Object.assign(v, v.p); v.p = null; } else A.cps.delete(k); c++; } if (c) { adBuild(cur.base); refresh(false, 0); } }
-  function adStart() { adBase = null; if (cur && cur.base && !cur.step) adReset(cur.base); clearInterval(adTimer); adTimer = setInterval(adTick, 800); }
-  function adStop() { clearInterval(adTimer); adTimer = null; adBase = null; }
-  $('tAdapt').onclick = () => {
-    if (S.light) { toast('Работает только с камерой'); return; }
-    S.adapt = !S.adapt; saveS(); syncDrawUI(); adBase = null; okCache = null; resetSeen(); refresh(false, 0);
-    toast(S.adapt ? (S.steps ? 'Линии подстраиваются под твои штрихи' : 'Работает, когда рисуешь по шагам') : 'Линии точно как на картинке', 2400);
-  };
+  // только по кнопке: посмотреть на лист, один раз подогнать линии под нарисованное и больше их не трогать
+  let adRun = null, adPillT = null;
+  const adPill = (t, back) => { clearTimeout(adPillT); $('adPill').classList.toggle('show', !!t); if (!t) return; $('adTxt').textContent = t; $('adBack').style.display = back ? '' : 'none'; if (back) adPillT = setTimeout(() => adPill(''), 9000); };
+  function adStop() { if (adRun) clearTimeout(adRun.t); adRun = null; adBase = null; adPill(''); }
+  function adGo() {
+    if (adRun || !inDraw || !cur || !cur.base) return;
+    if (S.light) { toast('Работает только с камерой'); return; } if (S.free || !(S.kind === 'lines' || S.steps || DT)) { toast('Включи все линии — тогда подстрою'); return; } if (!camReady()) { toast('Камера ещё не готова'); return; }
+    const me = adRun = { t0: Date.now(), ok: 0, moved: 0, b: cur.base }; adBase = null; adBad = 0; if (cur.base._ad) cur.base._ad.pin = ''; adPill('Смотрю на рисунок…');
+    const go = () => {
+      if (adRun !== me) return; if (cur.base !== me.b) { adStop(); return; } try { adTick(); } catch (e) { console.warn(e); }
+      if (me.ok < 7 && Date.now() - me.t0 < 6000) { me.t = setTimeout(go, 160); return; }
+      const f = !!(me.b._ad && me.b._ad.f), ok = me.ok > 3; adStop(); resetSeen(); okCache = null;
+      if (me.moved && f) adPill('Линии подстроены', true); else if (!ok) toast('Лист плохо видно — убери руку и нажми ещё раз', 2800); else if (f) adPill('Линии уже по штриху', true); else toast('Подстраивать нечего: штрихи и так на линиях', 2600);
+    }; go();
+  }
+  $('bAdapt').onclick = $('tAdapt').onclick = adGo;
+  $('adBack').onclick = () => { adPill(''); if (cur && cur.base) { adReset(cur.base); offReset(); resetSeen(); refresh(false, 0); } };
 
   // ---------- «мимо линии»: новые штрихи далеко от линий картинки ----------
   let offBase = null, offHist = [], offTimer = null, offShown = [];
@@ -5155,7 +5166,7 @@
     if (lastEst && diff(nt, lastEst) < 4) {
       Object.assign(T, nt);
       if (bgL) Object.assign(TB, moveBy(est, anchor.TB, ovBg));
-      applyT(true, true); lastEst = null; adUndo(7000); toast('Картинка встала по листу');
+      applyT(true, true); lastEst = null; adBase = null; toast('Картинка встала по листу');
     } else lastEst = nt;
   }
   function startAlignLoop() { clearInterval(alignTimer); alignTimer = setInterval(alignTick, 1500); }
@@ -5671,7 +5682,7 @@
     if (!inDraw || !cur || !cur.base || !cur.rec || !ov.width || cur.rec.train) return;
     if (!cur.step && Date.now() - drawStart < 40000) return; // только заглянул — сохранять нечего
     const A = cur.base._ad, n = S.steps && cur.base.plan ? cur.base.plan.n : 0, o = pgAll(), r1 = (v) => Math.round(v * 10) / 10;
-    o[cur.rec.id] = { t: Date.now(), step: cur.step, n, T: { ...T }, cut: S.cutBg && !!cur.cut, S: Object.fromEntries(PG_S.map((k) => [k, S[k]])), ad: A && A.f ? [...A.cps].slice(0, 900).map(([k, c]) => [k, r1(c.x), r1(c.y), r1(c.dx), r1(c.dy)]) : null };
+    o[cur.rec.id] = { t: Date.now(), step: cur.step, n, T: { ...T }, cut: S.cutBg && !!cur.cut, S: Object.fromEntries(PG_S.map((k) => [k, S[k]])), adMan: 1, ad: A && A.f ? [...A.cps].slice(0, 900).map(([k, c]) => [k, r1(c.x), r1(c.y), r1(c.dx), r1(c.dy)]) : null };
     pgPut(o);
   }
   setInterval(pgSave, 10000);
@@ -5681,7 +5692,8 @@
     Object.assign(S, p.S); S.cutBg = !!p.cut; saveS(); rec.t = Date.now(); put('recent', rec);
     if (!await openImage(rec.blob, rec)) return;
     cur.step = p.step || 0; const b = cur.base;
-    if (p.ad && p.ad.length) { b._ad = { cps: new Map(p.ad.map(([k, x, y, dx, dy]) => [k, { x, y, dx, dy, key: 'done', t0: 0, miss: 0, p: null }])), f: null, ver: 0, said: 1 }; adBuild(b); }
+    if (p.adMan && p.ad && p.ad.length) { // старые, сделанные автоматически, не возвращаем
+      b._ad = { cps: new Map(p.ad.map(([k, x, y, dx, dy]) => [k, { x, y, dx, dy, key: 'man', t0: 0, miss: 0, p: null }])), f: null, ver: 0 }; adBuild(b); }
     pickedMode = S.light ? 'screen' : 'camera'; resetT(); ov.width = 0; enterDraw(); Object.assign(T, p.T); refresh(false, 0); findStart();
   }
   async function pgCard() { // карточка «Продолжить» на главной
@@ -6256,7 +6268,7 @@
     const sv = $('progLine'); sv.style.display = lg.length > 1 ? '' : 'none'; if (lg.length > 1) { const X = (i) => 14 + 292 * i / (lg.length - 1), Y = (s) => 78 - 62 * s / 100; sv.innerHTML = `<path d="M14 78H306" stroke="var(--line)" stroke-width="1.5"/><path d="${lg.map((q, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(q.s).toFixed(1)).join('')}" fill="none" stroke="var(--pink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` + lg.map((q, i) => (i === 0 || i === lg.length - 1 ? `<circle cx="${X(i).toFixed(1)}" cy="${Y(q.s).toFixed(1)}" r="4.5" fill="var(--pink)"/><text x="${X(i).toFixed(1)}" y="${(Y(q.s) - 9).toFixed(1)}" text-anchor="${i ? 'end' : 'start'}" font-size="13" font-weight="700" fill="var(--text)">${q.s}%</text>` : '')).join(''); }
   }
 
-  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { set axWant(v) { axWant = v; }, axChar, axSceneCan, axErased, axEyes, sheetQuad, flatSheet, axTilt, axHead, pgSave, pgAll, pgResume, findSheet, findStart, missOf, enterMiss, pipAt, toneCheck, colorCheck, realSteps, get PS() { return PS; }, psOpen, psRender, psPose, POSES, psTo, psUI, psRig, set psWant(v) { psWant = v; }, thinCached, trGo, trImg, tipsOf, renderFree, postPlan, postTile, showFinish, goDraw, calPick, calApply, set pensCal(v) { pensCal = v; }, renderSteps, stageImage, draw3d, setStage, mixPens, PENS, PAPERS, Z, get pens() { return pens; }, set pens(v) { pens = v; }, realChanged, openImage, renderProgress, fadeKeep, get FD() { return FD; }, set FD(v) { FD = v; }, get fdDbg() { return fdDbg; }, get DT() { return DT; }, axOpen, axGo, axAdd, axUI, axFromDraw, get AX() { return AX; }, set axTab(v) { axTab = v; axUI(); }, adDbg, adBuild, adTick, adAt, adField, adReset, imgToScreen, toastOf: () => ($('toast') || {}).textContent, isInk, inkBody, inkExtra, makeBase, renderTo, buildSteps, buildPlan, loadImg, S, edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, get DT() { return DT; }, marks, matchScore, get alignDbg() { return alignDbg; }, get seenHits() { return seenHits; }, get seenBase() { return seenBase; }, hotSpots, enterDetail, exitDetail, screenToImg, imgToScreen, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
+  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { set axWant(v) { axWant = v; }, axChar, axSceneCan, axErased, axEyes, sheetQuad, flatSheet, axTilt, axHead, pgSave, pgAll, pgResume, findSheet, findStart, missOf, enterMiss, pipAt, toneCheck, colorCheck, realSteps, adGo, get adRun() { return adRun; }, get PS() { return PS; }, psOpen, psRender, psPose, POSES, psTo, psUI, psRig, set psWant(v) { psWant = v; }, thinCached, trGo, trImg, tipsOf, renderFree, postPlan, postTile, showFinish, goDraw, calPick, calApply, set pensCal(v) { pensCal = v; }, renderSteps, stageImage, draw3d, setStage, mixPens, PENS, PAPERS, Z, get pens() { return pens; }, set pens(v) { pens = v; }, realChanged, openImage, renderProgress, fadeKeep, get FD() { return FD; }, set FD(v) { FD = v; }, get fdDbg() { return fdDbg; }, get DT() { return DT; }, axOpen, axGo, axAdd, axUI, axFromDraw, get AX() { return AX; }, set axTab(v) { axTab = v; axUI(); }, adDbg, adBuild, adTick, adAt, adField, adReset, imgToScreen, toastOf: () => ($('toast') || {}).textContent, isInk, inkBody, inkExtra, makeBase, renderTo, buildSteps, buildPlan, loadImg, S, edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, get DT() { return DT; }, marks, matchScore, get alignDbg() { return alignDbg; }, get seenHits() { return seenHits; }, get seenBase() { return seenBase; }, hotSpots, enterDetail, exitDetail, screenToImg, imgToScreen, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
 
   // ---------- тема ----------
   function setTheme(t) {
