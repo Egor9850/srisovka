@@ -1,5 +1,5 @@
 // Офлайн-режим: всё приложение хранится на телефоне.
-const CACHE = 'srisovka-v39';
+const CACHE = 'srisovka-v40';
 const FILES = ['./', './index.html', './manifest.json', './add/parts.js', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

@@ -113,7 +113,8 @@
   #manga, #add { background: #2a2a30; }
   #manga .hdr, #add .hdr { background: var(--bg); }
   .mgtools button img { width: 54px; height: 54px; border-radius: 10px; background: #fff; }
-  #axRecent { display: grid; grid-auto-flow: column; grid-auto-columns: 92px; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  #axTools .pic { padding: 4px; min-width: 0; } #axTools .pic img { width: 66px; height: 66px; object-fit: cover; }
+  #axRecent, #axCats { display: grid; grid-auto-flow: column; grid-auto-columns: 92px; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
   .mgpages { display: flex; gap: 6px; padding: 6px 12px; overflow-x: auto; background: var(--bg); scrollbar-width: none; }
   .mgpages::-webkit-scrollbar { display: none; }
   .mgpages button { flex: none; min-width: 38px; padding: 6px 10px; border-radius: 10px; background: var(--card); font-weight: 700; font-size: 13px; box-shadow: var(--shadow); }
@@ -315,6 +316,18 @@
     padding: 4px 4px 4px 12px; border-radius: 99px; background: rgba(0,0,0,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; font-size: 14.5px; }
   .zpill.show { display: flex; }
   .dpill b { white-space: nowrap; }
+  #pipLayer { position: absolute; inset: 0; z-index: 4; display: none; touch-action: none; }
+  #pipLayer.show { display: block; }
+  #pipDot { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.5), inset 0 0 0 1.5px rgba(0,0,0,.4); display: none; }
+  #pipSw { width: 24px; height: 24px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.7); }
+  .pgbar { display: block; height: 5px; border-radius: 9px; background: var(--soft2); overflow: hidden; margin-top: 8px; }
+  .pgbar i { display: block; height: 100%; border-radius: 9px; background: var(--pink); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .pair figure { margin: 0; position: relative; }
+  .pair img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 16px; background: #fff; display: block; }
+  .pair .pb { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 13px; color: var(--text2); }
+  .pair .pb button { padding: 6px 10px; border-radius: 99px; background: var(--soft2); color: var(--text); font-weight: 700; font-size: 13px; }
+  #progLine { width: 100%; display: block; margin-top: 12px; }
   #lassoC { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; display: none; touch-action: none; }
   #lassoC.show { display: block; }
   .dpill { top: calc(var(--st) + 64px); }
@@ -450,7 +463,7 @@
   .tb.act .tbi { background: var(--pink); color: #fff; }
   .tb svg.i { width: 21px; height: 21px; }
 
-  #draw.clean .dtop, #draw.clean .dbot, #draw.clean .side, #draw.clean .zpill:not(#lassoPill) { opacity: 0; pointer-events: none; }
+  #draw.clean .dtop, #draw.clean .dbot, #draw.clean .side, #draw.clean .zpill:not(#lassoPill):not(#pipPill):not(#fdPill) { opacity: 0; pointer-events: none; }
   #draw .dtop, #draw .dbot, #draw .side, #draw .zpill { transition: opacity .25s; }
   #draw.clean .dtop > *, #draw.clean .side > *, #draw.clean .zpill > * { pointer-events: none; }
   /* пока рисуешь, остаются только маленькие стрелки шагов */
@@ -528,6 +541,7 @@
   .toggle input:checked + i { background: var(--pink); }
   .toggle input:checked + i::after { transform: translateX(20px); }
   .conv-foot { padding: 10px 16px calc(var(--sb) + 14px); }
+  #crop .conv-foot { display: flex; gap: 10px; } #crop .conv-foot .btn { flex: 1; min-width: 0; padding-left: 8px; padding-right: 8px; }
   .hdr .link { color: var(--pink); font-weight: 700; padding: 8px 4px; }
   .pbody #look { padding-top: 0; }
   .pbody .styles { margin-top: 10px; }
@@ -588,7 +602,12 @@
         <span class="ti" style="background:linear-gradient(135deg,#ff8a3d,#f2346e)"><svg class="i" viewBox="0 0 24 24"><path d="M3 16.5c3 2 15 2 18 0M6.5 15.5L8 6.5c2-1.4 6-1.4 8 0l1.5 9M7.4 12c2.6 1.3 6.6 1.3 9.2 0"/></svg></span>
         <span><b>Добавить</b><small>Фон или предмет к готовому рисунку</small></span>
       </button>
+      <button class="tile wide" id="bSceneTile">
+        <span class="ti" style="background:linear-gradient(135deg,#7c4dff,#22b8cf)"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="8.5" r="3.2"/><circle cx="16.5" cy="9.5" r="2.7"/><path d="M2.5 20a5.5 5.5 0 0111 0M14 15.4a4.8 4.8 0 017.5 4.1"/></svg></span>
+        <span><b>Сцена</b><small>Персонажи вместе, новый образ</small></span>
+      </button>
     </div>
+    <button class="daily" id="pgCard" style="display:none"><img id="pgImg" alt=""><span class="dt"><b>Продолжить</b><small id="pgSub"></small><span class="pgbar"><i id="pgBar"></i></span></span></button>
     <button class="daily" id="daily" style="display:none"><img id="dImg" alt=""><span class="dt"><b>Задание дня</b><small id="dSub">Срисуй и не теряй серию</small></span><span class="fire" id="dFire">🔥 0</span></button>
     <div class="sec"><h2>Недавние</h2><button id="bEdit" style="display:none">Изменить</button></div>
     <div class="grid" id="recent"></div>
@@ -622,6 +641,15 @@
       <div class="stat"><div class="sh" style="background:#2ec767"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></div><small>В альбоме</small><b id="stAlbum">0</b></div>
     </div>
 
+    <div id="progBox" style="display:none">
+      <div class="sec"><h2>Мой прогресс</h2></div>
+      <div class="pair" id="progPair">
+        <div><figure id="prOne"><img alt=""><div class="pb"><small></small></div></figure></div>
+        <div><figure id="prTwo"><img alt=""><div class="pb"><small></small></div></figure></div>
+        <button class="zc" id="prA">Другой</button><button class="zc" id="prB">Другой</button>
+      </div>
+      <svg id="progLine" viewBox="0 0 320 92"></svg>
+    </div>
     <div class="sec"><h2>Мой альбом</h2></div>
     <div class="hint">Фотографии рисунков, которые ты срисовал</div>
     <button class="add-photo" id="bAddAlbum">
@@ -658,7 +686,7 @@
       <div class="cropbox" id="cropBox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div>
     </div>
   </div>
-  <div class="conv-foot"><button class="btn ghost" id="bCropReset">Вся картинка</button></div>
+  <div class="conv-foot"><button class="btn ghost" id="bCropReset">Вся картинка</button><button class="btn ghost" id="bCropFlat">Выпрямить лист</button></div>
 </section>
 
 <section class="screen" id="convert">
@@ -804,7 +832,7 @@
 <section class="screen" id="add">
   <div class="hdr center">
     <button class="icon-btn" id="axX"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="name">Добавить</div>
+    <div class="name" id="axT">Добавить</div>
     <button class="link" id="axGo">Срисовать</button>
   </div>
   <div class="mgpages"><button id="axTurn">Повернуть лист</button><button id="axUndo" style="margin-left:auto">Отменить</button></div>
@@ -847,6 +875,9 @@
   </div></div>
   <div class="zpill dpill" id="lassoPill"><b>Обведи сложное место</b><button id="lassoCancel">Отмена</button></div>
   <div class="zpill dpill" id="dtPill"><b>Разбор места</b><button id="dtDone">Готово</button></div>
+  <div id="pipLayer"><div id="pipDot"></div></div>
+  <div class="zpill dpill" id="fdPill"><b>Ищу твой рисунок…</b><button id="fdStop">Отмена</button></div>
+  <div class="zpill dpill" id="pipPill"><span id="pipSw"></span><b id="pipTxt"></b><button id="pipDone">Готово</button></div>
   <div class="zpill" id="zPill"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg><b id="zLbl">2×</b><button id="zReset">1×</button></div>
 
   <div class="dtop">
@@ -913,6 +944,10 @@
             <button class="tg" id="tAdapt"><svg class="i" viewBox="0 0 24 24"><path d="M3 17c5 0 5-10 10-10h4"/><path d="M14 4l3 3-3 3"/><path d="M3 21h18" stroke-dasharray="2.5 3"/></svg>Мой штрих</button>
             <button class="tg" id="tOffLine"><svg class="i" viewBox="0 0 24 24"><path d="M4 18c4-8 8 4 16-10"/><circle cx="18" cy="17" r="3"/></svg>Мимо линии</button>
             <button class="tg" id="tShadeGo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 7l4.5-2.6M12 11l7-4M12 15l8.2-4.6M12 19l5.5-3.2"/></svg>Тени</button>
+            <button class="tg" id="tPip"><svg class="i" viewBox="0 0 24 24"><path d="M13.5 6.5l4 4M4 20l1-4 9.5-9.5 3 3L8 19z"/><path d="M15 5l1.6-1.6a2 2 0 012.9 0l1.1 1.1a2 2 0 010 2.9L19 9z"/></svg>Пипетка</button>
+            <button class="tg" id="tTone"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16M12 8h9M12 12h9M12 16h9"/></svg>Проверка теней</button>
+            <button class="tg" id="tFade"><svg class="i" viewBox="0 0 24 24"><path d="M3 17c4-9 7 3 10-5"/><path stroke-dasharray="2 3.4" d="M13 12c2-5 4-5 8-5"/></svg>Меньше линий</button>
+            <button class="tg" id="tFind"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M4 16v3a1 1 0 001 1h3"/><circle cx="14" cy="14" r="4"/><path d="M20.5 20.5L17 17"/></svg>Найти рисунок</button>
             <button class="tg" id="tLapse"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10l5-3v10l-5-3"/></svg>Таймлапс</button>
             <button class="tg" id="tNoHand"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V11m0-5.5a1.5 1.5 0 013 0V11m0-4a1.5 1.5 0 013 0v6.5c0 4-2.5 7-6.5 7-2.5 0-4-1.2-5.5-3.5L4 14.5a1.5 1.5 0 012.5-1.6L8 15"/><path d="M3 3l18 18"/></svg>Без руки</button>
             <button class="tg" id="tAlign"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/></svg>Следить</button>
@@ -956,17 +991,19 @@
 
 <div class="sheet-wrap" id="shAdd">
   <div class="sheet">
-    <div class="sheet-top"><h3>К какому рисунку?</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sheet-top"><h3 id="axPickT">К какому рисунку?</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <button class="opt" id="axCam">
       <span class="ti" style="background:var(--grad)"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
       <span><b>Сфотографировать рисунок</b><small>Он уже на бумаге</small></span>
     </button>
     <button class="opt" id="axGal">
       <span class="ti" style="background:linear-gradient(135deg,#5b6cff,#8a5bff)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span>
-      <span><b>Фото рисунка из галереи</b><small>Лист найдётся сам</small></span>
+      <span><b id="axGalT">Фото рисунка из галереи</b><small id="axGalS">Лист найдётся сам</small></span>
     </button>
     <div class="lbl" id="axRecLbl">Недавние</div>
     <div id="axRecent"></div>
+    <div class="lbl" id="axCatLbl">Из каталога</div>
+    <div id="axCats"></div>
   </div>
 </div>
 
@@ -1019,6 +1056,25 @@
   </div>
 </div>
 
+<div class="sheet-wrap" id="shResume">
+  <div class="sheet">
+    <div class="sheet-top"><h3>Продолжить рисунок?</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="muted" id="pgAskSub" style="margin:-6px 0 16px;font-size:14px"></p>
+    <button class="btn" id="pgGo">Продолжить</button>
+    <button class="btn ghost" id="pgNew">Начать заново</button>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="shTone">
+  <div class="sheet">
+    <div class="sheet-top"><h3>Тени</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="score" id="toneScore">0%</div>
+    <div class="legend"><span><i style="background:#1e82ff"></i>сделай темнее</span><span><i style="background:#ff7814"></i>сделай светлее</span></div>
+    <img class="checkimg" id="toneImg" alt="" style="max-height:52vh;object-fit:contain">
+    <button class="btn" data-close>Рисовать дальше</button>
+  </div>
+</div>
+
 <div class="sheet-wrap" id="shFinish">
   <div class="sheet">
     <div class="sheet-top"><h3>Рисунок готов! 🎉</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1026,6 +1082,7 @@
       <div class="score" id="finScore">0%</div>
       <div class="legend"><span><i style="background:#2ec767"></i>совпало</span><span><i style="background:#ffb020"></i>не дорисовано</span><span><i style="background:#ff3b5c"></i>мимо линии</span></div>
       <img class="checkimg" id="finImg" alt="">
+      <button class="btn" id="bFinMiss" style="display:none">Дорисовать пропущенное</button>
       <button class="btn" id="bFinSave">Сохранить в альбом</button>
     </div>
     <p class="muted" id="finHint" style="margin:-6px 0 16px;font-size:14px">Сфотографируй, что получилось, — рисунок сохранится в твоём альбоме.</p>
@@ -1046,7 +1103,7 @@
 </div>
 
 <div id="viewer">
-  <div class="vbar"><button id="vClose">Закрыть</button><button id="vDel" style="color:#ff5a7a">Удалить</button></div>
+  <div class="vbar"><button id="vClose">Закрыть</button><button id="vFlat">Выпрямить</button><button id="vDel" style="color:#ff5a7a">Удалить</button></div>
   <img id="vImg" alt="">
 </div>
 
@@ -1174,7 +1231,7 @@
   let editing = false;
   async function renderHome() {
     const list = await all('recent'), grid = $('recent');
-    grid.innerHTML = '';
+    pgCard(); grid.innerHTML = '';
     $('recentEmpty').style.display = list.length ? 'none' : '';
     $('bEdit').style.display = list.length ? '' : 'none';
     if (!list.length) setEditing(false);
@@ -1184,6 +1241,7 @@
       b.onclick = async () => {
         if (editing) { await del('recent', r.id); renderHome(); return; }
         if (r.broken) { toast('Эта картинка повредилась — открой её заново', 2600); return; }
+        const pg = pgAll()[r.id]; if (pg) { pgAsk(r, pg); return; }
         r.t = Date.now(); put('recent', r); openImage(r.blob, r);
       };
       grid.appendChild(b);
@@ -1204,7 +1262,7 @@
   $('fnAlbum').onclick = () => { closeSheet('shFuncs'); show('profile'); };
 
   for (const id of ['fileGal', 'fileCam']) {
-    $(id).onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) openImage(f, null); };
+    $(id).onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; if (id === 'fileCam') openShot(f); else openImage(f, null); };
   }
 
   // ---------- текст в картинку ----------
@@ -1732,7 +1790,7 @@
   async function renderProfile() {
     const list = await all('album'), grid = $('album');
     $('stDrawn').textContent = ST.drawn; $('stTime').textContent = fmtTime(ST.ms); $('stAlbum').textContent = list.length;
-    grid.innerHTML = '';
+    renderProgress(list); grid.innerHTML = '';
     for (const r of list) {
       const b = document.createElement('button'); b.className = 'th';
       b.innerHTML = `<img src="${r.thumb}" alt="">`;
@@ -1747,8 +1805,8 @@
     busy(true);
     try {
       const img = await loadImg(f);
-      await put('album', { id: 'a' + Date.now(), t: Date.now(), blob: new Blob([await f.arrayBuffer()], { type: f.type || 'image/jpeg' }), thumb: thumb(img) });
-      toast('Добавлено в альбом');
+      const r = { id: 'a' + Date.now(), t: Date.now(), blob: new Blob([await f.arrayBuffer()], { type: f.type || 'image/jpeg' }), thumb: thumb(img) }; let fl = false; try { fl = await flatRec(r); } catch (x) {}
+      await put('album', r); toast(fl ? 'Лист выпрямлен и добавлен в альбом' : 'Добавлено в альбом');
     } catch (err) { toast('Не получилось сохранить'); }
     busy(false);
     show('profile');
@@ -1757,8 +1815,15 @@
   function openViewer(r) {
     if (!(r.blob instanceof Blob)) { toast('Этот рисунок повредился'); viewing = r; $('vImg').removeAttribute('src'); $('viewer').classList.add('show'); return; }
     viewing = r; if (viewUrl) URL.revokeObjectURL(viewUrl);
-    viewUrl = URL.createObjectURL(r.blob); $('vImg').src = viewUrl; $('viewer').classList.add('show');
+    viewUrl = URL.createObjectURL(r.blob); $('vImg').src = viewUrl; $('viewer').classList.add('show'); $('vFlat').textContent = r.orig ? 'Как было' : 'Выпрямить';
   }
+  // лист, снятый под углом, → ровный; исходное фото остаётся в записи (orig), вернуть можно всегда
+  async function flatRec(r) { // true — получилось
+    if (r.orig) { r.blob = r.orig; r.orig = null; r.thumb = thumb(await loadImg(r.blob)); return true; }
+    const f = flatSheet(await loadImg(r.blob)); if (!f) return false;
+    r.orig = r.blob; r.blob = await new Promise((ok, no) => f.toBlob((b) => (b ? ok(b) : no(Error('blob'))), 'image/jpeg', 0.93)); r.thumb = thumb(f); return true;
+  }
+  $('vFlat').onclick = async () => { const r = viewing; if (!r || !(r.blob instanceof Blob)) return; busy(true); try { if (await flatRec(r)) { await put('album', r); openViewer(r); renderProfile(); } else toast('Весь лист на фото не виден'); } catch (e) { toast('Не получилось'); } busy(false); };
   $('vClose').onclick = () => $('viewer').classList.remove('show');
   $('vDel').onclick = async () => { if (viewing) await del('album', viewing.id); $('viewer').classList.remove('show'); renderProfile(); };
 
@@ -1782,6 +1847,15 @@
     } catch (e) { toast('Не получилось открыть картинку'); }
     busy(false); return false;
   }
+  async function openShot(f) { // снимок листа: сразу ровно
+    busy(true); let r = null; try { const b = new Blob([await f.arrayBuffer()], { type: f.type || 'image/jpeg' }), q = { blob: b }; if (await flatRec(q)) r = { id: 'r' + Date.now(), t: Date.now(), blob: q.blob, thumb: q.thumb, orig: q.orig }; } catch (e) {}
+    if (!r) return openImage(f, null); await put('recent', r); trimRecent(); if (await openImage(r.blob, r)) toast('Лист выпрямлен');
+  }
+  $('bCropFlat').onclick = async () => {
+    if (!cur) return; const r = cur.rec; busy(true);
+    try { if (await flatRec(r)) { r.crop = null; r.cut = null; cur.cut = null; S.cutBg = false; saveS(); cur.blob = r.blob; cur.step = 0; pgDel(r.id); await put('recent', r); await buildCur(); refresh(true); syncLookUI(); $('bCrop').onclick(); } else toast('Весь лист на фото не виден'); } catch (e) { toast('Не получилось'); }
+    busy(false);
+  };
   function applyCrop(img, c) {
     const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
     const o = document.createElement('canvas'); o.width = Math.max(1, Math.round(c.w * W)); o.height = Math.max(1, Math.round(c.h * H));
@@ -1841,7 +1915,7 @@
     const prev = cur.fx; cur.fx = b.dataset.fx; syncFx();
     busy(true, FX_AI[cur.fx] ? 'Перерисовываю в стиле «' + FX_NAMES[cur.fx] + '»…' : '');
     try {
-      await buildCur(); cur.rec.fx = cur.fx; put('recent', cur.rec); cur.step = 0;
+      await buildCur(); cur.rec.fx = cur.fx; put('recent', cur.rec); cur.step = 0; pgDel(cur.rec.id);
       if (cur.fx !== 'none' && (S.kind !== 'photo' || S.pstyle !== 'original')) { S.kind = 'photo'; S.pstyle = 'original'; saveS(); syncLookUI(); } // чтобы стиль было видно целиком
       refresh(true);
     }
@@ -1983,7 +2057,7 @@
     cv.width = Math.round(W * k); cv.height = Math.round(H * k);
     cv.getContext('2d').drawImage(cropImg, 0, 0, cv.width, cv.height);
     crop = Object.assign({ x: 0, y: 0, w: 1, h: 1 }, cur.rec.crop || {});
-    show('crop'); requestAnimationFrame(drawCropBox);
+    $('bCropFlat').textContent = cur.rec.orig ? 'Как было' : 'Выпрямить лист'; $('bCropFlat').style.display = cur.rec.add ? 'none' : ''; show('crop'); requestAnimationFrame(drawCropBox);
   };
   function drawCropBox() {
     const cv = $('cropCv'), bx = $('cropBox'), W = cv.clientWidth, H = cv.clientHeight;
@@ -2019,7 +2093,7 @@
   $('bCropCancel').onclick = () => show('convert');
   $('bCropOk').onclick = async () => {
     const full = crop.w > 0.995 && crop.h > 0.995;
-    cur.rec.crop = full ? null : crop; put('recent', cur.rec);
+    cur.rec.crop = full ? null : crop; put('recent', cur.rec); cur.step = 0; pgDel(cur.rec.id);
     show('convert'); busy(true);
     try { await buildCur(); } catch (e) { toast('Не получилось — открой картинку заново', 2600); }
     busy(false); refresh(true);
@@ -2056,8 +2130,8 @@
   $('bContinue').onclick = () => {
     if (!cur) { show('home'); return; }
     S.light = pickedMode === 'screen'; saveS();
-    resetT(); ov.width = 0;
-    enterDraw(); refresh(); fitBase();
+    resetT(); ov.width = 0; pgFrom = 0;
+    enterDraw(); refresh(); fitBase(); if (cur.step > 0 || cur.ghost) findStart();
   };
   async function trimRecent() { const l = await all('recent'); for (const r of l.slice(30)) await del('recent', r.id); }
 
@@ -2211,6 +2285,7 @@
     lapseStart(lapse.cur === cur); lapse.cur = cur; startHand();
   }
   function leaveDraw() {
+    pgSave(); findStop(); pipSet(false);
     if (inDraw) { ST.ms += Date.now() - drawStart; saveST(); }
     inDraw = false; sleepCamera(); anchor = null; stopAlignLoop(); stopSeenLoop(); adStop();
     clearInterval(offTimer); offTimer = null; offReset(); $('offMarks').innerHTML = ''; lapseStop(); stopHand(); setLasso(false); DT = null; $('dtPill').classList.remove('show');
@@ -2223,7 +2298,10 @@
   $('bFinish').onclick = () => {
     let chk = null; try { chk = checkDrawing(); } catch (e) { chk = null; }
     lapseGrab(true);
-    ST.drawn++; markDaily(); leaveDraw(); saveST(); show('home'); renderDaily();
+    const again = cur && pgFrom === cur.rec.id; leaveDraw(); if (cur) pgDel(cur.rec.id);
+    if (!again) { ST.drawn++; markDaily(); if (S.fade) ST.fade = Math.min(5, (ST.fade || 1) + 1); }
+    if (chk) { const L = ST.log || (ST.log = []); if (again && L.length) L[L.length - 1].s = chk.score; else L.push({ t: Date.now(), s: chk.score }); ST.log = L.slice(-60); }
+    saveST(); show('home'); renderDaily();
     showFinish(chk);
   };
   $('bFinPhoto').onclick = () => { closeSheet('shFinish'); $('fileAlbum').click(); };
@@ -2298,7 +2376,7 @@
     $('tAdapt').classList.toggle('on', S.adapt && !S.light);
     $('tLapse').classList.toggle('on', S.lapse && !S.light);
     $('tNoHand').classList.toggle('on', S.noHand && !S.light);
-    $('tBg').classList.toggle('on', !!bgL);
+    $('tFade').classList.toggle('on', !!S.fade); $('tBg').classList.toggle('on', !!bgL);
     syncLookUI();
   }
   function syncLookUI() {
@@ -3522,6 +3600,7 @@
     if (!b._few) { b._few = 1; let c = 0; for (let i = 0; i < n; i++) if (P.lab[i] >= 0) c++; if (c < Math.max(w, h) / 12) toast('На этой картинке не видно линий — возьми другую', 3500); }
     let done = new Uint8Array(n), now = new Uint8Array(n);
     for (let i = 0; i < n; i++) { const l = P.lab[i]; if (l < 0) continue; const s = P.stepOf[l]; if (s < 0) continue; if (s < cur.step) done[i] = 255; else if (s === cur.step) now[i] = 255; }
+    if (S.fade && !fadePeek && inDraw) { const K = fadeKeep(b, P); for (let i = 0; i < n; i++) if (!K[i]) now[i] = 0; }
     const r = Math.round(sc * (0.5 + S.thick * 0.6));
     if (isInk(b)) { const e = inkExtra(sc); done = inkBody(b, done, e); now = inkBody(b, now, e, true); }
     else { done = maxFilter(done, w, h, r); now = maxFilter(now, w, h, r + Math.max(1, Math.round(sc))); }
@@ -3621,7 +3700,7 @@
     if (DT) {
       const k = DT.step, n = DT.steps.length, st = DT.steps[k];
       const pc = st.hatch || stepSeen == null || !S.autoStep || S.light ? '' : stepSeen < 0 ? ' · жми ›' : ` · ${Math.round(stepSeen * 100)}%`;
-      $('stLbl').textContent = `Место · шаг ${k + 1} из ${n}` + pc;
+      $('stLbl').textContent = (DT.miss ? `Деталь ${k + 1} из ${n}` : `Место · шаг ${k + 1} из ${n}`) + pc;
       $('stSub').textContent = st.name + (st.part ? ' · ' + st.part : '');
       $('stFill').style.width = ((k + 1) / n * 100) + '%';
       $('bStPrev').disabled = k <= 0; $('bStNext').disabled = false;
@@ -3739,7 +3818,7 @@
   }
   function renderDetail(canvas, b) {
     const { w, h } = b, n = w * h, sc = Math.max(0.35, w / 700), u = Math.max(w, h);
-    DT.step = Math.max(0, Math.min(DT.step, DT.steps.length - 1));
+    DT.step = Math.max(0, Math.min(DT.step, DT.steps.length - 1)); if (DT.miss && DT.at !== DT.step) missZoom();
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const ctx = canvas.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
     const [r1, g1, b1] = hexRgb(S.color), hl = S.color === '#f2346e' ? [30, 123, 255] : [242, 52, 110];
@@ -3817,18 +3896,18 @@
     const s = Math.min(6, Math.max(1, Math.min(innerWidth * 0.86 / Math.max(1, sx1 - sx0), innerHeight * 0.5 / Math.max(1, sy1 - sy0))));
     Z.s = s; Z.x = innerWidth / 2 - s * (sx0 + sx1) / 2; Z.y = innerHeight * 0.45 - s * (sy0 + sy1) / 2; applyZ(true);
     lupa = s > 1.05; $('bLupa').classList.toggle('on', lupa);
-    $('dtPill').classList.add('show'); $('bDetail').classList.add('on');
+    $('dtPill').querySelector('b').textContent = 'Разбор места'; $('dtPill').classList.add('show'); $('bDetail').classList.add('on');
     resetSeen(); refresh(false, 0);
     return true;
   }
   function exitDetail(finished) {
     if (!DT) return;
-    const z = DT.savedZ, l = DT.savedLupa; DT = null;
+    const z = DT.savedZ, l = DT.savedLupa, ms = DT.miss; DT = null;
     Z.s = z.s; Z.x = z.x; Z.y = z.y; applyZ(true); lupa = l; $('bLupa').classList.toggle('on', l);
     $('dtPill').classList.remove('show'); $('bDetail').classList.remove('on');
     resetSeen(); refresh(false, 0);
     if (!S.steps) $('stepBar').classList.remove('show');
-    if (finished) toast('Место разобрано ✓', 2000);
+    if (finished) toast(ms ? 'Готово ✓' : 'Место разобрано ✓', 2000);
   }
   $('bDetail').onclick = () => {
     if (!cur || !cur.base) return;
@@ -4192,13 +4271,23 @@
       const ow = Math.ceil(W / G), oh = Math.ceil(H / G), occ = new Uint8Array(ow * oh), dn = Math.round(3.5 * Math.max(px, 0.35));
       for (const i of L.done) { const q = pos(i), x = (q[0] - F.ox) | 0, y = (q[1] - F.oy) | 0; if (x >= 0 && y >= 0 && x < ow && y < oh) occ[y * ow + x] = 1; }
       const occN = maxFilter(occ, ow, oh, dn);
+      // густые места (перья, шерсть): ближайшая линия там часто чужая, поэтому сначала ищем, куда съехал весь участок сразу
+      const DM = 9, ld = new Float32Array(ow * oh).fill(DM); for (const q of N) { const x = Math.round(q[0] - F.ox - 0.5), y = Math.round(q[1] - F.oy - 0.5); if (x >= 0 && y >= 0 && x < ow && y < oh) ld[y * ow + x] = 0; }
+      for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) { const i = y * ow + x; let v = ld[i]; if (x) v = Math.min(v, ld[i - 1] + 1); if (y) { v = Math.min(v, ld[i - ow] + 1); if (x) v = Math.min(v, ld[i - ow - 1] + 1.4); if (x < ow - 1) v = Math.min(v, ld[i - ow + 1] + 1.4); } ld[i] = v; }
+      for (let y = oh - 1; y >= 0; y--) for (let x = ow - 1; x >= 0; x--) { const i = y * ow + x; let v = ld[i]; if (x < ow - 1) v = Math.min(v, ld[i + 1] + 1); if (y < oh - 1) { v = Math.min(v, ld[i + ow] + 1); if (x) v = Math.min(v, ld[i + ow - 1] + 1.4); if (x < ow - 1) v = Math.min(v, ld[i + ow + 1] + 1.4); } ld[i] = v; }
+      const TS = maxD * 1.6, tiles = new Map(), D0 = Math.max(1, maxD / 13), cand = []; for (let y = -maxD; y <= maxD; y += D0) for (let x = -maxD; x <= maxD; x += D0) if (x * x + y * y <= maxD * maxD) cand.push([x, y, Math.hypot(x, y)]); cand.sort((p, q) => p[2] - q[2]);
+      const tk = (x, y) => Math.floor(y / TS) * 4096 + Math.floor(x / TS); I.forEach((p, n) => { if (mk[n] !== 1) return; const k = tk(p[0], p[1]); let a = tiles.get(k); if (!a) tiles.set(k, a = []); a.push(p); });
+      const shift = (k) => { const T0 = tiles.get(k); if (T0.sh !== undefined) return T0.sh; const all = []; for (const j of [-4096, 0, 4096]) for (const i of [-1, 0, 1]) { const a = tiles.get(k + j + i); if (a) all.push(...a); } T0.sh = null; if (all.length < 24) return null;
+        const st3 = Math.max(1, Math.floor(all.length / 110)), P = []; for (let i = 0; i < all.length; i += st3) P.push(all[i]); const co = cand.map(([dx, dy]) => { let s = 0; for (const p of P) { const x = Math.round(p[0] - dx - F.ox - 0.5), y = Math.round(p[1] - dy - F.oy - 0.5); s += x >= 0 && y >= 0 && x < ow && y < oh ? ld[y * ow + x] : DM; } return s / P.length; });
+        let bc = 1e9; co.forEach((c, i) => { bc = Math.min(bc, c); }); const c0 = co[cand.findIndex((c) => c[2] < D0 * 0.71)]; if (bc > 1.3 || c0 < bc + 0.6) return null; // и так на месте — или ничего похожего рядом
+        const i = co.findIndex((c) => c <= bc + 0.2); T0.sh = [cand[i][0], cand[i][1]]; return T0.sh; };
       // каждая точка карандаша → ближайшая точка линии шага
       const CS = 6 * Math.max(px, 0.35), bins = new Map();
       I.forEach(([x, y], n) => {
-        if (mk[n] !== 1) return; if (occN[Math.min(oh - 1, Math.max(0, (y - F.oy) | 0)) * ow + Math.min(ow - 1, Math.max(0, (x - F.ox) | 0))]) return;
-        let bd = maxD * maxD, bi = -1; const cx = (x / HC) | 0, cy = (y / HC) | 0;
+        if (mk[n] !== 1) return; const x1 = x, y1 = y, sh = shift(tk(x, y)); if (sh) { x -= sh[0]; y -= sh[1]; } else if (occN[Math.min(oh - 1, Math.max(0, (y - F.oy) | 0)) * ow + Math.min(ow - 1, Math.max(0, (x - F.ox) | 0))]) return;
+        let bd = sh ? Math.min(maxD, 6 * Math.max(px, 0.35)) ** 2 : maxD * maxD, bi = -1; const cx = (x / HC) | 0, cy = (y / HC) | 0;
         for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const a = grid.get((cy + j) * 4096 + cx + i); if (a) for (const m of a) { const d = (N[m][0] - x) ** 2 + (N[m][1] - y) ** 2; if (d < bd) { bd = d; bi = m; } } }
-        if (bi < 0) return; const q = N[bi], k = ((q[1] / CS) | 0) * 4096 + ((q[0] / CS) | 0); let B = bins.get(k); if (!B) bins.set(k, B = { v: [], x: q[0], y: q[1], i: q[2] }); B.v.push([x - q[0], y - q[1]]);
+        if (bi < 0) return; const q = N[bi], k = ((q[1] / CS) | 0) * 4096 + ((q[0] / CS) | 0); let B = bins.get(k); if (!B) bins.set(k, B = { v: [], x: q[0], y: q[1], i: q[2] }); B.v.push([x1 - q[0], y1 - q[1]]);
       });
       const med = (a) => { a.sort((p, q) => p - q); return a[a.length >> 1]; }, G2 = [];
       for (const B of bins.values()) { // карандаш на этом кусочке должен идти одной ниткой
@@ -4317,11 +4406,11 @@
       if (c) { d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; }
     }
     ox.putImageData(photo, 0, 0);
-    return { score, img: out.toDataURL('image/jpeg', 0.85), photo: lapsePhoto };
+    return { score, img: out.toDataURL('image/jpeg', 0.85), photo: lapsePhoto, miss: missOf(b, L.on, pmNear, W, H, G) };
   }
   let finPhoto = null;
   function showFinish(chk) {
-    finPhoto = chk && chk.photo; $('bFinSave').disabled = false;
+    finPhoto = chk && chk.photo; $('bFinSave').disabled = false; const ml = chk && chk.miss || []; $('bFinMiss')._l = ml; $('bFinMiss').style.display = ml.length && chk.score > 30 ? '' : 'none'; $('bFinMiss').textContent = `Дорисовать пропущенное · ${ml.length}`;
     $('finCheck').style.display = chk ? '' : 'none';
     $('finHint').style.display = chk ? 'none' : '';
     if (chk) {
@@ -4770,7 +4859,7 @@
   // AX.src — картинка персонажа (canvas), ln — его линии, sil — где персонаж (там не рисуем), ch — где он на листе.
   // Предметы хранятся в точках картинки персонажа, поэтому двигаются вместе с ним.
   const ovGh = $('ovGh');
-  let AX = null, axTab = 'bg', axSel = -1, axHist = [], axV = null, axTool = 'add', axOwnFor = 'el', axRaf = 0;
+  let axWant = 0, AX = null, axTab = 'bg', axSel = -1, axHist = [], axV = null, axTool = 'add', axOwnFor = 'el', axRaf = 0;
   const axSvgs = new Map(), axOwn = new Map(), AX_PINK = '#f2346e';
   const axCan = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   const axBlob = (c) => new Promise((r) => c.toBlob(r, 'image/png'));
@@ -4795,6 +4884,46 @@
     if (!R || R.c < n * 0.2 || R.c < (R.x1 - R.x0) * (R.y1 - R.y0) * 0.5) return null;
     const p = 4, a = (R.x0 + p) / w, c = (R.x1 - p) / w, d = (R.y0 + p) / h, e = (R.y1 - p) / h;
     return c - a > 0.96 && e - d > 0.96 ? null : { x: a, y: d, w: c - a, h: e - d };
+  }
+  // фото листа под углом: четыре угла листа → ровный лист
+  function sheetQuad(img) { return sheetQuad1(img, 0) || sheetQuad1(img, 1); } // второй раз — для светлого стола: граница между «светлым» и «ещё светлее»
+  function sheetQuad1(img, hiT) {
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = 420 / Math.max(iw, ih), w = Math.round(iw * k), h = Math.round(ih * k), n = w * h, c = axCan(w, h), cx = c.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, w, h);
+    const d = cx.getImageData(0, 0, w, h).data, g = new Float32Array(n); for (let i = 0; i < n; i++) { const j = i * 4; g[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2] - 0.5 * (Math.max(d[j], d[j + 1], d[j + 2]) - Math.min(d[j], d[j + 1], d[j + 2])); } // бумага светлая и не цветная
+    const s = boxBlur(g, w, h, 1), hist = new Float64Array(256); for (let i = 0; i < n; i++) hist[Math.max(0, Math.min(255, s[i] | 0))]++;
+    let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i]; let wB = 0, sB = 0, bv = -1, thr = 128; for (let t = 0; t < 256; t++) { wB += hist[t]; if (!wB) continue; const wF = n - wB; if (!wF) break; sB += t * hist[t]; const v = wB * wF * (sB / wB - (sum - sB) / wF) ** 2; if (v > bv) { bv = v; thr = t; } }
+    if (hiT) { let N = 0, S2 = 0; for (let t = thr + 1; t < 256; t++) { N += hist[t]; S2 += t * hist[t]; } wB = sB = 0; bv = -1; const t0 = thr; for (let t = t0 + 1; t < 256; t++) { wB += hist[t]; if (!wB) continue; const wF = N - wB; if (!wF) break; sB += t * hist[t]; const v = wB * wF * (sB / wB - (S2 - sB) / wF) ** 2; if (v > bv) { bv = v; thr = t; } } }
+    const seen = new Uint8Array(n), st = []; let R = []; for (let i0 = 0; i0 < n; i0++) { if (seen[i0] || s[i0] <= thr) continue; const q = [i0]; seen[i0] = 1; st.push(i0); while (st.length) { const i = st.pop(), x = i % w; for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && !seen[j] && s[j] > thr) { seen[j] = 1; st.push(j); q.push(j); } } if (q.length > R.length) R = q; }
+    if (R.length < n * 0.12) return null;
+    // выпуклая оболочка → четырёхугольник наибольшей площади
+    const lo = new Float32Array(h).fill(1e9), hi = new Float32Array(h).fill(-1); for (const i of R) { const x = i % w, y = (i / w) | 0; if (x < lo[y]) lo[y] = x; if (x > hi[y]) hi[y] = x; }
+    const pts = []; for (let y = 0; y < h; y++) if (hi[y] >= 0) pts.push([lo[y], y], [hi[y], y]); pts.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = (P) => { const H = []; for (const p of P) { while (H.length > 1 && cr(H[H.length - 2], H[H.length - 1], p) <= 0) H.pop(); H.push(p); } H.pop(); return H; }; let H = [...half(pts), ...half(pts.slice().reverse())];
+    if (H.length < 4) return null; const area = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a / 2); }, full = area(H); while (H.length > 34) { let bi = 0, bd = 1e9; for (let i = 0; i < H.length; i++) { const t = Math.abs(cr(H[(i + H.length - 1) % H.length], H[i], H[(i + 1) % H.length])); if (t < bd) { bd = t; bi = i; } } H.splice(bi, 1); }
+    let Q = null, qa = 0; const L = H.length; for (let a = 0; a < L; a++) for (let b = a + 1; b < L; b++) for (let c2 = b + 1; c2 < L; c2++) for (let e = c2 + 1; e < L; e++) { const v = area([H[a], H[b], H[c2], H[e]]); if (v > qa) { qa = v; Q = [H[a], H[b], H[c2], H[e]]; } }
+    let fill = 0; for (let y = 0; y < h; y++) if (hi[y] >= 0) fill += hi[y] - lo[y] + 1; if (!Q || qa < full * 0.93 || fill < qa * 0.92 || R.length < qa * 0.3) return null; // это не лист (тёмный рисунок посередине — дырка, это нормально)
+    // каждую сторону уточняем по краю светлого
+    const mask = new Uint8Array(n); for (const i of R) mask[i] = 1; const mid = [Q.reduce((s2, p) => s2 + p[0], 0) / 4, Q.reduce((s2, p) => s2 + p[1], 0) / 4], lines = [];
+    for (let e = 0; e < 4; e++) { const p = Q[e], q = Q[(e + 1) % 4], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy); if (len < 40) return null; let nx = -dy / len, ny = dx / len; if ((mid[0] - p[0]) * nx + (mid[1] - p[1]) * ny < 0) { nx = -nx; ny = -ny; }
+      const P = []; for (let t = 0.06; t <= 0.94; t += 0.02) { const X = p[0] + dx * t, Y = p[1] + dy * t; for (let o = -6; o < 14; o += 0.5) { const x = Math.round(X + nx * o), y = Math.round(Y + ny * o); if (x >= 0 && y >= 0 && x < w && y < h && mask[y * w + x]) { P.push([t * len, o]); break; } } }
+      if (P.length < 20) return null; const os = P.map((v) => v[1]).sort((a, b) => a - b), med = os[os.length >> 1]; let G = P.filter((v) => Math.abs(v[1] - med) < 5), A = 0, B = med; for (let it = 0; it < 4; it++) { let sx = 0, sy = 0, sxx = 0, sxy = 0; for (const [x, y] of G) { sx += x; sy += y; sxx += x * x; sxy += x * y; } const m = G.length; A = (m * sxy - sx * sy) / (m * sxx - sx * sx || 1); B = (sy - A * sx) / m; const G2 = P.filter((v) => Math.abs(v[1] - A * v[0] - B) < 1.6); if (G2.length < 14) break; G = G2; }
+      if (G.length < P.length * 0.55) return null; const a0 = [p[0] + nx * B, p[1] + ny * B], a1 = [p[0] + dx + nx * (B + A * len), p[1] + dy + ny * (B + A * len)]; lines.push([a0, a1]); }
+    const X = (l, m) => { const [a, b] = l, [c2, e] = m, D = (a[0] - b[0]) * (c2[1] - e[1]) - (a[1] - b[1]) * (c2[0] - e[0]); if (Math.abs(D) < 1e-6) return null; const u = a[0] * b[1] - a[1] * b[0], v = c2[0] * e[1] - c2[1] * e[0]; return [(u * (c2[0] - e[0]) - (a[0] - b[0]) * v) / D, (u * (c2[1] - e[1]) - (a[1] - b[1]) * v) / D]; };
+    let C = [0, 1, 2, 3].map((i) => X(lines[(i + 3) % 4], lines[i])); if (C.some((p) => !p || p[0] < -2 || p[1] < -2 || p[0] > w + 1 || p[1] > h + 1)) return null;
+    const onEdge = C.filter((p) => p[0] < 4 || p[1] < 4 || p[0] > w - 5 || p[1] > h - 5).length; if (onEdge > 1) return null; // лист не целиком в кадре
+    if (area(C) < n * 0.12) return null; let s0 = 0; for (let i = 0; i < 4; i++) { const p = C[i], q = C[(i + 1) % 4]; s0 += p[0] * q[1] - q[0] * p[1]; } if (s0 < 0) C.reverse();
+    let bi = 0, bs = 1e9; C.forEach((p, i) => { if (p[0] + p[1] < bs) { bs = p[0] + p[1]; bi = i; } }); C = [0, 1, 2, 3].map((i) => C[(i + bi) % 4]); // с левого верхнего, по часовой
+    const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); let W = (D(C[0], C[1]) + D(C[3], C[2])) / 2, Hh = (D(C[0], C[3]) + D(C[1], C[2])) / 2; const r = Math.max(W, Hh) / Math.min(W, Hh); if (r > 2.2) return null;
+    const ang = [0, 1, 2, 3].map((i) => { const a = C[(i + 3) % 4], o = C[i], b = C[(i + 1) % 4]; return Math.acos(((a[0] - o[0]) * (b[0] - o[0]) + (a[1] - o[1]) * (b[1] - o[1])) / (D(a, o) * D(b, o))) * 180 / Math.PI; }); if (Math.min(...ang) < 50 || Math.max(...ang) > 130) return null;
+    const ratio = r > 1.17 && r < 1.7 ? Math.SQRT2 : r; return { C: C.map((p) => [p[0] / k, p[1] / k]), land: W > Hh, ratio, size: Math.max(W, Hh) / k, skew: Math.max(...ang.map((a) => Math.abs(a - 90))), turn: Math.atan2(C[1][1] - C[0][1], C[1][0] - C[0][0]) };
+  }
+  function flatSheet(img, max = 1600) { // → ровный лист (canvas) или null
+    const q = sheetQuad(img); if (!q) return null; const L = Math.round(Math.min(max, Math.max(700, q.size))), S0 = Math.round(L / q.ratio), W = q.land ? L : S0, H = q.land ? S0 : L, src = canvasOf(img, 2200), kx = src.width / (img.naturalWidth || img.width), P = q.C.map((p) => [p[0] * kx, p[1] * kx]);
+    const [x0, y0] = P[0], [x1, y1] = P[1], [x2, y2] = P[2], [x3, y3] = P[3], dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3, den = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den, a = x1 - x0 + g * x1, b = x3 - x0 + h * x3, d = y1 - y0 + g * y1, e = y3 - y0 + h * y3;
+    const sw = src.width, sh = src.height, s = src.getContext('2d').getImageData(0, 0, sw, sh).data, out = axCan(W, H), ox = out.getContext('2d'), id = ox.createImageData(W, H), o = id.data, m = 0.006; // чуть внутрь, чтобы не было полоски стола
+    for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const u = m + (1 - 2 * m) * (X + 0.5) / W, v = m + (1 - 2 * m) * (Y + 0.5) / H, z = g * u + h * v + 1, fx = Math.max(0, Math.min(sw - 1.01, (a * u + b * v + x0) / z - 0.5)), fy = Math.max(0, Math.min(sh - 1.01, (d * u + e * v + y0) / z - 0.5)), ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy, i = (iy * sw + ix) * 4, j = (Y * W + X) * 4, i2 = i + sw * 4;
+      for (let c = 0; c < 3; c++) o[j + c] = (s[i + c] * (1 - tx) + s[i + 4 + c] * tx) * (1 - ty) + (s[i2 + c] * (1 - tx) + s[i2 + 4 + c] * tx) * ty; o[j + 3] = 255; }
+    ox.putImageData(id, 0, 0); return out;
   }
   // насколько пиксель темнее бумаги рядом (для фото: свет на листе неровный)
   function axDark(b) {
@@ -4872,7 +5001,34 @@
     for (let y = top; y < top + H * 0.62; y++) { const v = rows[y][1]; if (v > mx * 1.02 && (neck < 0 || best > mx * 0.72 || mx < big1)) { mx = v; my = y; neck = -1; best = 1e9; } else if (y > my + 2 && v < best) { best = v; neck = y; } }
     const real = neck > 0 && best < mx * 0.72; if (!real) neck = Math.min(bot, top + Math.min(H * 0.5, mx * 0.95));
     let sx = 0, m = 0, hw = 0; for (let y = top; y < neck; y++) { sx += (rows[y][0] + rows[y][1] / 2) * rows[y][1]; m += rows[y][1]; hw = Math.max(hw, rows[y][1]); }
-    return { x: (m ? sx / m : w / 2) / k, top: top / k, w: Math.max(hw, 6) / k, neck: neck / k, l: X0 / k, r: X1 / k, bot: bot / k };
+    const br = []; for (let y = Math.round(neck + (bot - neck) * 0.12); y < neck + (bot - neck) * 0.5; y++) if (rows[y] && rows[y][1] > 2) br.push(rows[y]); br.sort((p, q) => p[1] - q[1]); const bm = br[br.length >> 1]; // туловище: средняя ширина под шеей
+    return { nr: real ? 1 : 0, bw: bm ? bm[1] / k : 0, bx: bm ? (bm[0] + bm[1] / 2) / k : 0, x: (m ? sx / m : w / 2) / k, top: top / k, w: Math.max(hw, 6) / k, neck: neck / k, l: X0 / k, r: X1 / k, bot: bot / k };
+  }
+  function axTilt(sil, hd) { // насколько голова наклонена: поворачиваем силуэт и ищем, когда голова ровнее всего (слева и справа одинаково)
+    const k = 200 / Math.max(sil.width, sil.height), D = 300, hh = hd.neck - hd.top, px = hd.x, py = hd.top + hh * 0.5, L = [];
+    const rot = (t) => { const c = axCan(D, D), x = c.getContext('2d', { willReadFrequently: true }); x.translate(D / 2, D / 2); x.rotate(-t); x.scale(k, k); x.drawImage(sil, -px, -py); return c; };
+    const score = (t) => { const c = rot(t), h = axHead(c), a = Math.round(h.top), z = Math.round(h.neck); if (z - a < 8 || Math.abs(h.x - D / 2) > hd.w * k * 0.6) return { t, v: 0 };
+      const d = c.getContext('2d').getImageData(0, 0, D, D).data, rows = []; for (let y = a; y < z; y++) { let l = -1, r = -1; const m0 = Math.round(h.x); for (let x = Math.max(0, Math.round(h.x - h.w * 0.8)); x < Math.min(D, h.x + h.w * 0.8); x++) if (d[(y * D + x) * 4 + 3] > 128) { if (l < 0) l = x; r = x; } if (l >= 0) rows.push([l, r]); }
+      let bv = 0; for (let x0 = h.x - h.w * 0.12; x0 <= h.x + h.w * 0.12; x0 += 1) { let mn = 0, mx = 0; for (const [l, r] of rows) { const p = x0 - l, q = r - x0; mn += Math.max(0, Math.min(p, q)); mx += Math.max(p, q); } if (mn / mx > bv) bv = mn / mx; } return { t, v: bv, h }; };
+    const R = []; for (let a = -40; a <= 40; a += 4) R.push(score(a * Math.PI / 180)); const z = R[10].v; let b = R[10]; for (const q of R) if (q.v - Math.abs(q.t) * 0.03 > b.v - Math.abs(b.t) * 0.03) b = q;
+    for (const da of [-2, 2]) { const q = score(b.t + da * Math.PI / 180); if (q.v > b.v) b = q; }
+    const ok = b.h && Math.abs(b.t) > 0.09 && Math.abs(b.t) < 0.62 && z > 0 && z < 0.865 && b.v - z > 0.07 && b.v > 0.87; const h0 = ok ? b.h : null; axTilt.dbg = { z, b: b.v, t: b.t };
+    return ok ? { t: b.t, px, py, x: (h0.x - D / 2) / k + px, top: (h0.top - D / 2) / k + py, neck: (h0.neck - D / 2) / k + py, w: h0.w / k } : null; // всё — в повёрнутых осях головы
+  }
+  function axEyes() { // где на лице глаза: две одинаковые тёмные «кляксы» по бокам от середины, а между ними — чисто
+    const hd = { ...AX.head, ...(AX.tl || {}) }, t = AX.tl ? AX.tl.t : 0, px = AX.tl ? AX.tl.px : hd.x, py = AX.tl ? AX.tl.py : hd.top, D = 64, k = D / (hd.w * 1.15), H = Math.max(20, Math.min(110, Math.round((hd.nr ? hd.neck - hd.top : Math.min(hd.bot - hd.top, Math.max(hd.neck - hd.top, hd.w * 1.2))) * k))), yp = hd.nr ? 0.7 : 0.62, c = axCan(D, H), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, D, H); x.imageSmoothingQuality = 'high';
+    x.translate(D / 2 - (hd.x - px) * k, (py - hd.top) * k); x.rotate(-t); x.scale(k, k); x.drawImage(AX.src, -px, -py);
+    const d = x.getImageData(0, 0, D, H).data, g = new Float32Array(D * H); for (let i = 0; i < g.length; i++) g[i] = 255 - (0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]);
+    const S1 = new Float64Array((D + 1) * (H + 1)); for (let y = 0; y < H; y++) for (let q = 0; q < D; q++) S1[(y + 1) * (D + 1) + q + 1] = g[y * D + q] + S1[(y + 1) * (D + 1) + q] + S1[y * (D + 1) + q + 1] - S1[y * (D + 1) + q];
+    const bx = (x0, y0, x1, y1) => { x0 = Math.max(0, Math.round(x0)); y0 = Math.max(0, Math.round(y0)); x1 = Math.min(D, Math.round(x1)); y1 = Math.min(H, Math.round(y1)); return x1 <= x0 || y1 <= y0 ? 128 : (S1[y1 * (D + 1) + x1] - S1[y0 * (D + 1) + x1] - S1[y1 * (D + 1) + x0] + S1[y0 * (D + 1) + x0]) / ((x1 - x0) * (y1 - y0)); };
+    const iris = (cx, s, y) => { const r = s * 0.27, one = (q) => bx(q - r, y - r * 1.2, q + r, y + r * 1.2) - bx(q - r * 1.6, y + r * 2, q + r * 1.6, y + r * 3.2); return Math.min(one(cx - s), one(cx + s)); }; // зрачок тёмный, а щека под ним светлая
+    let best = null; const at = (q, y) => (q < 0 || y < 0 || q >= D || y >= H ? 0 : g[y * D + q]);
+    for (let y = Math.round(H * 0.42); y < H * 0.88; y++) for (let cx = Math.round(D * 0.4); cx <= D * 0.6; cx++) for (let s = Math.round(D * 0.13); s < D * 0.235; s++) {
+      const rw = Math.max(3, Math.round(s * 0.58)), rh = Math.max(3, Math.round(s * 0.5)); let n = 0, a = 0, b = 0, aa = 0, bb = 0, ab = 0, m = 0, mn = 0; // левый глаз и отражённый правый должны совпасть
+      for (let j = -rh; j <= rh; j++) { for (let i = -rw; i <= rw; i++) { const p = at(cx - s + i, y + j), q = at(cx + s - i, y + j); n++; a += p; b += q; aa += p * p; bb += q * q; ab += p * q; } const r2 = Math.max(1, Math.round(s * 0.2)); for (let i = -r2; i <= r2; i++) { m += at(cx + i, y + j); mn++; } }
+      const va = aa / n - (a / n) ** 2, vb = bb / n - (b / n) ** 2, cc = (ab / n - a / n * b / n) / Math.sqrt(va * vb + 1), v = Math.sqrt(Math.min(va, vb)) * Math.max(0, cc) - m / mn * 0.45 - Math.max(0, Math.abs(y / H - yp) - 0.06) * 220 - Math.abs(cx - D / 2) * 0.6 + iris(cx, s, y) * 0.55; if (!best || v > best.v) best = { v, y, cx, s, cc };
+    }
+    if (!best) return null; const X = (best.cx - D / 2) / k + hd.x - px, Y = best.y / k + hd.top - py, C = Math.cos(t), sn = Math.sin(t); return { v: best.v, x: px + C * X - sn * Y, y: py + sn * X + C * Y, s: best.s / k, t };
   }
   // --- картинки предметов и фонов ---
   function axImg(key, make) { let r = axSvgs.get(key); if (!r) { if (axSvgs.size > 160) axSvgs.clear(); const im = new Image(); r = { im, ok: false }; r.p = new Promise((res) => { im.onload = () => { r.ok = true; res(); axDraw(); }; im.onerror = () => res(); }); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(make()); axSvgs.set(key, r); } return r; }
@@ -4885,7 +5041,7 @@
   // нарисовать предмет; what: 'all' — тело и линии, 'body' — только тело (что он закрывает)
   function axDrawEl(x, e, k, lw, col, what) { // k — точек холста в одной точке персонажа; x уже стоит в его центре
     x.save(); x.translate(e.x * k, e.y * k); x.rotate(e.r || 0); if (e.f) x.scale(-1, 1); const w = e.w * k;
-    if (e.own) { const o = axOwn.get(e.own); if (o) { const h = w * o.h / o.w; if (what === 'body' || !o.lines) x.drawImage(o.body, -w / 2, -h / 2, w, h); if (what !== 'body') { if (o.lines) x.drawImage(o.body, -w / 2, -h / 2, w, h); x.drawImage(col === AX_PINK ? o.pink : o.ln, -w / 2, -h / 2, w, h); } } }
+    if (e.own) { const o = axOwn.get(e.own); if (o) { const h = w * o.h / o.w; if (what === 'body' || !o.lines) x.drawImage(o.body, -w / 2, -h / 2, w, h); if (what !== 'body' && AX.scene && o.im) x.drawImage(o.im, -w / 2, -h / 2, w, h); else if (what !== 'body') { if (o.lines) x.drawImage(o.body, -w / 2, -h / 2, w, h); x.drawImage(col === AX_PINK ? o.pink : o.ln, -w / 2, -h / 2, w, h); } } }
     else { const r = axElImg(e, w, lw, what === 'body' ? 'none' : col); if (r.ok) x.drawImage(r.im, -w / 2, -w / 2, w, w); }
     x.restore();
   }
@@ -4905,6 +5061,44 @@
     for (const [dx, dy] of silGrow ? [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]] : [[0, 0]]) x.drawImage(AX.sil, -w / 2 + dx * silGrow, -h / 2 + dy * silGrow, w, h);
     x.restore(); els(false); return c;
   }
+  // --- сцена: рисуем всё с нуля — и персонажа, и то, что вокруг ---
+  function axBase() { // персонаж с учётом ластика: внутри белый, снаружи прозрачно
+    if (AX.bc) return AX.bc; const { src, sil } = AX, c = axCan(src.width, src.height), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(AX.photo ? AX.ln : src, 0, 0); if (AX.er) x.drawImage(AX.er, 0, 0);
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(sil, 0, 0); return (AX.bc = c);
+  }
+  function axSceneCan(k, lw) {
+    const { W, H, ch, src } = AX, c = axCan(W * k, H * k), x = c.getContext('2d'), s = ch.s * k; x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); axDrawBg(x, W, H, k, lw, '#222'); x.translate(ch.x * k, ch.y * k);
+    for (const e of AX.els) if (e.b) axDrawEl(x, e, s, lw, '#222', 'all'); x.drawImage(axBase(), -src.width * s / 2, -src.height * s / 2, src.width * s, src.height * s); for (const e of AX.els) if (!e.b) axDrawEl(x, e, s, lw, '#222', 'all'); return c;
+  }
+  function axErased() { // стёртое по краю — это уже не персонаж, там виден фон; стёртое внутри — просто белое
+    const S0 = AX.sil0, k = 420 / Math.max(S0.width, S0.height), w = Math.round(S0.width * k), h = Math.round(S0.height * k), get = (im) => { const c = axCan(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h); return x.getImageData(0, 0, w, h).data; }, a = get(S0), e = get(AX.er), out = new Uint8Array(w * h), st = [];
+    const go = (i) => { if (!out[i] && (a[i * 4 + 3] < 128 || e[i * 4 + 3] > 128)) { out[i] = 1; st.push(i); } }; for (let x = 0; x < w; x++) { go(x); go((h - 1) * w + x); } for (let y = 0; y < h; y++) { go(y * w); go(y * w + w - 1); }
+    while (st.length) { const i = st.pop(), x = i % w; if (x > 0) go(i - 1); if (x < w - 1) go(i + 1); if (i >= w) go(i - w); if (i < w * (h - 1)) go(i + w); }
+    const c = axCan(w, h), x = c.getContext('2d'), id = x.createImageData(w, h); for (let i = 0; i < w * h; i++) if (out[i] && e[i * 4 + 3] > 128) id.data[i * 4 + 3] = 255; x.putImageData(id, 0, 0);
+    const s = axCan(S0.width, S0.height), q = s.getContext('2d'); q.drawImage(S0, 0, 0); q.globalCompositeOperation = 'destination-out'; q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, s.width, s.height); AX.sil = s; AX.bc = null;
+  }
+  function axFitAll() { // чтобы все поместились на листе
+    const hd = AX.head, cx = AX.src.width / 2, cy = AX.src.height / 2; let x0 = hd.l - cx, x1 = hd.r - cx, y0 = hd.top - cy, y1 = hd.bot - cy; for (const e of AX.els) { const o = e.own && axOwn.get(e.own), h = o ? e.w * o.h / o.w : e.w; x0 = Math.min(x0, e.x - e.w / 2); x1 = Math.max(x1, e.x + e.w / 2); y0 = Math.min(y0, e.y - h / 2); y1 = Math.max(y1, e.y + h / 2); }
+    const L = (x1 - x0) / (y1 - y0) > 1.02 ? [1400, 990] : [990, 1400]; if (!AX.known) { AX.W = L[0]; AX.H = L[1]; } const s = Math.min(AX.W * 0.93 / (x1 - x0), AX.H * 0.84 / (y1 - y0)); AX.ch = { s, x: AX.W / 2 - (x0 + x1) / 2 * s, y: AX.H * 0.95 - y1 * s };
+  }
+  async function axChar(srcImg) { // ещё один персонаж
+    const my = AX; busy(true); try {
+      let im = srcImg, photo = false; const fl = flatSheet(im); if (fl) { im = fl; photo = true; } const b0 = canvasOf(photo ? im : cropToContent2(im), 1000), b = makeBase(b0, 1000); if (photo) axTrim(b); let s = axSil(b, photo), c = axCan(b.w, b.h), x = c.getContext('2d');
+      if (s.ok) { if (photo) { x.fillStyle = '#fff'; x.fillRect(0, 0, b.w, b.h); x.drawImage(axLines(b, true), 0, 0); } else x.drawImage(b0, 0, 0, b.w, b.h); x.globalCompositeOperation = 'destination-in'; x.drawImage(s.can, 0, 0); } else { const cut = await runCut(await axBlob(b0)); if (!cut) return; busy(true); c = canvasOf(await loadImg(cut), 1000); }
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let x0 = c.width, x1 = 0, y0 = c.height, y1 = 0; for (let y = 0; y < c.height; y += 2) for (let q = 0; q < c.width; q += 2) if (d[(y * c.width + q) * 4 + 3] > 100) { if (q < x0) x0 = q; if (q > x1) x1 = q; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 - x0 < 20) { toast('Не нашёл персонажа на картинке'); return; }
+      const t = axCan(x1 - x0 + 2, y1 - y0 + 2); t.getContext('2d').drawImage(c, -x0, -y0); const key = 'o' + Date.now(); await axOwnLoad(key, await axBlob(t), false); if (AX !== my) return;
+      const o = axOwn.get(key), hd = AX.head, h = hd.bot - hd.top, w = h * o.w / o.h; let R = hd.r - AX.src.width / 2; for (const e of AX.els) if (e.own) R = Math.max(R, e.x + e.w / 2); axPush(); AX.els.push({ own: key, x: R + w * 0.52, y: hd.bot - h / 2 - AX.src.height / 2, w, r: 0, f: 0, b: 0 }); axFitAll(); axSel = AX.els.length - 1; axUI();
+    } catch (e) { console.warn(e); toast('Не получилось открыть картинку'); } finally { busy(false); }
+  }
+  async function axSceneGo() {
+    busy(true); try {
+      axSceneCan(1, 4.6); for (const e of AX.els) if (!e.own) axElImg(e, e.w * AX.ch.s, 4.6, '#222'); await Promise.all([...axSvgs.values()].map((r) => r.p)); const out = axSceneCan(1, 4.6), blob = await axBlob(out), rec = { id: 'r' + Date.now(), t: Date.now(), blob, thumb: thumb(out), crop: { x: 0, y: 0, w: 1, h: 1 } };
+      await put('recent', rec); trimRecent(); S.cutBg = false; saveS(); await openImage(blob, rec);
+    } catch (e) { console.warn(e); toast('Не получилось — попробуй ещё раз'); } finally { busy(false); }
+  }
+  let axPeople = null; const AX_CHARS = ['anime', 'people', 'fantasy', 'animals', 'cute', 'dino', 'robots'];
+  async function axCatChars() { if (!axPeople) { const c = await loadCatalog(); axPeople = AX_CHARS.flatMap((id) => (c.find((q) => q.id === id) || { items: [] }).items.map((i) => i.src)); } return axPeople; }
+  function axThumbs(box, list, fn) { box.innerHTML = ''; for (const q of list) { const b = document.createElement('button'); b.className = 'th'; const i = new Image(); i.loading = 'lazy'; i.src = q.thumb || q; b.appendChild(i); b.onclick = () => fn(q); box.appendChild(b); } }
   function axPaint() {
     axRaf = 0; if (!AX || current !== 'add') return;
     const st = $('axStage'), cv = $('axCv'), dpr = Math.min(2, window.devicePixelRatio || 1), sw = st.clientWidth, sh = st.clientHeight; if (!sw || !sh) return;
@@ -4912,11 +5106,11 @@
     const { W, H, ch, src } = AX, k = Math.min((sw - 24) / W, (sh - 24) / H); axV = { k, ox: (sw - W * k) / 2, oy: (sh - H * k) / 2 };
     const x = cv.getContext('2d'), K = k * dpr; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.translate(axV.ox * dpr, axV.oy * dpr); x.imageSmoothingQuality = 'high';
     x.fillStyle = '#fff'; x.fillRect(0, 0, W * K, H * K); x.save(); x.beginPath(); x.rect(0, 0, W * K, H * K); x.clip();
-    const w = src.width * ch.s * K, h = src.height * ch.s * K, lw = 1.3 * dpr;
+    const w = src.width * ch.s * K, h = src.height * ch.s * K, lw = 1.3 * dpr; if (AX.scene) x.drawImage(axSceneCan(K, lw), 0, 0); else {
     // персонаж виден под новыми линиями, но не под тем, что надето поверх
     const cc = axCan(W * K, H * K), q = cc.getContext('2d'); q.imageSmoothingQuality = 'high'; q.translate(ch.x * K, ch.y * K); q.globalAlpha = 0.6; q.drawImage(AX.ln, -w / 2, -h / 2, w, h); q.globalAlpha = 1; q.globalCompositeOperation = 'destination-out'; for (const e of AX.els) if (!e.b) axDrawEl(q, e, ch.s * K, lw, 'none', 'body');
     x.drawImage(axNew(K, lw, AX_PINK, 0), 0, 0); x.drawImage(cc, 0, 0);
-    if (axTab === 'mask') { x.globalAlpha = 0.35; x.drawImage(AX.silT || (AX.silT = axTint(AX.sil, '#1fc8a0')), ch.x * K - w / 2, ch.y * K - h / 2, w, h); x.globalAlpha = 1; }
+    if (axTab === 'mask') { x.globalAlpha = 0.35; x.drawImage(AX.silT || (AX.silT = axTint(AX.sil, '#1fc8a0')), ch.x * K - w / 2, ch.y * K - h / 2, w, h); x.globalAlpha = 1; } }
     x.restore();
     const e = AX.els[axSel];
     if (e && axTab !== 'mask') { const R = axBox(e), p = R.pts.map(([a, b]) => [a * K, b * K]); x.strokeStyle = AX_PINK; x.lineWidth = 1.5 * dpr; x.setLineDash([5 * dpr, 4 * dpr]); x.beginPath(); p.forEach((o, i) => (i ? x.lineTo(...o) : x.moveTo(...o))); x.closePath(); x.stroke(); x.setLineDash([]);
@@ -4939,30 +5133,40 @@
   // --- состояние, отмена ---
   const axState = () => JSON.stringify({ W: AX.W, H: AX.H, ch: AX.ch, bg: AX.bg, els: AX.els });
   function axPush() { axHist.push({ s: axState(), sil: null }); if (axHist.length > 40) axHist.shift(); }
-  function axUndo() { const h = axHist.pop(); if (!h) { toast('Нечего отменять'); return; } Object.assign(AX, JSON.parse(h.s)); if (h.sil) { AX.sil = h.sil; AX.silT = null; } axSel = -1; axUI(); }
+  function axUndo() { const h = axHist.pop(); if (!h) { toast('Нечего отменять'); return; } Object.assign(AX, JSON.parse(h.s)); if (h.sil) { AX.sil = h.sil; AX.silT = null; AX.bc = null; } if ('er' in h) AX.er = h.er; axSel = -1; axUI(); }
   function axFit(land) { // лист A4 и персонаж на нём
     const L = land ? [1400, 990] : [990, 1400]; AX.W = L[0]; AX.H = L[1]; const s = Math.min(AX.W * 0.84 / AX.src.width, AX.H * 0.7 / AX.src.height);
     AX.ch = { x: AX.W / 2, y: AX.H * (AX.low ? 1 : 0.94) - AX.src.height * s / 2, s };
   }
   function axAdd(it) {
-    axPush(); const hd = AX.head, cx = AX.src.width / 2, cy = AX.src.height / 2, hw = hd.w, hh = Math.max(hd.neck - hd.top, hw * 0.5); let x = hd.x, y = hd.top, w = hw * it.w * 1.25;
+    axPush(); const tl = AX.tl && /top|face|neck|hair|mood/.test(it.at) ? AX.tl : null, hd = tl || AX.head, cx = AX.src.width / 2, cy = AX.src.height / 2, hw = hd.w, hh = Math.max(hd.neck - hd.top, hw * 0.5); let x = hd.x, y = hd.top, w = hw * it.w * 1.25;
     if (it.at === 'top') y = hd.top + Math.min(hw, hh) * 0.2 - w * (it.y - 0.5);
     else if (it.at === 'face') { y = hd.top + hh * (it.id === 'mustache' ? 0.74 : 0.52); w = hw * it.w * 1.3; }
+    else if (it.at === 'hair') { w = hw * it.w * 1.62; y = hd.top + w * (0.5 - it.y) - hh * 0.03; } // причёска садится макушкой на макушку
+    else if (it.at === 'mood') { w = hw * it.w * 1.12; y = hd.top + (hd.nr ? hh * 0.7 : Math.max(hh, hw * 1.2) * 0.62); }
+    else if (it.at === 'body') { w = Math.min(hw * 2.4, Math.max(hw * 0.9, (hd.bw || hw)) * it.w); y = hd.neck + w * (0.5 - it.y) - hh * 0.03; if (hd.bx) x = hd.bx; }
     else if (it.at === 'neck') { w = hw * it.w * 1.1; y = hd.neck + w * (0.5 - it.y); }
     else if (it.at === 'back') { w = Math.max(hw * it.w * 1.2, (hd.r - hd.l) * 1.25); y = hd.neck + hh * 0.45; }
-    else { const roomR = AX.src.width - hd.x, right = roomR >= hd.x; w = hw * it.w; x = right ? hd.r + w * 0.3 : hd.l - w * 0.3; y = hd.top + (hd.bot - hd.top) * 0.35;
-      const { ch, W } = AX, half = w / 2; x = Math.min((W - ch.x) / ch.s + cx - half, Math.max(-ch.x / ch.s + cx + half, x)); }
+    else { const roomR = AX.src.width - hd.x, right = roomR >= hd.x; w = hw * it.w; if (it.low) w = Math.min(w, (hd.bot - hd.top) * 0.6);
+      if (it.low && !AX.scene) { const { ch, W } = AX, L = hd.x - hw / 2 - (cx - ch.x / ch.s), R = cx + (W - ch.x) / ch.s - hd.x - hw / 2; w = Math.max(w * 0.5, Math.min(w, Math.max(L, R) * 1.25)); } // рядом тесно — питомец поменьше, чтобы не закрыть лицо
+      x = right ? hd.r + w * 0.3 : hd.l - w * 0.3; y = it.low ? hd.bot - w * 0.47 : hd.top + (hd.bot - hd.top) * 0.35;
+      if (it.low && AX.scene) { let l = hd.l, r2 = hd.r; for (const e of AX.els) { l = Math.min(l, e.x + cx - e.w / 2); r2 = Math.max(r2, e.x + cx + e.w / 2); } const lf = AX.els.some((e) => e.x + cx > hd.r) && !AX.els.some((e) => e.x + cx < hd.l); x = lf ? l - w * 0.3 : r2 + w * 0.3; }
+      else { const { ch, W } = AX, half = w / 2; x = Math.min((W - ch.x) / ch.s + cx - half, Math.max(-ch.x / ch.s + cx + half, x)); } }
     if (it.at === 'top') { // шляпа не должна вылезти за край листа — чуть уменьшаем
       const { ch } = AX, bb = axBB({ id: it.id }), low = (y - cy) + w * (it.y - 0.5), room = low + ch.y / ch.s, need = w * (it.y - 0.5 - bb[1]); if (room > 0 && need > room) { const w1 = w * Math.max(0.6, room / need * 0.97); y = low + cy - w1 * (it.y - 0.5); w = w1; } }
-    AX.els.push({ id: it.id, x: x - cx, y: y - cy, w, r: 0, f: 0, b: it.back ? 1 : 0 }); axSel = AX.els.length - 1; axUI();
+    const ey = /mood|face/.test(it.at) && it.id !== 'mustache' ? (AX.ey === undefined ? (AX.ey = axEyes()) : AX.ey) : null, eyOk = ey && ey.v > 45;
+    if (eyOk) { const c = Math.cos(ey.t), s = Math.sin(ey.t); w = it.at === 'mood' ? ey.s * 5 : Math.max(w * 0.75, Math.min(w * 1.25, ey.s * 4.4)); const o = it.at === 'mood' ? w * 0.06 : 0; x = ey.x - s * o; y = ey.y + c * o; }
+    let r = eyOk ? ey.t : 0; if (tl && !eyOk) { const c = Math.cos(tl.t), s = Math.sin(tl.t), dx = x - tl.px, dy = y - tl.py; x = tl.px + c * dx - s * dy; y = tl.py + s * dx + c * dy; r = tl.t * (it.at === 'neck' ? 0.35 : 1); } // голова наклонена — и шляпа тоже
+    AX.els.push({ id: it.id, x: x - cx, y: y - cy, w, r, f: 0, b: it.back ? 1 : 0 }); if (AX.scene && it.low) axFitAll(); axSel = AX.els.length - 1; axUI();
   }
   async function axOwnLoad(key, src, bg) { // своя картинка → линии и тело
     const img = await loadImg(src instanceof Blob ? src : await (await fetch(src)).blob()), b = makeBase(img, bg ? 1400 : 1000), ln = axLines(b, false), body = axCan(b.w, b.h);
     if (!bg) { const x = body.getContext('2d'); x.drawImage(img, 0, 0, b.w, b.h); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, b.w, b.h); }
-    axOwn.set(key, { w: b.w, h: b.h, ln, pink: axTint(ln, AX_PINK), body, lines: 1, src: src instanceof Blob ? src : await (await fetch(src)).blob() });
+    let im = null; if (!bg) { im = axCan(b.w, b.h); const y = im.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(img, 0, 0, b.w, b.h); }
+    axOwn.set(key, { im, w: b.w, h: b.h, ln, pink: axTint(ln, AX_PINK), body, lines: 1, src: src instanceof Blob ? src : await (await fetch(src)).blob() });
   }
   $('axFile').onchange = async (ev) => {
-    const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f || !AX) return; const my = AX, bg = axOwnFor === 'bg'; busy(true);
+    const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f || !AX) return; if (axOwnFor === 'char') { try { await axChar(await loadImg(f)); } catch (e) { toast('Не получилось открыть картинку'); } return; } const my = AX, bg = axOwnFor === 'bg'; busy(true);
     try {
       let blob = new Blob([await f.arrayBuffer()], { type: f.type || 'image/jpeg' }); const key = 'o' + Date.now();
       if (!bg) { blob = await runCut(blob); if (!blob) return; busy(true); blob = await axBlob(cropToContent2(await loadImg(blob))); }
@@ -4983,9 +5187,9 @@
         for (const [k, w] of Object.entries(st.own || {})) await axOwnLoad(k, w.u, w.bg);
         const m = await loadImg(r.gsil); a.sil = axCan(b.w, b.h); a.sil.getContext('2d').drawImage(m, 0, 0, b.w, b.h); a.low = st.low;
       } else {
-        a = { photo: !!o.photo, els: [], bg: null }; let im = o.can || await loadImg(o.photo);
-        b = makeBase(im, 1400);
-        if (o.photo) { const p = axPaper(b); if (p) { im = applyCrop(im, p); b = makeBase(im, 1400); axTrim(b); } }
+        a = { photo: !!o.photo, els: [], bg: null, scene: axWant ? 1 : 0 }; let im = o.can || await loadImg(o.photo);
+        const fl = o.photo ? flatSheet(im) : null; if (fl) im = fl; b = makeBase(im, 1400); if (fl) axTrim(b);
+        if (o.photo && !fl) { const p = axPaper(b); if (p) { im = applyCrop(im, p); b = makeBase(im, 1400); axTrim(b); } }
         let s = axSil(b, a.photo);
         if (!s.ok) { // пёстрый фон — персонажа находит ИИ
           const cut = await runCut(await axBlob(canvasOf(im, 1400))); busy(true); s = { can: axCan(b.w, b.h), low: false };
@@ -4995,9 +5199,9 @@
         a.sil = s.can; a.low = s.low;
       }
       const c = axCan(b.w, b.h), x = c.getContext('2d'), id = x.createImageData(b.w, b.h); id.data.set(b.rgba); x.putImageData(id, 0, 0);
-      a.src = c; a.ln = axLines(b, a.photo); a.head = o.head || axHead(a.sil); if (SR_ADD.items) SR_ADD.items.forEach((q) => axBB(q)); a.draw = o.draw || null; AX = a;
+      a.src = c; a.ln = axLines(b, a.photo); a.head = o.head || axHead(a.sil); a.tl = axTilt(a.sil, a.head); if (SR_ADD.items) SR_ADD.items.forEach((q) => axBB(q)); a.draw = o.draw || null; AX = a;
       if (!a.ch) { if (o.photo || o.whole) { const k = 1400 / Math.max(b.w, b.h); a.W = Math.round(b.w * k); a.H = Math.round(b.h * k); a.ch = { x: a.W / 2, y: a.H / 2, s: k }; a.known = 1; } else if (o.draw && o.draw.sheet) { Object.assign(a, o.draw.sheet); a.known = 1; } else axFit(b.w > b.h * 1.25); }
-      axHist = []; axSel = -1; axTab = 'bg'; show('add'); axUI(); busy(false); return true;
+      a.sil0 = a.sil; axHist = []; axSel = -1; axTab = a.scene ? 'chars' : 'bg'; $('axT').textContent = a.scene ? 'Сцена' : 'Добавить'; show('add'); axUI(); busy(false); return true;
     } catch (e) { console.warn(e); busy(false); toast(navigator.onLine ? 'Не получилось открыть рисунок' : 'Первый раз нужен интернет'); return false; }
   }
   // добавка уже нарисована — дальше она часть рисунка
@@ -5028,6 +5232,7 @@
   }
   // --- «Срисовать»: новая картинка только из новых линий ---
   async function axGo() {
+    if (AX.scene) { axSceneGo(); return; }
     if (!AX.bg && !AX.els.length) { toast('Выбери фон или предмет'); return; }
     busy(true);
     try {
@@ -5070,21 +5275,25 @@
   // --- панель ---
   function axUI() {
     const e = AX.els[axSel]; $('axSel').classList.toggle('on', !!e && axTab !== 'mask'); if (e) $('axBack').textContent = e.b ? 'Вперёд' : 'За спину';
-    if (!$('axTabs').children.length) $('axTabs').innerHTML = [...SR_ADD.cats, ['mask', 'Не трогать']].map(([k, t]) => `<button data-t="${k}">${t}</button>`).join('');
-    document.querySelectorAll('#axTabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === axTab));
-    const box = $('axTools'), keep = box.dataset.t === axTab ? box.scrollLeft : 0; box.innerHTML = ''; box.dataset.t = axTab;
+    const sc = AX.scene ? '1' : '0'; if ($('axTabs').dataset.s !== sc) $('axTabs').innerHTML = [...(AX.scene ? [['chars', 'Персонажи']] : []), ...SR_ADD.cats, ['mask', AX.scene ? 'Ластик' : 'Не трогать']].map(([k, t]) => `<button data-t="${k}">${t}</button>`).join('');
+    $('axTabs').dataset.s = sc; document.querySelectorAll('#axTabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === axTab));
+    const box = $('axTools'), keep = box.dataset.t === axTab ? box.scrollLeft : 0; if (axTab === 'chars' && box.dataset.t === 'chars' && box.children.length > 1) { axDraw(); return; } box.innerHTML = ''; box.dataset.t = axTab;
     const btn = (label, svg, on, fn) => { const b = document.createElement('button'); if (svg) { const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); b.appendChild(i); } b.insertAdjacentHTML('beforeend', `<span>${label}</span>`); if (on) b.classList.add('on'); b.onclick = fn; box.appendChild(b); };
-    if (axTab === 'bg') {
+    if (axTab === 'chars') {
+      btn('Из галереи', '', false, () => { axOwnFor = 'char'; $('axFile').click(); }); const my = AX;
+      const pic = (src, fn) => { const b = document.createElement('button'), i = new Image(); i.loading = 'lazy'; i.src = src; b.className = 'pic'; b.appendChild(i); b.onclick = fn; box.appendChild(b); };
+      (async () => { const rs = (await all('recent')).filter((r) => !r.broken && !r.add).slice(0, 10), cs = await axCatChars(); if (AX !== my || axTab !== 'chars') return; for (const r of rs) pic(r.thumb, async () => { let im = await loadImg(r.blob); if (r.crop) im = applyCrop(im, r.crop); axChar(im); }); for (const s of cs) pic(s, async () => axChar(await loadImg(s))); })();
+    } else if (axTab === 'bg') {
       btn('Нет', '', !AX.bg, () => { if (!AX.bg) return; axPush(); AX.bg = null; axUI(); });
       for (const g of SR_ADD.bgs) btn(g.n, SR_ADD.bg(g, 700, 700, 0.8, '#222', 150, 150), AX.bg && AX.bg.id === g.id, () => { axPush(); AX.bg = AX.bg && AX.bg.id === g.id ? { ...AX.bg, f: AX.bg.f ? 0 : 1 } : { id: g.id, f: 0 }; axUI(); });
     } else if (axTab === 'own') {
       btn('Предмет', '', false, () => { axOwnFor = 'el'; $('axFile').click(); }); btn('Фон', '', false, () => { axOwnFor = 'bg'; $('axFile').click(); });
     } else if (axTab === 'mask') {
-      btn('Закрасить', '', axTool === 'add', () => { axTool = 'add'; axUI(); }); btn('Стереть', '', axTool === 'del', () => { axTool = 'del'; axUI(); });
+      const n = AX.scene ? ['Вернуть', 'Стереть'] : ['Закрасить', 'Стереть']; btn(n[0], '', axTool === 'add', () => { axTool = 'add'; axUI(); }); btn(n[1], '', axTool === 'del', () => { axTool = 'del'; axUI(); });
     } else for (const it of SR_ADD.items) if (it.c === axTab) btn(it.n, SR_ADD.item(it, 120, 1.1, '#222'), false, () => axAdd(it));
     box.scrollLeft = keep; axDraw();
   }
-  $('axTabs').onclick = (ev) => { const b = ev.target.closest('button'); if (b) { axTab = b.dataset.t; axUI(); } };
+  $('axTabs').onclick = (ev) => { const b = ev.target.closest('button'); if (b) { axTab = b.dataset.t; if (axTab === 'mask' && AX.scene) axTool = 'del'; axUI(); } };
   $('axUndo').onclick = axUndo;
   $('axTurn').onclick = () => { if (AX.known || AX.draw && AX.draw.frame) { toast('Это твой лист, он уже на месте'); return; } axPush(); axFit(AX.W < AX.H); axUI(); };
   $('axGo').onclick = axGo;
@@ -5097,13 +5306,13 @@
   (() => {
     const st = $('axStage'), pts = new Map(); let g = null, last = null;
     const at = (ev) => { const r = st.getBoundingClientRect(); return [(ev.clientX - r.left - axV.ox) / axV.k, (ev.clientY - r.top - axV.oy) / axV.k]; };
-    const brush = (p) => { const { ch, src } = AX, x = AX.sil.getContext('2d'), q = [(p[0] - ch.x) / ch.s + src.width / 2, (p[1] - ch.y) / ch.s + src.height / 2]; for (const c of [AX.sil, AX.silT]) { if (!c) continue; const y = c.getContext('2d'); y.globalCompositeOperation = axTool === 'add' ? 'source-over' : 'destination-out'; y.strokeStyle = y.fillStyle = '#1fc8a0'; y.lineCap = 'round'; y.lineWidth = 26 / axV.k / ch.s; y.beginPath(); y.moveTo(...(last || q)); y.lineTo(q[0] + 0.01, q[1]); y.stroke(); y.globalCompositeOperation = 'source-over'; } last = q; axDraw(); };
+    const brush = (p) => { const { ch, src } = AX, x = AX.sil.getContext('2d'), q = [(p[0] - ch.x) / ch.s + src.width / 2, (p[1] - ch.y) / ch.s + src.height / 2]; if (AX.scene) { if (!AX.er) AX.er = axCan(src.width, src.height); const y = AX.er.getContext('2d'); y.globalCompositeOperation = axTool === 'add' ? 'destination-out' : 'source-over'; y.strokeStyle = '#fff'; y.lineCap = 'round'; y.lineWidth = 24 / axV.k / ch.s; y.beginPath(); y.moveTo(...(last || q)); y.lineTo(q[0] + 0.01, q[1]); y.stroke(); y.globalCompositeOperation = 'source-over'; last = q; if (axTool === 'add') AX.sil = AX.sil0; AX.bc = null; axDraw(); return; } for (const c of [AX.sil, AX.silT]) { if (!c) continue; const y = c.getContext('2d'); y.globalCompositeOperation = axTool === 'add' ? 'source-over' : 'destination-out'; y.strokeStyle = y.fillStyle = '#1fc8a0'; y.lineCap = 'round'; y.lineWidth = 26 / axV.k / ch.s; y.beginPath(); y.moveTo(...(last || q)); y.lineTo(q[0] + 0.01, q[1]); y.stroke(); y.globalCompositeOperation = 'source-over'; } last = q; axDraw(); };
     const start = () => { // запомнить, от чего считать движение
       const P = [...pts.values()], e = AX.els[axSel]; g = { n: P.length, P, e0: e && { ...e }, ch0: { ...AX.ch }, moved: g ? g.moved : false, pushed: g ? g.pushed : false, hit: g ? g.hit : true };
     };
     st.addEventListener('pointerdown', (ev) => {
       if (!AX || !axV || pts.size > 1) return; try { st.setPointerCapture(ev.pointerId); } catch (e) {} const p = at(ev); pts.set(ev.pointerId, p);
-      if (axTab === 'mask') { if (pts.size === 1) { const c = axCan(AX.sil.width, AX.sil.height); c.getContext('2d').drawImage(AX.sil, 0, 0); axPush(); axHist[axHist.length - 1].sil = c; last = null; brush(p); } return; }
+      if (axTab === 'mask') { if (pts.size === 1) { const c = axCan(AX.sil.width, AX.sil.height); c.getContext('2d').drawImage(AX.sil, 0, 0); axPush(); axHist[axHist.length - 1].sil = c; if (AX.scene) { let e2 = null; if (AX.er) { e2 = axCan(c.width, c.height); e2.getContext('2d').drawImage(AX.er, 0, 0); } axHist[axHist.length - 1].er = e2; } last = null; brush(p); } return; }
       if (pts.size === 1) {
         g = null; const e = AX.els[axSel];
         if (e) { const c = axBox(e).pts[2]; if (Math.hypot(p[0] - c[0], p[1] - c[1]) < 24 / axV.k) { start(); const b = axBox(e); g.rot = [b.X, b.Y, Math.hypot(p[0] - b.X, p[1] - b.Y), Math.atan2(p[1] - b.Y, p[0] - b.X)]; return; } }
@@ -5122,21 +5331,220 @@
       else { const s = Math.max(0.05, Math.min(6, g.ch0.s * k)), q = s / g.ch0.s; ch.s = s; ch.x = m1[0] + (g.ch0.x - m0[0]) * q; ch.y = m1[1] + (g.ch0.y - m0[1]) * q; }
       axDraw();
     });
-    const up = (ev) => { pts.delete(ev.pointerId); last = null; if (!pts.size) g = null; else if (AX && axTab !== 'mask') { const was = g && g.pushed; start(); g.pushed = was; g.rot = null; } };
+    const up = (ev) => { if (AX && AX.scene && AX.er && axTab === 'mask' && pts.has(ev.pointerId)) { axErased(); axDraw(); } pts.delete(ev.pointerId); last = null; if (!pts.size) g = null; else if (AX && axTab !== 'mask') { const was = g && g.pushed; start(); g.pushed = was; g.rot = null; } };
     st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up); window.addEventListener('resize', () => axDraw());
   })();
   // --- откуда открывается ---
-  $('bAddTile').onclick = async () => {
+  $('bAddTile').onclick = () => { axWant = 0; axPick(); }; $('bSceneTile').onclick = () => { axWant = 1; axPick(); };
+  async function axPick() {
+    $('axPickT').textContent = axWant ? 'Кто на рисунке?' : 'К какому рисунку?'; $('axCam').style.display = axWant ? 'none' : ''; $('axGalT').textContent = axWant ? 'Выбрать из галереи' : 'Фото рисунка из галереи'; $('axGalS').textContent = axWant ? 'Картинка или фото рисунка' : 'Лист найдётся сам';
+    $('axCatLbl').style.display = $('axCats').style.display = axWant ? '' : 'none'; if (axWant) axCatChars().then((l) => axThumbs($('axCats'), l, async (s) => { closeSheet('shAdd'); busy(true); try { await axOpen({ can: canvasOf(cropToContent2(await loadImg(s)), 1400) }); } catch (e) { toast('Не получилось открыть картинку'); } busy(false); }));
     const list = (await all('recent')).filter((r) => !r.broken).slice(0, 12), box = $('axRecent'); box.innerHTML = ''; $('axRecLbl').style.display = list.length ? '' : 'none';
     for (const r of list) { const b = document.createElement('button'); b.className = 'th'; b.innerHTML = `<img src="${r.thumb}" alt="">`; b.onclick = async () => { closeSheet('shAdd'); busy(true); try { await axFromRec(r); } catch (e) { toast('Не получилось открыть рисунок'); } busy(false); }; box.appendChild(b); }
     openSheet('shAdd');
-  };
+  }
   $('axCam').onclick = () => { closeSheet('shAdd'); $('axPhotoCam').click(); }; $('axGal').onclick = () => { closeSheet('shAdd'); $('axPhotoGal').click(); };
-  for (const id of ['axPhotoCam', 'axPhotoGal']) $(id).onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) axOpen({ photo: f }); };
-  $('tAdd').onclick = () => { if (cur && cur.base) axFromDraw(); };
-  $('bFinAdd').onclick = async () => { closeSheet('shFinish'); if (cur) try { await axFromRec(cur.rec); } catch (e) { toast('Не получилось открыть рисунок'); } };
+  for (const id of ['axPhotoCam', 'axPhotoGal']) $(id).onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; if (!axWant) { axOpen({ photo: f }); return; } (async () => { busy(true); try { const im = await loadImg(f); await axOpen(flatSheet(im) ? { photo: f } : { can: canvasOf(cropToContent2(im), 1400) }); } catch (x) { toast('Не получилось открыть картинку'); } busy(false); })(); };
+  $('tAdd').onclick = () => { axWant = 0; if (cur && cur.base) axFromDraw(); };
+  $('bFinAdd').onclick = async () => { axWant = 0; closeSheet('shFinish'); if (cur) try { await axFromRec(cur.rec); } catch (e) { toast('Не получилось открыть рисунок'); } };
 
-  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { axOpen, axGo, axAdd, axUI, axFromDraw, get AX() { return AX; }, set axTab(v) { axTab = v; axUI(); }, adDbg, adBuild, adTick, adAt, adField, adReset, imgToScreen, toastOf: () => ($('toast') || {}).textContent, isInk, inkBody, inkExtra, makeBase, renderTo, buildSteps, buildPlan, loadImg, S, edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, get DT() { return DT; }, marks, matchScore, get alignDbg() { return alignDbg; }, get seenHits() { return seenHits; }, get seenBase() { return seenBase; }, hotSpots, enterDetail, exitDetail, screenToImg, imgToScreen, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
+  // ---------- продолжить с того же места ----------
+  // Место в рисунке храним отдельно от картинки — маленькая запись, поэтому можно сохранять часто.
+  const PG_KEY = 'srisovka.prog', PG_S = ['kind', 'style', 'pstyle', 'amount', 'thick', 'color', 'steps', 'colorSteps', 'shadeSteps', 'light', 'mirror'];
+  const pgAll = () => { try { return JSON.parse(localStorage.getItem(PG_KEY) || '{}'); } catch (e) { return {}; } };
+  const pgPut = (o) => { const L = Object.entries(o).sort((a, b) => b[1].t - a[1].t).slice(0, 14); for (let n = L.length; n >= 0; n -= 4) try { localStorage.setItem(PG_KEY, JSON.stringify(Object.fromEntries(L.slice(0, n)))); return; } catch (e) {} };
+  const pgDel = (id) => { const o = pgAll(); if (o[id]) { delete o[id]; pgPut(o); } };
+  let pgFrom = 0;
+  function pgSave() {
+    if (!inDraw || !cur || !cur.base || !cur.rec || !ov.width) return;
+    if (!cur.step && Date.now() - drawStart < 40000) return; // только заглянул — сохранять нечего
+    const A = cur.base._ad, n = S.steps && cur.base.plan ? cur.base.plan.n : 0, o = pgAll(), r1 = (v) => Math.round(v * 10) / 10;
+    o[cur.rec.id] = { t: Date.now(), step: cur.step, n, T: { ...T }, cut: S.cutBg && !!cur.cut, S: Object.fromEntries(PG_S.map((k) => [k, S[k]])), ad: A && A.f ? [...A.cps].slice(0, 900).map(([k, c]) => [k, r1(c.x), r1(c.y), r1(c.dx), r1(c.dy)]) : null };
+    pgPut(o);
+  }
+  setInterval(pgSave, 10000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pgSave(); }); addEventListener('pagehide', pgSave);
+  const pgText = (p) => (p.n ? `Шаг ${p.step + 1} из ${p.n}` : 'Не дорисовано');
+  async function pgResume(rec, p) {
+    Object.assign(S, p.S); S.cutBg = !!p.cut; saveS(); rec.t = Date.now(); put('recent', rec);
+    if (!await openImage(rec.blob, rec)) return;
+    cur.step = p.step || 0; const b = cur.base;
+    if (p.ad && p.ad.length) { b._ad = { cps: new Map(p.ad.map(([k, x, y, dx, dy]) => [k, { x, y, dx, dy, key: 'done', t0: 0, miss: 0, p: null }])), f: null, ver: 0, said: 1 }; adBuild(b); }
+    pickedMode = S.light ? 'screen' : 'camera'; resetT(); ov.width = 0; enterDraw(); Object.assign(T, p.T); refresh(false, 0); findStart();
+  }
+  async function pgCard() { // карточка «Продолжить» на главной
+    const P = pgAll(), list = (await all('recent')).filter((r) => P[r.id] && !r.broken).sort((a, b) => P[b.id].t - P[a.id].t), c = $('pgCard');
+    c.style.display = list.length ? '' : 'none'; if (!list.length) return;
+    const r = list[0], p = P[r.id]; $('pgImg').src = r.thumb; $('pgSub').textContent = pgText(p); $('pgBar').style.width = (p.n ? Math.round((p.step + 1) / p.n * 100) : 50) + '%';
+    c.onclick = () => pgResume(r, p);
+  }
+  function pgAsk(rec, p) { $('pgAskSub').textContent = pgText(p); $('pgGo').onclick = () => { closeSheet('shResume'); pgResume(rec, p); }; $('pgNew').onclick = () => { closeSheet('shResume'); pgDel(rec.id); rec.t = Date.now(); put('recent', rec); openImage(rec.blob, rec); }; openSheet('shResume'); }
+
+  // ---------- найти рисунок на листе: где лежит то, что уже нарисовано, туда и ставим картинку ----------
+  let FD = null, fdDbg = {};
+  function fdPoints() { // точки того, что уже должно быть на бумаге (в точках картинки)
+    const b = cur.base, { w, h } = b, a = [], f = adField(b); let part = false;
+    const add = (i) => { let x = i % w + 0.5, y = ((i / w) | 0) + 0.5; if (f) { const d = adAt(f, x, y); x += d[0]; y += d[1]; } a.push([x, y]); };
+    if (cur.ghost) { if (!b._ghP) { const d = cur.ghost.getContext('2d').getImageData(0, 0, w, h).data, q = new Uint8Array(w * h); for (let i = 0; i < q.length; i++) if (d[i * 4 + 3] > 130 && d[i * 4 + 2] > d[i * 4]) q[i] = 255; b._ghP = []; for (let i = 0; i < q.length; i++) if (q[i]) b._ghP.push(i); } const st = Math.max(1, Math.floor(b._ghP.length / 3000)); for (let k = 0; k < b._ghP.length; k += st) { const i = b._ghP[k]; a.push([i % w + 0.5, ((i / w) | 0) + 0.5]); } }
+    if (S.steps) { if (cur.step > 0) { const P = buildSteps(b); for (let i = 0; i < w * h; i++) { const l = P.lab[i]; if (l >= 0 && P.stepOf[l] >= 0 && P.stepOf[l] < cur.step) add(i); } } }
+    else if (!cur.ghost) { const al = thinCached(b); for (let i = 0; i < al.length; i++) if (al[i]) add(i); part = true; }
+    return { a, part };
+  }
+  const fdPick = (a, n) => { if (a.length <= n) return a; const o = []; for (let k = 0; k < n; k++) o.push(a[Math.floor((k + 0.5) * a.length / n)]); return o; };
+  function fdMap(pm, W, H) { // расстояние до ближайшего карандаша (до 12)
+    const D = new Float32Array(W * H).fill(12); for (let i = 0; i < pm.length; i++) if (pm[i]) D[i] = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; let v = D[i]; if (x) v = Math.min(v, D[i - 1] + 1); if (y) { v = Math.min(v, D[i - W] + 1); if (x) v = Math.min(v, D[i - W - 1] + 1.41); if (x < W - 1) v = Math.min(v, D[i - W + 1] + 1.41); } D[i] = v; }
+    for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; let v = D[i]; if (x < W - 1) v = Math.min(v, D[i + 1] + 1); if (y < H - 1) { v = Math.min(v, D[i + W] + 1); if (x < W - 1) v = Math.min(v, D[i + W + 1] + 1.41); if (x) v = Math.min(v, D[i + W - 1] + 1.41); } D[i] = v; }
+    return D;
+  }
+  // G — масштаб карты; t = { x, y, s, r } — центр картинки и размер на карте
+  async function findSheet() {
+    const b = cur.base, my = cur, { a: all0, part } = fdPoints(); if (all0.length < 60) return null;
+    const F = grabGray(0.5), W = F.W, H = F.H, pm = pencilMap(F, Math.max(3, Math.round(W / 60)));
+    // пылинки не считаем
+    { const seen = new Uint8Array(W * H), st = []; for (let i0 = 0; i0 < W * H; i0++) { if (!pm[i0] || seen[i0]) continue; const c = [i0]; seen[i0] = 1; st.push(i0); while (st.length) { const i = st.pop(); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j = i + dy * W + dx; if (j >= 0 && j < W * H && pm[j] && !seen[j]) { seen[j] = 1; st.push(j); c.push(j); } } } if (c.length < 8) for (const i of c) pm[i] = 0; } }
+    let ink = 0; for (let i = 0; i < pm.length; i++) if (pm[i]) ink++; if (ink < 60) return null;
+    const W2 = W >> 1, H2 = H >> 1, p2 = new Uint8Array(W2 * H2); for (let y = 0; y < H2 * 2; y++) for (let x = 0; x < W2 * 2; x++) if (pm[y * W + x]) p2[(y >> 1) * W2 + (x >> 1)] = 1;
+    const D1 = fdMap(pm, W, H), D2 = fdMap(p2, W2, H2), kx = parseFloat(ov.style.width) / b.w, ky = parseFloat(ov.style.height) / b.h, m = S.mirror ? -1 : 1;
+    const P = all0.map(([x, y]) => [(x - b.w / 2) * kx * m, (y - b.h / 2) * ky]), top = parseFloat(ov.style.top) || innerHeight / 2;
+    const cost = (pts, D, w, h, g, t, lim) => { const c = Math.cos(t.r) * t.s * g, s = Math.sin(t.r) * t.s * g, X = t.x * g, Y = t.y * g; let e = 0; for (let k = 0; k < pts.length; k++) { const q = pts[k], x = (X + c * q[0] - s * q[1]) | 0, y = (Y + s * q[0] + c * q[1]) | 0; const d = x < 0 || y < 0 || x >= w || y >= h ? lim : D[y * w + x]; e += d < lim ? d : lim; } return e / pts.length; };
+    const hits = (t) => { const g = 0.5, pts = fdPick(P, 1500), c = Math.cos(t.r) * t.s * g, s = Math.sin(t.r) * t.s * g, on = new Uint8Array(W * H); let k = 0, x0 = W, x1 = 0, y0 = H, y1 = 0;
+      for (const q of P) { const x = (t.x * g + c * q[0] - s * q[1]) | 0, y = (t.y * g + s * q[0] + c * q[1]) | 0; if (x >= 0 && y >= 0 && x < W && y < H) { on[y * W + x] = 1; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+      for (const q of pts) { const x = (t.x * g + c * q[0] - s * q[1]) | 0, y = (t.y * g + s * q[0] + c * q[1]) | 0; if (x >= 0 && y >= 0 && x < W && y < H && D1[y * W + x] < 2) k++; }
+      let near = 0, all1 = 0, dark = 0, exp = 0; const N = maxFilter(on, W, H, 2); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * W + x; all1++; if (D1[i] < 2) near++; if (pm[i]) { dark++; if (N[i]) exp++; } }
+      return { e: k / pts.length, chance: near / Math.max(1, all1), c: dark ? exp / dark : 0, dark, size: Math.max(x1 - x0, y1 - y0) }; };
+    const good = (q) => q.chance < 0.42 && q.c > 0.3 && q.size > 45 && (part ? q.c > 0.72 && q.e > 0.3 && q.e > q.chance * 1.6 : q.e > 0.66 && q.e > q.chance * 1.7 + 0.12);
+    const start = { x: innerWidth / 2 + T.x, y: top + T.y, s: T.s, r: T.r };
+    const refine = (t, rounds) => { for (const [D, w, h, g, n, lim, st] of rounds) { const pts = fdPick(P, n); let e = cost(pts, D, w, h, g, t, lim), d = st; while (d > 0.25) { let best = null; const R = d / (0.3 * W / 0.5) * 1.6; for (const [k, v] of [['x', d], ['x', -d], ['y', d], ['y', -d], ['r', R], ['r', -R], ['s', t.s * R], ['s', -t.s * R]]) { const q = { ...t, [k]: t[k] + v }; if (q.s < start.s * 0.48 || q.s > start.s * 2.1) continue; const z = cost(pts, D, w, h, g, q, lim); if (z < e - 1e-6) { e = z; best = q; } } if (best) t = best; else d /= 2; } t.e = e; } return t; };
+    const fineR = [[D1, W, H, 0.5, 700, 6, 3], [D1, W, H, 0.5, 1500, 3, 1]];
+    { const t = refine({ ...start }, [[D1, W, H, 0.5, 500, 10, 8], ...fineR]), q = hits(t); if (good(q)) { fdDbg = { near: 1, q }; return { t: polish(t), q }; } }
+    // последняя доводка: середина линии картинки — на середину карандашной линии, доли точки
+    function polish(t) {
+      const F2 = grabGray(1), w = F2.W, h = F2.H, m = pencilMap(F2, Math.max(3, Math.round(w / 60))).map((v) => v * 255), B = boxBlur(boxBlur(m, w, h, 2), w, h, 2), pts = fdPick(P, 1200);
+      const val = (t) => { const c = Math.cos(t.r) * t.s, s = Math.sin(t.r) * t.s; let e = 0; for (const q of pts) { const x = t.x + c * q[0] - s * q[1] - 0.5, y = t.y + s * q[0] + c * q[1] - 0.5, X = Math.floor(x), Y = Math.floor(y); if (X < 0 || Y < 0 || X >= w - 1 || Y >= h - 1) continue; const a = x - X, b2 = y - Y, i = Y * w + X; e += (B[i] * (1 - a) + B[i + 1] * a) * (1 - b2) + (B[i + w] * (1 - a) + B[i + w + 1] * a) * b2; } return e; };
+      // крутим вокруг середины уже нарисованного, а не всей картинки
+      let mx = 0, my2 = 0, R = 0; for (const q of pts) { mx += q[0]; my2 += q[1]; } mx /= pts.length; my2 /= pts.length; for (const q of pts) R = Math.max(R, Math.hypot(q[0] - mx, q[1] - my2)); R = Math.max(20, R * t.s);
+      const at = (o) => { const c = Math.cos(o.r) * o.s, s = Math.sin(o.r) * o.s; return { x: o.cx - (c * mx - s * my2), y: o.cy - (s * mx + c * my2), s: o.s, r: o.r }; };
+      const c0 = Math.cos(t.r) * t.s, s0 = Math.sin(t.r) * t.s; let o = { cx: t.x + c0 * mx - s0 * my2, cy: t.y + s0 * mx + c0 * my2, s: t.s, r: t.r }, e = val(at(o));
+      for (let d = 3; d > 0.08;) { let best = null; for (const [k, v] of [['cx', d], ['cx', -d], ['cy', d], ['cy', -d], ['r', d / R], ['r', -d / R], ['s', o.s * d / R], ['s', -o.s * d / R]]) { const n = { ...o, [k]: o[k] + v }, z = val(at(n)); if (z > e + 1e-6) { e = z; best = n; } } if (best) o = best; else d /= 2; }
+      return at(o);
+    }
+    // ищем по всему листу: повороты, размеры, места — грубо, потом лучшие уточняем
+    const pts = fdPick(P, 150), top1 = []; let sx = 0, sy = 0; for (const q of P) { sx += q[0]; sy += q[1]; } sx /= P.length; sy /= P.length;
+    for (let ri = 0; ri <= 12; ri++) { const r = start.r + (ri % 2 ? 1 : -1) * Math.ceil(ri / 2) * 0.085;
+      for (let k = -11; k <= 11; k++) { const s = start.s * Math.pow(1.065, k), c = Math.cos(r) * s, z = Math.sin(r) * s, ox = c * sx - z * sy, oy = z * sx + c * sy; let b1 = null;
+        for (let y = innerHeight * 0.16; y < innerHeight * 0.86; y += 16) for (let x = innerWidth * 0.14; x < innerWidth * 0.88; x += 16) { const t = { x: x - ox, y: y - oy, s, r }, e = cost(pts, D2, W2, H2, 0.25, t, 7); if (!b1 || e < b1.e) b1 = { ...t, e }; }
+        top1.push(b1); }
+      await new Promise((q) => setTimeout(q, 0)); if (cur !== my || !FD) return null; }
+    top1.sort((p, q) => p.e - q.e); let best = null;
+    for (const t0 of top1.slice(0, 14)) { const t = refine(t0, [[D2, W2, H2, 0.25, 300, 10, 10], ...fineR]), q = hits(t); if (!best || (good(q) - good(best.q) || (part ? q.c + q.e : q.e - q.chance + q.c * 0.3) - (part ? best.q.c + best.q.e : best.q.e - best.q.chance + best.q.c * 0.3)) > 0) best = { t, q }; }
+    fdDbg = { best }; return best && good(best.q) ? { t: polish(best.t), q: best.q } : null;
+  }
+  function findStop(ok) { if (!FD) return; clearTimeout(FD.timer); FD = null; $('fdPill').classList.remove('show'); if (ok) { scheduleAnchor(700); adBase = null; resetSeen(); offReset(); } }
+  async function findStart(say) {
+    findStop(); if (S.light || !cur || !cur.base) { if (say) toast('Работает только с камерой'); return; }
+    if (fdPoints().a.length < 60) { if (say) toast('Сначала нарисуй хотя бы один шаг'); return; }
+    const me = FD = { t0: Date.now(), T0: { ...T } }; $('fdPill').classList.add('show');
+    const tick = async () => {
+      if (FD !== me) return; if (!inDraw || DT) { findStop(); return; }
+      if (Math.hypot(T.x - me.T0.x, T.y - me.T0.y) > 3 || T.s !== me.T0.s || T.r !== me.T0.r) { findStop(); return; } // поставил сам
+      if (camReady() && !ptrs.size) { let R = null; try { R = await findSheet(); } catch (e) { R = null; } if (FD !== me) return;
+        if (R && !ptrs.size) { const t = R.t; T.x = t.x - innerWidth / 2; T.y = t.y - (parseFloat(ov.style.top) || innerHeight / 2); T.s = t.s; T.r = t.r; applyT(true, true); findStop(true); toast('Нашёл твой рисунок', 2200); return; } }
+      if (Date.now() - me.t0 > 60000) { findStop(); toast('Не нашёл рисунок — поставь картинку пальцами', 3000); return; }
+      me.timer = setTimeout(tick, 900);
+    };
+    me.timer = setTimeout(tick, 1200);
+  }
+  $('fdStop').onclick = () => findStop(); $('tFind').onclick = () => { $('panel').classList.add('folded'); findStart(true); };
+
+  // ---------- пропущенные детали: ведём к ним по одной ----------
+  function missOf(b, on, pmNear, W, H, G) { // линии картинки, у которых на листе нет карандаша
+    const m = new Uint8Array(W * H); for (let i = 0; i < m.length; i++) if (on[i] && !pmNear[i]) m[i] = 1;
+    const g = maxFilter(m, W, H, 3), lab = new Int32Array(W * H), st = []; let n = 0;
+    for (let i0 = 0; i0 < g.length; i0++) { if (!g[i0] || lab[i0]) continue; lab[i0] = ++n; st.push(i0); while (st.length) { const i = st.pop(), x = i % W; for (const j of [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < g.length && g[j] && !lab[j]) { lab[j] = n; st.push(j); } } }
+    const al = thinCached(b), f = adField(b), to = imgToScreen(b), R = Array.from({ length: n + 1 }, () => []);
+    for (let i = 0; i < al.length; i++) { if (!al[i]) continue; let x = i % b.w + 0.5, y = ((i / b.w) | 0) + 0.5; if (f) { const d = adAt(f, x, y); x += d[0]; y += d[1]; } const q = to(x, y), X = (q[0] * G) | 0, Y = (q[1] * G) | 0; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const l = lab[Y * W + X]; if (l && !pmNear[Y * W + X]) R[l].push(i); }
+    const u = Math.max(b.w, b.h), L = R.filter((a) => a.length > u / 90).sort((p, q) => q.length - p.length).slice(0, 90).map((idx) => { let x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0; for (const i of idx) { const x = i % b.w, y = (i / b.w) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { idx: Int32Array.from(idx), x0, x1, y0, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }; });
+    // соседние кусочки — одним местом, чтобы не прыгать по крошкам
+    for (let go = true; go;) { go = false; for (let i = 0; i < L.length && !go; i++) for (let j = i + 1; j < L.length && !go; j++) { const p = L[i], q = L[j], gx = Math.max(0, p.x0 - q.x1, q.x0 - p.x1), gy = Math.max(0, p.y0 - q.y1, q.y0 - p.y1), x0 = Math.min(p.x0, q.x0), x1 = Math.max(p.x1, q.x1), y0 = Math.min(p.y0, q.y0), y1 = Math.max(p.y1, q.y1); if (Math.hypot(gx, gy) > u * 0.06 || Math.max(x1 - x0, y1 - y0) > u * 0.2) continue; const idx = new Int32Array(p.idx.length + q.idx.length); idx.set(p.idx); idx.set(q.idx, p.idx.length); L[i] = { idx, x0, x1, y0, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }; L.splice(j, 1); go = true; } }
+    const out = []; let c = { cx: 0, cy: 0 }; while (L.length) { let bi = 0, bd = 1e18; L.forEach((q, i) => { const d = Math.hypot(q.cx - c.cx, q.cy - c.cy); if (d < bd) { bd = d; bi = i; } }); c = L.splice(bi, 1)[0]; out.push(c); } // от ближнего к ближнему
+    return out;
+  }
+  function missZoom() { const s = DT.steps[DT.step], b = cur.base, u = Math.max(b.w, b.h), p = u * 0.035; DT.at = DT.step; DT.poly = []; const rx = (s.x1 - s.x0) / 2 + p, ry = (s.y1 - s.y0) / 2 + p; for (let k = 0; k < 36; k++) DT.poly.push([s.cx + rx * Math.cos(k * Math.PI / 18), s.cy + ry * Math.sin(k * Math.PI / 18)]);
+    const f = imgToScreen(b), [x, y] = f(s.cx, s.cy), k0 = parseFloat(ov.style.width) / b.w * T.s, z = Math.min(4, Math.max(1, Math.min(innerWidth * 0.6 / (rx * 2 * k0), innerHeight * 0.36 / (ry * 2 * k0)))); Z.s = z; Z.x = innerWidth / 2 - z * x; Z.y = innerHeight * 0.45 - z * y; applyZ(true); lupa = z > 1.05; $('bLupa').classList.toggle('on', lupa); }
+  function enterMiss(list) {
+    const b = cur.base, mask = new Uint8Array(b.w * b.h); for (const s of list) for (const i of s.idx) mask[i] = 1;
+    DT = { id: ++dtId, miss: true, at: -1, poly: [], bb: { x0: 0, y0: 0, x1: b.w - 1, y1: b.h - 1 }, mask, steps: list.map((s) => ({ ...s, name: 'Осталось дорисовать' })), step: 0, savedZ: { s: 1, x: 0, y: 0 }, savedLupa: false };
+    $('dtPill').classList.add('show'); $('dtPill').querySelector('b').textContent = 'Пропущенное'; resetSeen(); refresh(false, 0);
+  }
+  $('bFinMiss').onclick = async () => {
+    const L = $('bFinMiss')._l; closeSheet('shFinish'); if (!L || !cur || !cur.base) return; pgFrom = cur.rec.id; enterDraw(); refresh(false, 0);
+    for (let k = 0; k < 40 && !camReady(); k++) await new Promise((r) => setTimeout(r, 150)); if (!inDraw || S.light) return;
+    await new Promise((r) => setTimeout(r, 500)); FD = {}; let R = null; try { R = await findSheet(); } catch (e) {} FD = null; // телефон могли чуть сдвинуть
+    if (R && inDraw) { const t = R.t; T.x = t.x - innerWidth / 2; T.y = t.y - (parseFloat(ov.style.top) || innerHeight / 2); T.s = t.s; T.r = t.r; applyT(true, true); scheduleAnchor(900); }
+    if (inDraw) enterMiss(L);
+  };
+
+  // ---------- меньше подсказок: линии с просветами, с каждым рисунком просветы больше ----------
+  const FADE = [1, 0.78, 0.6, 0.44, 0.3, 0.18]; let fadePeek = 0;
+  function fadeKeep(b, P) { // какие точки линий показать: штрихи вдоль самой линии
+    const lv = Math.max(1, Math.min(5, ST.fade || 1)), key = P.key + '|' + lv; if (b._fade && b._fade.key === key) return b._fade.k;
+    const { w, h } = b, n = w * h, arc = new Int32Array(n).fill(-1), per = Math.max(w, h) / 16, k = new Uint8Array(n), seen = new Uint8Array(n);
+    for (let i0 = 0; i0 < n; i0++) { const l = P.lab[i0]; if (l < 0 || seen[i0]) continue;
+      const run = (s, A) => { let q = [s], last = s, d = 0; A[s] = 0; while (q.length) { const nx = []; for (const i of q) { last = i; const x = i % w; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (x + dx < 0 || x + dx >= w) continue; const j = i + dy * w + dx; if (j >= 0 && j < n && P.lab[j] === l && A[j] < 0) { A[j] = d + 1; nx.push(j); } } } q = nx; d++; } return [last, d]; };
+      const t = {}; const px = new Proxy({}, { get: (_, j) => (j in t ? t[j] : -1), set: (_, j, v) => { t[j] = v; return true; } }), [end] = run(i0, px); run(end, arc); for (const j in t) seen[j] = 1; }
+    for (let i = 0; i < n; i++) if (arc[i] >= 0) { const a = arc[i] % per; k[i] = a < per * FADE[lv] ? 1 : 0; }
+    b._fade = { key, k }; return k;
+  }
+  $('tFade').onclick = () => { if (!S.steps) { toast('Работает, когда рисуешь по шагам', 2400); return; } S.fade = !S.fade; if (S.fade && !ST.fade) ST.fade = 1; saveS(); saveST(); syncDrawUI(); refresh(false, 0); toast(S.fade ? `Уровень ${ST.fade} из 5 · нажми на номер шага — покажу линию целиком` : 'Линии снова целиком', 3000); };
+  document.querySelector('#stepBar .stl').addEventListener('click', () => { if (!S.fade || DT) return; clearTimeout(fadePeek); fadePeek = setTimeout(() => { fadePeek = 0; refresh(false, 0); }, 2500); refresh(false, 0); });
+
+  // ---------- пипетка: какой карандаш и как нажимать ----------
+  const PIP = [[0.07, 'Бумага', 'не закрашивай'], [0.24, '2H', 'едва касаясь'], [0.42, 'HB', 'легко'], [0.6, '2B', 'средний нажим'], [0.8, '4B', 'сильнее'], [2, '6B', 'с нажимом, плотно']];
+  function toneRange(b) { if (b._tone) return b._tone; const v = []; for (let i = 0; i < b.gray.length; i += 7) if (b.rgba[i * 4 + 3] > 128) v.push(b.gray[i]); v.sort((p, q) => p - q); const lo = v[Math.floor(v.length * 0.01)] || 0, hi = v[Math.floor(v.length * 0.97)] || 255; return (b._tone = { lo, hi: Math.max(lo + 40, hi) }); }
+  function pipAt(px, py) {
+    const b = cur.base, [ix, iy] = screenToImg(b)(px, py), r = Math.max(2, Math.round(Math.max(b.w, b.h) / 160)); if (ix < 0 || iy < 0 || ix >= b.w || iy >= b.h) return null;
+    let R = 0, G = 0, B = 0, n = 0; for (let y = Math.max(0, iy - r | 0); y <= Math.min(b.h - 1, iy + r); y++) for (let x = Math.max(0, ix - r | 0); x <= Math.min(b.w - 1, ix + r); x++) { const j = (y * b.w + x) * 4, a = b.rgba[j + 3] / 255; R += b.rgba[j] * a + 255 * (1 - a); G += b.rgba[j + 1] * a + 255 * (1 - a); B += b.rgba[j + 2] * a + 255 * (1 - a); n++; }
+    R /= n; G /= n; B /= n; const t = toneRange(b), v = Math.max(0, Math.min(1, 1 - (0.299 * R + 0.587 * G + 0.114 * B - t.lo) / (t.hi - t.lo))), P = PIP.find((q) => v < q[0]); let col = null;
+    if (Math.max(R, G, B) - Math.min(R, G, B) > 28) { const L = toLab(R, G, B); let bd = 1e9; for (const c of PENCILS) { const d = (c.lab[0] - L[0]) ** 2 * 0.6 + (c.lab[1] - L[1]) ** 2 + (c.lab[2] - L[2]) ** 2; if (d < bd) { bd = d; col = c; } } }
+    return { css: `rgb(${R | 0},${G | 0},${B | 0})`, v, pen: P[1], how: P[2], col };
+  }
+  function pipShow(e) { const q = pipAt(e.clientX, e.clientY), d = $('pipDot'); d.style.display = q ? '' : 'none'; if (!q) return; d.style.left = e.clientX + 'px'; d.style.top = e.clientY + 'px'; $('pipSw').style.background = q.css; $('pipTxt').textContent = q.pen === 'Бумага' && !q.col ? 'Бумага · не закрашивай' : (q.col ? q.col.name + ' · ' : '') + (q.pen === 'Бумага' ? 'едва касаясь' : q.pen + ' · ' + q.how); }
+  function pipSet(on) { $('pipLayer').classList.toggle('show', on); $('pipPill').classList.toggle('show', on); $('pipDot').style.display = 'none'; if (on) { $('pipTxt').textContent = 'Нажми на картинку'; $('pipSw').style.background = 'transparent'; $('panel').classList.add('folded'); } }
+  let pipDown = false; const PL0 = $('pipLayer');
+  PL0.addEventListener('pointerdown', (e) => { pipDown = true; try { PL0.setPointerCapture(e.pointerId); } catch (x) {} pipShow(e); }); PL0.addEventListener('pointermove', (e) => { if (pipDown) pipShow(e); }); for (const n of ['pointerup', 'pointercancel']) PL0.addEventListener(n, () => { pipDown = false; });
+  $('pipDone').onclick = () => pipSet(false); $('tPip').onclick = () => { if (cur && cur.base) pipSet(true); };
+
+  // ---------- проверка теней: сравниваем тон на листе с картинкой ----------
+  function toneCheck() {
+    if (!camReady()) return { err: 'Работает только с камерой' }; const b = cur.base; if (isInk(b)) return { err: 'На этой картинке нет теней' };
+    const F = grabGray(0.5), { W, H, g } = F, tr = toneRange(b), to = screenToImg(b), R = Math.max(2, Math.round(Math.max(b.w, b.h) / 110)), gb = boxBlur(b.gray, b.w, b.h, R), cb = boxBlur(g, W, H, 4), C = 5, gw = Math.floor(W / C), gh = Math.floor(H / C), t = new Float32Array(gw * gh).fill(-1), d = new Float32Array(gw * gh);
+    const pap = []; let x0 = gw, x1 = 0, y0 = gh, y1 = 0;
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const sx = (x + 0.5) * C / 0.5, sy = (y + 0.5) * C / 0.5, q = to(sx * Z.s + Z.x, sy * Z.s + Z.y), ix = q[0] | 0, iy = q[1] | 0; if (ix < 2 || iy < 2 || ix >= b.w - 2 || iy >= b.h - 2) continue; const v = Math.max(0, Math.min(1, 1 - (gb[iy * b.w + ix] - tr.lo) / (tr.hi - tr.lo))), k = y * gw + x; t[k] = v; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    // бумага: самые светлые места в каждом куске, по ним — плоскость (свет на листе неровный)
+    const A = [0, 0, 0, 0, 0, 0, 0, 0, 0], B = [0, 0, 0], bw = Math.max(3, Math.ceil((x1 - x0) / 6)), bh = Math.max(3, Math.ceil((y1 - y0) / 6)), all1 = [];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (t[y * gw + x] >= 0) all1.push(cb[Math.round((y + 0.5) * C) * W + Math.round((x + 0.5) * C)]); if (all1.length < 60) return { err: 'Картинка не на листе' }; all1.sort((p, q) => p - q); const hiAll = all1[Math.floor(all1.length * 0.93)];
+    for (let Y = y0; Y <= y1; Y += bh) for (let X = x0; X <= x1; X += bw) { let m = null; for (let y = Y; y < Y + bh && y <= y1; y++) for (let x = X; x < X + bw && x <= x1; x++) { if (t[y * gw + x] < 0) continue; const v = cb[Math.round((y + 0.5) * C) * W + Math.round((x + 0.5) * C)]; if (!m || v > m[2]) m = [x / gw, y / gh, v]; } if (m && m[2] > hiAll * 0.8) pap.push(m); }
+    let pl = [hiAll, 0, 0]; if (pap.length > 7) { for (const [x, y, v] of pap) { const f = [1, x, y]; for (let i = 0; i < 3; i++) { B[i] += f[i] * v; for (let j = 0; j < 3; j++) A[i * 3 + j] += f[i] * f[j]; } } const M = [0, 1, 2].map((i) => [A[i * 3], A[i * 3 + 1], A[i * 3 + 2], B[i]]); let ok = true; for (let i = 0; i < 3; i++) { let p = i; for (let r = i; r < 3; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r; [M[i], M[p]] = [M[p], M[i]]; if (Math.abs(M[i][i]) < 1e-6) { ok = false; break; } for (let r = 0; r < 3; r++) if (r !== i) { const f = M[r][i] / M[i][i]; for (let c = i; c < 4; c++) M[r][c] -= f * M[i][c]; } } if (ok) pl = [0, 1, 2].map((i) => M[i][3] / M[i][i]); }
+    let tt = 0, td = 0, dm = 0, n = 0; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = y * gw + x; if (t[k] < 0) continue; const p = Math.max(60, pl[0] + pl[1] * x / gw + pl[2] * y / gh); d[k] = Math.max(0, 1 - cb[Math.round((y + 0.5) * C) * W + Math.round((x + 0.5) * C)] / p); if (t[k] > 0.12) { tt += t[k] * t[k]; td += t[k] * d[k]; } if (t[k] > 0.25) { dm += d[k]; n++; } }
+    if (n < 12) return { err: 'На этой картинке почти нет теней' }; if (dm / n < 0.05) return { err: 'Теней на листе пока не видно' };
+    const a = Math.max(0.15, Math.min(0.95, td / tt)), th = Math.max(0.045, a * 0.2), diff = new Float32Array(gw * gh); let bad = 0, cnt = 0, lo = 0, hi = 0; // у каждого своя сила нажима: сравниваем не черноту, а разницу между местами
+    for (let k = 0; k < t.length; k++) if (t[k] >= 0) { diff[k] = t[k] * a - d[k]; if (t[k] > 0.12 || d[k] > th * 1.2) { cnt++; if (Math.abs(diff[k]) > th) { bad++; if (diff[k] > 0) lo++; else hi++; } } }
+    const cv = axCan((x1 - x0 + 1) * C, (y1 - y0 + 1) * C), cx = cv.getContext('2d'); cx.drawImage(seenC, x0 * C, y0 * C, cv.width, cv.height, 0, 0, cv.width, cv.height);
+    const hm = axCan(x1 - x0 + 1, y1 - y0 + 1), hx = hm.getContext('2d'), id = hx.createImageData(hm.width, hm.height); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const q = diff[y * gw + x], j = ((y - y0) * hm.width + x - x0) * 4, s = Math.min(1, Math.max(0, (Math.abs(q) - th * 0.85) / (th * 1.3))); id.data[j] = q > 0 ? 30 : 255; id.data[j + 1] = q > 0 ? 130 : 120; id.data[j + 2] = q > 0 ? 255 : 20; id.data[j + 3] = s * 170; } hx.putImageData(id, 0, 0); cx.imageSmoothingQuality = 'high'; cx.drawImage(hm, 0, 0, cv.width, cv.height);
+    return { score: Math.round(100 * (1 - bad / Math.max(1, cnt))), a, lo: lo / cnt, hi: hi / cnt, img: cv.toDataURL('image/jpeg', 0.88) };
+  }
+  $('tTone').onclick = () => { if (!cur || !cur.base) return; let r; try { r = toneCheck(); } catch (e) { r = { err: 'Не получилось — попробуй ещё раз' }; } if (r.err) { toast(r.err, 2600); return; } $('toneScore').textContent = r.score + '%'; $('toneScore').style.color = r.score >= 80 ? '#2ec767' : r.score >= 55 ? '#ffb020' : '#ff5a7a'; $('toneImg').src = r.img; openSheet('shTone'); };
+
+  // ---------- мой прогресс ----------
+  let prA = null, prB = null;
+  async function renderProgress(list) {
+    const L = list.filter((r) => !r.broken && r.blob instanceof Blob).sort((a, b) => a.t - b.t), box = $('progBox'), lg = (ST.log || []).slice(-30); box.style.display = L.length > 1 || lg.length > 1 ? '' : 'none'; $('progPair').style.display = L.length > 1 ? '' : 'none';
+    if (L.length > 1) { const pick = (id, d) => L.find((r) => r.id === id) || d, A = pick(prA, L[0]), B = pick(prB, L[L.length - 1]), put1 = (k, r) => { const f = $(k); f.querySelector('img').src = r.thumb; f.querySelector('small').textContent = new Date(r.t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }); f.onclick = () => openViewer(r); }; put1('prOne', A); put1('prTwo', B); const go = (r, st, other, set) => { let i = L.indexOf(r); do { i = (i + st + L.length) % L.length; } while (L[i] === other && L.length > 2); set(L[i].id); renderProgress(list); }; $('prA').onclick = () => go(A, 1, B, (v) => { prA = v; }); $('prB').onclick = () => go(B, -1, A, (v) => { prB = v; }); }
+    const sv = $('progLine'); sv.style.display = lg.length > 1 ? '' : 'none'; if (lg.length > 1) { const X = (i) => 14 + 292 * i / (lg.length - 1), Y = (s) => 78 - 62 * s / 100; sv.innerHTML = `<path d="M14 78H306" stroke="var(--line)" stroke-width="1.5"/><path d="${lg.map((q, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(q.s).toFixed(1)).join('')}" fill="none" stroke="var(--pink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` + lg.map((q, i) => (i === 0 || i === lg.length - 1 ? `<circle cx="${X(i).toFixed(1)}" cy="${Y(q.s).toFixed(1)}" r="4.5" fill="var(--pink)"/><text x="${X(i).toFixed(1)}" y="${(Y(q.s) - 9).toFixed(1)}" text-anchor="${i ? 'end' : 'start'}" font-size="13" font-weight="700" fill="var(--text)">${q.s}%</text>` : '')).join(''); }
+  }
+
+  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { set axWant(v) { axWant = v; }, axChar, axSceneCan, axErased, axEyes, sheetQuad, flatSheet, axTilt, axHead, pgSave, pgAll, pgResume, findSheet, findStart, missOf, enterMiss, pipAt, toneCheck, renderProgress, fadeKeep, get FD() { return FD; }, set FD(v) { FD = v; }, get fdDbg() { return fdDbg; }, get DT() { return DT; }, axOpen, axGo, axAdd, axUI, axFromDraw, get AX() { return AX; }, set axTab(v) { axTab = v; axUI(); }, adDbg, adBuild, adTick, adAt, adField, adReset, imgToScreen, toastOf: () => ($('toast') || {}).textContent, isInk, inkBody, inkExtra, makeBase, renderTo, buildSteps, buildPlan, loadImg, S, edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, get DT() { return DT; }, marks, matchScore, get alignDbg() { return alignDbg; }, get seenHits() { return seenHits; }, get seenBase() { return seenBase; }, hotSpots, enterDetail, exitDetail, screenToImg, imgToScreen, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
 
   // ---------- тема ----------
   function setTheme(t) {
