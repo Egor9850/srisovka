@@ -116,6 +116,36 @@
   ]
  },
  {
+  "id": "tex",
+  "name": "Фактуры",
+  "items": [
+   {
+    "src": "catalog/tex/1.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/tex/2.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/tex/3.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/tex/4.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/tex/5.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/tex/6.webp",
+    "lv": "medium"
+   }
+  ]
+ },
+ {
   "id": "anime",
   "name": "Аниме",
   "items": [

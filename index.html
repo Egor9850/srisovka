@@ -535,6 +535,14 @@
   .pdots { display: flex; flex-wrap: wrap; justify-content: flex-end; max-width: 46%; gap: 3px; }
   .pdots i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(128,128,128,.4); }
   .pap { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; border: 1px solid rgba(128,128,128,.5); }
+  #refPic { position: absolute; left: 14px; top: calc(var(--st, 0px) + 74px); width: 92px; z-index: 6; display: none; padding: 3px; background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.35); } #refPic.show { display: block; } #refPic img { width: 100%; max-height: 124px; object-fit: contain; display: block; border-radius: 9px; } #refPic.big { width: min(86vw, 420px); } #refPic.big img { max-height: 58vh; }
+  .hints { display: grid; gap: 8px; } .hints button { display: flex; align-items: center; gap: 14px; padding: 13px 14px; border-radius: 16px; background: var(--soft2); text-align: left; border: 1.5px solid transparent; } .hints button.on { border-color: var(--pink); } .hints svg { width: 28px; height: 28px; flex: none; } .hints b { font-size: 15px; font-weight: 600; } .hints small { display: block; color: var(--muted); font-size: 12px; }
+  .tips { margin: 0 0 12px; } .tips div { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 15px; } .tips i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #7c4dff; color: #fff; font: 800 13px/24px -apple-system, sans-serif; text-align: center; }
+  .week { display: flex; align-items: flex-end; justify-content: space-between; height: 84px; margin-bottom: 14px; } .week div { flex: 1; text-align: center; } .week i { display: block; width: 18px; margin: 3px auto; border-radius: 5px; background: var(--pink); } .week small, .week em { font-size: 11px; color: var(--muted); font-style: normal; }
+  #trBox { max-height: 52vh; overflow: auto; } #trBox .opt img { width: 42px; height: 54px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); } #trBox em { margin-left: auto; font-style: normal; font-weight: 700; color: #2ec767; }
+  #psList { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; max-height: 50vh; overflow: auto; } .pch { position: relative; } .pch .th { width: 100%; } .pch .th img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 14px; display: block; } .pch .px { position: absolute; right: 4px; top: 4px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; } .pch .px svg { width: 14px; height: 14px; }
+  .calrow { display: flex; gap: 6px; overflow-x: auto; padding: 12px 0; } .calrow button { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(128,128,128,.4); opacity: .45; } .calrow button.ok { opacity: 1; } .calrow button.on { border-color: var(--pink); opacity: 1; }
+  .twob { display: flex; gap: 10px; } .twob .btn { margin: 0; flex: 1; }
   .pens { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 58vh; overflow: auto; -webkit-overflow-scrolling: touch; }
   .pens button { display: flex; align-items: center; gap: 9px; padding: 10px 11px; border-radius: 14px; background: var(--soft2); font-size: 14px; text-align: left; opacity: .5; border: 1.5px solid transparent; }
   .pens button i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(128,128,128,.45); }
@@ -607,13 +615,21 @@
       </button>
     </div>
     <div class="tiles" style="margin-top:12px">
-      <button class="tile wide" id="bAddTile">
+      <button class="tile" id="bAddTile">
         <span class="ti" style="background:linear-gradient(135deg,#ff8a3d,#f2346e)"><svg class="i" viewBox="0 0 24 24"><path d="M3 16.5c3 2 15 2 18 0M6.5 15.5L8 6.5c2-1.4 6-1.4 8 0l1.5 9M7.4 12c2.6 1.3 6.6 1.3 9.2 0"/></svg></span>
-        <span><b>Добавить</b><small>Фон или предмет к готовому рисунку</small></span>
+        <span><b>Добавить</b><small>Фон, предмет</small></span>
       </button>
-      <button class="tile wide" id="bSceneTile">
+      <button class="tile" id="bPoseTile">
+        <span class="ti" style="background:linear-gradient(135deg,#f2346e,#7c4dff)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.5"/><path d="M12 7v7M12 9.5L6 7M12 9.5l5 3 2-4M12 14l-4 7M12 14l3 3-1 4"/></svg></span>
+        <span><b>Персонаж</b><small>Поза, эмоция</small></span>
+      </button>
+      <button class="tile" id="bTrainTile">
+        <span class="ti" style="background:linear-gradient(135deg,#2ec767,#18a4d8)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5v3"/></svg></span>
+        <span><b>Тренировка</b><small>На 5 минут</small></span>
+      </button>
+      <button class="tile" id="bSceneTile">
         <span class="ti" style="background:linear-gradient(135deg,#7c4dff,#22b8cf)"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="8.5" r="3.2"/><circle cx="16.5" cy="9.5" r="2.7"/><path d="M2.5 20a5.5 5.5 0 0111 0M14 15.4a4.8 4.8 0 017.5 4.1"/></svg></span>
-        <span><b>Сцена</b><small>Персонажи вместе, новый образ</small></span>
+        <span><b>Сцена</b><small>Герои вместе</small></span>
       </button>
     </div>
     <button class="daily" id="pgCard" style="display:none"><img id="pgImg" alt=""><span class="dt"><b>Продолжить</b><small id="pgSub"></small><span class="pgbar"><i id="pgBar"></i></span></span></button>
@@ -719,6 +735,7 @@
       <button data-fx="fantasy">Фэнтези</button>
       <button data-fx="cyber">Киберпанк</button>
     </div>
+    <button class="sw-row rowbtn" id="bPost"><span><b>Большой рисунок</b><small id="postSub">Из нескольких листов А4</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <div id="lookConvSlot">
       <div id="look">
         <div class="seg big" id="kindSeg"><button data-k="lines">Линии</button><button data-k="photo">Картина</button></div>
@@ -769,6 +786,8 @@
         </label>
         <button class="sw-row rowbtn" id="bReal"><span><b>Реализм</b><small id="realSub"></small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
         <div id="stepOpts">
+          <div class="lbl">Сколько шагов</div>
+          <div class="seg big" id="densSeg"><button data-d="fast">Быстро</button><button data-d="mid">Обычно</button><button data-d="full">Подробно</button></div>
           <label class="sw-row" id="rowCS">
             <span><b>Раскраска по шагам</b><small>После линий — по кусочку: каким карандашом и куда штрихи</small></span>
             <span class="toggle"><input type="checkbox" id="tColorSteps"><i></i></span>
@@ -853,6 +872,17 @@
   <input type="file" id="axFile" accept="image/*" style="display:none">
 </section>
 
+<section class="screen" id="pose">
+  <div class="hdr center">
+    <button class="icon-btn" id="psX"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="name" id="psT"></div>
+    <button class="link" id="psGo"></button>
+  </div>
+  <div class="mgpages"><button id="psJ">Суставы</button><button id="psMood">Эмоция и фон</button><button id="psZ">За спину</button><button id="psUndo" style="margin-left:auto">Отменить</button></div>
+  <div class="mgstage" id="psStage"><canvas id="psCv"></canvas></div>
+  <div class="mgtools" id="psTools" style="padding-bottom:calc(var(--sb) + 14px)"></div>
+</section>
+
 <section class="screen" id="manga">
   <div class="hdr center">
     <button class="icon-btn" id="bMgBack"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -884,6 +914,7 @@
     <div id="offMarks"></div>
   </div></div>
   <div class="zpill dpill" id="lassoPill"><b>Обведи сложное место</b><button id="lassoCancel">Отмена</button></div>
+  <button id="refPic"><img id="refImg" alt=""></button>
   <div class="zpill dpill" id="dtPill"><b>Разбор места</b><button id="dtDone">Готово</button></div>
   <div id="pipLayer"><div id="pipDot"></div></div>
   <div class="zpill dpill" id="fdPill"><b>Ищу твой рисунок…</b><button id="fdStop">Отмена</button></div>
@@ -1019,6 +1050,14 @@
   </div>
 </div>
 
+<div class="sheet-wrap" id="shChars">
+  <div class="sheet">
+    <div class="sheet-top"><h3>Мой персонаж</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="psList"></div>
+    <button class="btn" id="psNew">Новый персонаж</button>
+  </div>
+</div>
+
 <div class="sheet-wrap" id="shFuncs">
   <div class="sheet">
     <div class="sheet-top"><h3>Все функции</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1109,10 +1148,21 @@
 <div class="sheet-wrap" id="shPens">
   <div class="sheet">
     <div class="sheet-top"><h3>Мои карандаши</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <button class="sw-row rowbtn" id="bCal" style="margin:0 0 12px"><span><b>Настоящие цвета</b><small id="calSub"></small></span><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <div class="pens" id="pensGrid"></div>
     <button class="btn" data-close style="margin-top:14px">Готово</button>
   </div>
 </div>
+
+<div class="sheet-wrap" id="shCal">
+  <div class="sheet">
+    <div class="sheet-top"><h3 id="calT"></h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <canvas id="calCv" style="width:100%;border-radius:14px;display:block;touch-action:manipulation"></canvas>
+    <div class="calrow" id="calRow"></div>
+    <div class="twob"><button class="btn ghost" id="calSkip">Пропустить</button><button class="btn" id="calDone">Готово</button></div>
+  </div>
+</div>
+<input type="file" id="calFile" accept="image/*" style="display:none">
 
 <div class="sheet-wrap" id="shCol">
   <div class="sheet">
@@ -1134,6 +1184,30 @@
   </div>
 </div>
 
+<div class="sheet-wrap" id="shHint">
+  <div class="sheet">
+    <div class="sheet-top"><h3>Меньше подсказок</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="hints" id="hintBox"></div>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="shTrain">
+  <div class="sheet">
+    <div class="sheet-top"><h3>Тренировка</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="week" id="trWeek"></div>
+    <div id="trBox"></div>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="shPost">
+  <div class="sheet">
+    <div class="sheet-top"><h3>Большой рисунок</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="seg big" id="postSeg"><button data-n="1">1 лист</button><button data-n="2">2</button><button data-n="4">4</button><button data-n="6">6</button><button data-n="9">9</button></div>
+    <canvas id="postCv" style="display:block;margin:14px auto;max-width:100%;max-height:50vh"></canvas>
+    <button class="btn" id="postGo">Рисовать этот лист</button>
+  </div>
+</div>
+
 <div class="sheet-wrap" id="shFinish">
   <div class="sheet">
     <div class="sheet-top"><h3>Рисунок готов! 🎉</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1141,6 +1215,8 @@
       <div class="score" id="finScore">0%</div>
       <div class="legend"><span><i style="background:#2ec767"></i>совпало</span><span><i style="background:#ffb020"></i>не дорисовано</span><span><i style="background:#ff3b5c"></i>мимо линии</span></div>
       <img class="checkimg" id="finImg" alt="">
+      <div class="tips" id="finTips"></div>
+      <button class="btn" id="bFinNext" style="display:none"></button>
       <button class="btn" id="bFinMiss" style="display:none">Дорисовать пропущенное</button>
       <button class="btn" id="bFinSave">Сохранить в альбом</button>
     </div>
@@ -1184,7 +1260,7 @@
   const stage = $('stage'), cam = $('cam'), ov = $('ov'), octx = ov.getContext('2d');
 
   // ---------- настройки и статистика ----------
-  const S = Object.assign({ kind: 'lines', style: 'general', pstyle: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, bw: false, outline: false, bright: 0, contr: 0, cols: 0, grid: false, mirror: false, light: false, autoAlign: true, steps: false, autoStep: true, adapt: true, colorSteps: true, shadeSteps: true, offLine: true, lapse: true, noHand: true, real: false, paper: 'white', zones: false },
+  const S = Object.assign({ kind: 'lines', style: 'general', pstyle: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, bw: false, outline: false, bright: 0, contr: 0, cols: 0, grid: false, mirror: false, light: false, autoAlign: true, steps: false, autoStep: true, adapt: true, colorSteps: true, shadeSteps: true, offLine: true, lapse: true, noHand: true, real: false, paper: 'white', zones: false, dens: 'full', free: '' },
     JSON.parse(localStorage.getItem('srisovka.settings') || '{}'));
   const ST = Object.assign({ drawn: 0, ms: 0, dLast: '', streak: 0 }, JSON.parse(localStorage.getItem('srisovka.stats') || '{}'));
   const saveS = () => localStorage.setItem('srisovka.settings', JSON.stringify(S));
@@ -1206,10 +1282,10 @@
   // ---------- хранилище (IndexedDB) ----------
   function idb() {
     return new Promise((res, rej) => {
-      const r = indexedDB.open('srisovka', 3);
+      const r = indexedDB.open('srisovka', 4);
       r.onupgradeneeded = () => {
         const db = r.result;
-        for (const n of ['recent', 'album']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: 'id' });
+        for (const n of ['recent', 'album', 'chars']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: 'id' });
       };
       r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
     });
@@ -1837,7 +1913,7 @@
   $('bCatBack').onclick = () => { openCat = null; show('home'); };
   async function openCatalogItem(src) {
     busy(true);
-    try { const blob = await (await fetch(src)).blob(); busy(false); realPick = src.includes('/real/'); if (await openImage(blob, null)) cur.src = src; }
+    try { const blob = await (await fetch(src)).blob(); busy(false); realPick = /\/(real|tex)\//.test(src); if (await openImage(blob, null)) cur.src = src; }
     catch (e) { busy(false); toast(navigator.onLine ? 'Не получилось открыть' : 'Нужен интернет для новой картинки'); }
   }
 
@@ -1891,7 +1967,7 @@
   let DT = null, dtId = 0, lassoOn = false, lassoPath = null; // разбор сложного места
   let realPick = false; // картинка из раздела «Реализм» сама включает этот режим, следующая обычная — возвращает как было
   async function openImage(blob, rec, extra) {
-    if (realPick) { if (!S.real) { S.realAuto = S.steps ? 2 : 1; S.real = S.steps = true; } } else if (S.realAuto && !rec) { S.real = false; S.steps = S.realAuto === 2; S.realAuto = 0; } realPick = false;
+    if (realPick) { if (!S.real) { S.realAuto = S.steps ? 2 : 1; S.real = S.steps = true; } S.free = ''; } else if (S.realAuto && !rec) { S.real = false; S.steps = S.realAuto === 2; S.realAuto = 0; } realPick = false;
     busy(true);
     try {
       if (!rec) {
@@ -1935,6 +2011,7 @@
     }
     cur.an3 = null;
     if ((cur.rec.cast || cur.rec.ana) && !cur.rec.ghost) { const st = stageImage(src2, !!cur.rec.cast, !!cur.rec.ana); if (st) { src2 = st.canvas; cur.an3 = st.an3; } else cur.stageBad = true; }
+    cur.whole = canvasOf(src2, 900); if (cur.rec.post && cur.rec.post.tile != null && !cur.rec.ghost) src2 = postTile(src2, cur.rec.post);
     const base = makeBase(src2, 1400), my = cur;
     if (my.rec.ghost) { // добавка к готовому рисунку: где персонаж (его карандаш на листе — не «мимо»)
       const part = async (bl) => { let im = await loadImg(bl); if (my.rec.crop) im = applyCrop(im, my.rec.crop); const c = document.createElement('canvas'); c.width = base.w; c.height = base.h; c.getContext('2d').drawImage(im, 0, 0, base.w, base.h); return c; };
@@ -2348,7 +2425,7 @@
     lapseStart(lapse.cur === cur); lapse.cur = cur; startHand();
   }
   function leaveDraw() {
-    pgSave(); inDraw && findStop(); pipSet(false); zoneAt = '';
+    $('refPic').classList.remove('show', 'big'); pgSave(); inDraw && findStop(); pipSet(false); zoneAt = '';
     if (inDraw) { ST.ms += Date.now() - drawStart; saveST(); }
     inDraw = false; sleepCamera(); anchor = null; stopAlignLoop(); stopSeenLoop(); adStop();
     clearInterval(offTimer); offTimer = null; offReset(); $('offMarks').innerHTML = ''; lapseStop(); stopHand(); setLasso(false); DT = null; $('dtPill').classList.remove('show');
@@ -2357,9 +2434,11 @@
     $('stepBar').classList.remove('show');
     lupa = false; $('bLupa').classList.remove('on'); resetZ();
   }
-  $('bDrawBack').onclick = () => { cancelBg(); leaveDraw(); show('convert'); refresh(true); };
+  $('bDrawBack').onclick = () => { if (cur && cur.rec.train) { leaveDraw(); trBack(); show('home'); trUI(); openSheet('shTrain'); return; } cancelBg(); leaveDraw(); show('convert'); refresh(true); };
   $('bFinish').onclick = () => {
     let chk = null; try { chk = checkDrawing(); } catch (e) { chk = null; }
+    if (cur && cur.rec.train) { if (cur.rec.train === 'tone') { try { const r = toneCheck(); chk = r.err ? null : r; } catch (e) { chk = null; } } if (chk) chk.train = cur.rec.train; leaveDraw(); trEnd(chk); saveST(); show('home'); if (chk) showFinish(chk); else toast('Не вижу рисунок на листе', 2600); return; }
+    if (cur && cur.rec.post && cur.rec.post.tile != null) { cur.rec.post.done[cur.rec.post.tile] = 1; put('recent', cur.rec); }
     lapseGrab(true);
     const again = cur && pgFrom === cur.rec.id; leaveDraw(); if (cur) pgDel(cur.rec.id);
     if (!again) { ST.drawn++; markDaily(); if (S.fade) ST.fade = Math.min(5, (ST.fade || 1) + 1); }
@@ -2368,7 +2447,7 @@
     showFinish(chk);
   };
   $('bFinPhoto').onclick = () => { closeSheet('shFinish'); $('fileAlbum').click(); };
-  $('bFinSkip').onclick = () => closeSheet('shFinish');
+  $('bFinSkip').onclick = () => { closeSheet('shFinish'); if ($('shFinish').dataset.tr) { trUI(); setTimeout(() => openSheet('shTrain'), 220); } };
 
   // вкладки
   function selectTab(name) {
@@ -2439,7 +2518,7 @@
     $('tAdapt').classList.toggle('on', S.adapt && !S.light);
     $('tLapse').classList.toggle('on', S.lapse && !S.light);
     $('tNoHand').classList.toggle('on', S.noHand && !S.light);
-    $('tFade').classList.toggle('on', !!S.fade); $('tBg').classList.toggle('on', !!bgL);
+    $('tFade').classList.toggle('on', !!S.fade || !!S.free); $('tBg').classList.toggle('on', !!bgL);
     syncLookUI();
   }
   function syncLookUI() {
@@ -2852,17 +2931,17 @@
     clearTimeout(rTimer);
     if (withThumbs !== false) wantThumbs = true;
     rTimer = setTimeout(() => requestAnimationFrame(() => {
-      if (!cur) return;
+      if (!cur || !cur.base || !cur.small) return;
       if (current === 'draw') {
-        const first = !ov.width, wf = !DT && S.steps && cur.base.plan && cur.step >= cur.base.plan.lineN ? adSoft(cur.base) : null;
+        const first = !ov.width, wf = !DT && !S.free && S.steps && cur.base.plan && cur.step >= cur.base.plan.lineN ? adSoft(cur.base) : null;
         holdGrid = !!wf;
-        if (DT) renderDetail(ov, cur.base); else if (S.steps) renderSteps(ov, cur.base); else renderTo(ov, cur.base, { grid: true });
+        if (DT) renderDetail(ov, cur.base); else if (S.free) renderFree(ov, cur.base); else if (S.steps) renderSteps(ov, cur.base); else renderTo(ov, cur.base, { grid: true });
         holdGrid = false; if (wf) { adCanvas(wf, ov); drawGrid(ov.getContext('2d'), ov.width, ov.height); }
         ov.style.opacity = S.opacity / 100;
         // пропорции картинки поменялись (убрали фон, обрезали) — подгоняем, чтобы не сплющилась
         const sw = parseFloat(ov.style.width), sh = parseFloat(ov.style.height);
         if (first || !sw || Math.abs(sw / sh - ov.width / ov.height) > 0.01) fitBase();
-        if (bgL) renderBgLayer(); ghostDraw();
+        postMarks(); refShow(); if (bgL) renderBgLayer(); ghostDraw();
       } else renderTo($('pv'), cur.base);
       if (wantThumbs) {
         wantThumbs = false;
@@ -3336,7 +3415,7 @@
     return { lab, len };
   }
   function buildSteps(b) {
-    const defer = !!(S.shadeSteps && S.steps) && !isInk(b), key = [S.kind, S.style, S.amount, defer].join('|');
+    const defer = !!(S.shadeSteps && S.steps) && !isInk(b), key = [S.kind, S.style, S.amount, defer, S.dens].join('|');
     if (b.steps && b.steps.key === key) return b.steps;
     const { w, h } = b, { lab, len } = splitLines(thinLines(b), w, h, isInk(b)), u = Math.max(w, h), nL = len.length;
     // как у художников: сначала крупный контур, потом тон, а мелкие штрихи фактуры (пёрышки, шерстинки, волоски) — в самом конце
@@ -3403,6 +3482,11 @@
     const used = new Uint8Array(nx + 1), map = []; for (let l = 0; l < nL; l++) if (stepOf[l] >= 0) used[stepOf[l]] = 1;
     let nn = 0; const nm = []; for (let k = 0; k < nx; k++) if (used[k]) { map[k] = nn; nm[nn++] = k > 0 && !used[k - 1] ? names[k].replace(' · то же, что слева', '') : names[k]; }
     for (let l = 0; l < nL; l++) if (stepOf[l] >= 0) stepOf[l] = map[stepOf[l]];
+    const lim = { fast: 8, mid: 22 }[S.dens]; if (lim && nn > lim) { // меньше шагов: соседние шаги рисуем вместе, ни одна линия не пропадает
+      const w1 = new Float64Array(nn); for (let l = 0; l < nL; l++) if (stepOf[l] >= 0) w1[stepOf[l]] += len[l]; const sum = w1.reduce((a, c) => a + c, 0), to = [], nm2 = []; let z = 0, g = 0, cnt = 0;
+      for (let k = 0; k < nn; k++) { if (cnt && g < lim - 1 && z >= sum * (g + 1) / lim) { g++; cnt = 0; } if (!cnt) nm2[g] = nm[k]; else if (nm2[g] !== nm[k]) nm2[g] = nm2[g] === 'Главные линии' ? nm2[g] : 'Детали'; to[k] = g; cnt++; z += w1[k]; }
+      for (let l = 0; l < nL; l++) if (stepOf[l] >= 0) stepOf[l] = to[stepOf[l]]; nm.length = 0; nm.push(...nm2); nn = nm2.length;
+    }
     return (b.steps = { key, lab, stepOf, late, names: nm, axis, n: Math.max(1, nn) });
   }
   // после линий: раскраска (карандаш за карандашом) и тени (светлые → тёмные)
@@ -3654,6 +3738,9 @@
   const PAPERS = { white: [255, 255, 255], grey: [180, 180, 178], kraft: [195, 156, 112] };
   const PENS = [{ name: 'Белый', css: '#ffffff' }, ...PENCILS, ...[['Охра', '#c99a2e'], ['Тёмно-красный', '#8e1b1f'], ['Бирюзовый', '#1fa79a'], ['Тёмно-зелёный', '#1b4d2b'], ['Тёмно-синий', '#14235a'], ['Тёмно-серый', '#5a5e64']].map(([name, css]) => ({ name, css, extra: 1 }))]
     .map((p) => ({ ...p, rgb: hexRgb(p.css), lab: toLab(...hexRgb(p.css)) }));
+  let pensCal = {}, calV = 0; try { pensCal = JSON.parse(localStorage.getItem('srisovka.cal')) || {}; } catch (e) {}
+  function calApply() { calV++; for (const L of [PENS, PENCILS]) for (const p of L) { p.css0 = p.css0 || p.css; const c = pensCal[p.name]; p.rgb = c ? c.slice() : hexRgb(p.css0); p.css = c ? `rgb(${c})` : p.css0; p.lab = toLab(...p.rgb); } }
+  calApply();
   let pens = null; try { pens = JSON.parse(localStorage.getItem('srisovka.pens')); } catch (e) {} if (!Array.isArray(pens)) pens = PENS.filter((p) => !p.extra).map((p) => p.name);
   const myPens = () => { const l = PENS.filter((p) => pens.includes(p.name)); return l.length ? l : PENS; };
   // карандаш поверх того, что уже на листе: грифель просвечивает, белый — плотный
@@ -3711,7 +3798,7 @@
     // «материалы»: красный металл, зелёный лист, серая сталь… делим по цвету, а не по яркости
     const smp = [], every = Math.max(1, Math.floor(used / 5000)); { let c = 0; for (let i = 0; i < N; i++) if (!role[i] && !shd[i] && c++ % every === 0) smp.push(i); }
     const f3 = (i) => [L[i] * 0.22, A[i], B[i]], dd = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2, cen = [f3(smp[0])];
-    while (cen.length < 7) { let far = -1, bd = 0; for (const i of smp) { const p = f3(i); let m = 1e9; for (const c of cen) m = Math.min(m, dd(p, c)); if (m > bd) { bd = m; far = i; } } if (bd < 17 * 17) break; cen.push(f3(far)); }
+    const kMax = { fast: 4, mid: 6 }[S.dens] || 7; while (cen.length < kMax) { let far = -1, bd = 0; for (const i of smp) { const p = f3(i); let m = 1e9; for (const c of cen) m = Math.min(m, dd(p, c)); if (m > bd) { bd = m; far = i; } } if (bd < 17 * 17) break; cen.push(f3(far)); }
     for (let it = 0; it < 8; it++) { const s = cen.map(() => [0, 0, 0, 0]); for (const i of smp) { const p = f3(i); let k = 0, bd = 1e9; cen.forEach((c, j) => { const d = dd(p, c); if (d < bd) { bd = d; k = j; } }); s[k][0] += p[0]; s[k][1] += p[1]; s[k][2] += p[2]; s[k][3]++; } s.forEach((q, j) => { if (q[3]) cen[j] = [q[0] / q[3], q[1] / q[3], q[2] / q[3]]; }); }
     for (let i = 0; i < cen.length; i++) for (let j = cen.length - 1; j > i; j--) if (dd(cen[i], cen[j]) < 14 * 14) cen.splice(j, 1);
     { const sz = cen.map(() => 0); for (const i of smp) { const p = f3(i); let k = 0, bd = 1e9; cen.forEach((c, j) => { const d = dd(p, c); if (d < bd) { bd = d; k = j; } }); sz[k]++; } for (let j = cen.length - 1; j >= 0; j--) if (cen.length > 1 && sz[j] < smp.length * 0.012) cen.splice(j, 1); }
@@ -3723,11 +3810,12 @@
     const list = myPens(), dk = list.filter((p) => p.name !== 'Белый'), use = toned ? list : dk.length ? dk : list, jobs = [[], [], [], [], []];
     const medOf = (I) => { const q = [[], [], []], ev = Math.max(1, Math.floor(I.length / 900)); for (let t = 0; t < I.length; t += ev) { q[0].push(L[I[t]]); q[1].push(A[I[t]]); q[2].push(B[I[t]]); } return q.map((v) => v.sort((a, c) => a - c)[v.length >> 1]); };
     const state = new Int16Array(N).fill(-1), outs = [];
+    const LV = new Uint8Array(N); // тон каждого места внутри своего материала
     const grey = list.filter((p) => ['Серый', 'Тёмно-серый', 'Чёрный'].includes(p.name));
     cn.forEach((_, k) => {
       const v = cn[k].sort((a, c) => a - c); if (v.length < 5) return;
-      const lo = v[Math.floor(v.length * 0.04)], hi = v[Math.floor(v.length * 0.96)], n = hi - lo > 55 && cen.length < 3 && k !== SH ? 5 : hi - lo > 30 ? 3 : hi - lo > 13 ? 2 : 1, lev = new Uint8Array(N), G = [[], [], [], [], []];
-      for (let i = 0; i < N; i++) if (cl[i] === k) { const t = Math.max(0, Math.min(n - 1, Math.floor((hi - L[i]) / Math.max(1, hi - lo) * n))); lev[i] = t; G[t].push(i); }
+      const lo = v[Math.floor(v.length * 0.04)], hi = v[Math.floor(v.length * 0.96)], n = S.dens === 'fast' ? (hi - lo > 18 ? 2 : 1) : hi - lo > 55 && cen.length < 3 && k !== SH ? 5 : hi - lo > 30 ? 3 : hi - lo > 13 ? 2 : 1, lev = new Uint8Array(N), G = [[], [], [], [], []];
+      for (let i = 0; i < N; i++) if (cl[i] === k) { const t = Math.max(0, Math.min(n - 1, Math.floor((hi - L[i]) / Math.max(1, hi - lo) * n))); lev[i] = t; LV[i] = t; G[t].push(i); }
       let st = pap.slice();
       for (let t = 0; t < n; t++) {
         if (!G[t].length) continue; const all = G.slice(t, n).flat(), goal = medOf(G[t]), m = mixPens(st, goal, k === SH && grey.length ? grey : t ? dk.length ? dk : list : use);
@@ -3739,20 +3827,27 @@
     });
     const NM = ['Светлая основа', 'Средние тона', 'Самые тёмные места', 'Мелкие детали', 'Белые блики'];
     { const I = []; for (let i = 0; i < N; i++) if (role[i] === 2) I.push(i); for (const j of jobs[4]) for (const i of j.I) I.push(i); const wp = PENS[0], has = list.includes(wp); outs.push([255, 255, 255]); jobs[4] = I.length > 3 ? [{ I, m: { pens: [{ p: wp, c: 2 }], out: [255, 255, 255] }, oid: outs.length - 1, fine: 1, eraser: !toned && !has }] : []; }
+    // растушёвка: где тон меняется плавно, границу слоёв смягчаем; стрелки — от тёмного к светлому
+    const sf = new Uint8Array(N), bl = boxBlur(L, W, H, 2), rS = Math.max(2, Math.round(Math.max(W, H) / 110)), arrows = [];
+    for (let y = 4; y < H - 4; y++) for (let x = 4; x < W - 4; x++) { const i = y * W + x; if (cl[i] < 0 || cl[i] === SH) continue; for (const j of [i + 1, i + W]) if (cl[j] === cl[i] && LV[j] !== LV[i]) { const s = j === i + 1 ? 1 : W; if (Math.abs(bl[i + 4 * s] - bl[i - 3 * s]) < 11) sf[i] = 1; } }
+    { const seen = new Uint8Array(N), st = []; for (let i0 = 0; i0 < N; i0++) { if (!sf[i0] || seen[i0]) continue; const c = [i0]; seen[i0] = 1; st.push(i0); while (st.length) { const i = st.pop(); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const j = i + dy * W + dx; if (j >= 0 && j < N && sf[j] && !seen[j]) { seen[j] = 1; st.push(j); c.push(j); } } } if (c.length < Math.max(W, H) / 22) for (const i of c) sf[i] = 0; } }
+    const soft = []; { const m = maxFilter(sf.map((v) => v * 255), W, H, rS); for (let i = 0; i < N; i++) if (m[i] && cl[i] >= 0 && cl[i] !== SH) soft.push(i);
+      const gp = rS * 3, B2 = boxBlur(boxBlur(L, W, H, rS), W, H, rS); for (let Y = 0; Y < H; Y += gp) for (let X = 0; X < W; X += gp) { let bx = -1, by = -1; for (let y = Y; y < Math.min(H, Y + gp) && bx < 0; y++) for (let x = X; x < Math.min(W, X + gp); x++) if (sf[y * W + x]) { bx = x; by = y; break; } if (bx < 3 || by < 3 || bx > W - 4 || by > H - 4) continue; const i = by * W + bx, gx = B2[i + 3] - B2[i - 3], gy = B2[i + 3 * W] - B2[i - 3 * W], g = Math.hypot(gx, gy); if (g < 0.4) continue; arrows.push([bx * D, by * D, gx / g, gy / g, i]); } }
+    if (soft.length > N * 0.0012 && arrows.length) jobs[2].push({ I: soft, m: { pens: [{ p: PENS[0], c: 0 }], out: pap }, oid: 0, lum: -1, nm: 'Растушёвка', soft: 1 });
     // одинаковые карандаши в одном слое — один шаг
-    const steps = []; jobs.forEach((J, y) => { const by = new Map(); J.forEach((j) => { const k = j.m.pens.map((q) => q.p.name).sort().join('+') + (j.nm === 'Тень') + (j.lv || ''), o = by.get(k); if (o) { o.I = o.I.concat(j.I); o.src.push(j); } else by.set(k, { ...j, layer: y, src: [j] }); }); steps.push(...[...by.values()].sort((a, c) => (c.lum || 0) - (a.lum || 0))); });
+    const steps = []; jobs.forEach((J, y) => { const by = new Map(); J.forEach((j) => { const k = j.m.pens.map((q) => q.p.name).sort().join('+') + (j.nm === 'Тень') + (j.lv || '') + (j.soft ? 'soft' : ''), o = by.get(k); if (o) { o.I = o.I.concat(j.I); o.src.push(j); } else by.set(k, { ...j, layer: y, src: [j] }); }); steps.push(...[...by.values()].sort((a, c) => (c.lum || 0) - (a.lum || 0))); });
     const mk = (I, s, part, zone) => {
       const grid = new Uint8Array(N), co = new Uint8Array(N); for (const i of I) grid[i] = 1; for (const j of s.src) for (const i of j.I) co[i] = j.oid; const ps = patches(grid, W, H, D, w, h, N * 0.02, zone || s.fine ? 1 : 3), big = ps.filter((q) => !q.rest).length;
-      const p0 = s.m.pens[0], nm = s.eraser ? 'ластик или белая ручка' : s.m.pens.map((q) => q.p.name).join(' + ') + (s.layer < 3 ? ', ' + PRESS[Math.max(...s.m.pens.map((q) => q.c))] : '');
-      const arr = zone || s.fine || big < 2 ? (() => { let t = 0; for (const q of ps) t += q.idx.length; const o = new Int32Array(t); t = 0; for (const q of ps) { o.set(q.idx, t); t += q.idx.length; } return t ? [{ idx: o, rest: s.fine }] : []; })() : (() => { const r = ps.find((q) => q.rest); if (r && r.idx.length < ps[0].idx.length * 0.3) { const o = new Int32Array(ps[0].idx.length + r.idx.length); o.set(ps[0].idx); o.set(r.idx, ps[0].idx.length); return [{ idx: o }, ...ps.slice(1).filter((q) => q !== r)]; } return ps; })();
-      return arr.map((q, i) => ({ type: 'real', layer: s.layer, name: s.nm || NM[s.layer], css: p0.p.css, rgb: p0.p.rgb, outs, oi: Uint8Array.from(q.idx, (i) => co[(((i / w) | 0) / D | 0) * W + ((i % w) / D | 0)]), pens: s.m.pens, idx: q.idx, rest: !!q.rest, zone: zone || 0, what: nm, part: part || (!s.fine && big > 1 ? (q.rest ? 'мелкие места' : `место ${i + 1} из ${big}`) : '') }));
+      const p0 = s.m.pens[0], nm = s.soft ? 'светлым карандашом по стрелкам' : s.eraser ? 'ластик или белая ручка' : s.m.pens.map((q) => q.p.name).join(' + ') + (s.layer < 3 ? ', ' + PRESS[Math.max(...s.m.pens.map((q) => q.c))] : '');
+      const arr = zone || s.fine || s.soft || big < 2 ? (() => { let t = 0; for (const q of ps) t += q.idx.length; const o = new Int32Array(t); t = 0; for (const q of ps) { o.set(q.idx, t); t += q.idx.length; } return t ? [{ idx: o, rest: s.fine }] : []; })() : (() => { const r = ps.find((q) => q.rest); if (r && r.idx.length < ps[0].idx.length * 0.3) { const o = new Int32Array(ps[0].idx.length + r.idx.length); o.set(ps[0].idx); o.set(r.idx, ps[0].idx.length); return [{ idx: o }, ...ps.slice(1).filter((q) => q !== r)]; } return ps; })();
+      return arr.map((q, i) => ({ type: 'real', layer: s.layer, name: s.nm || NM[s.layer], css: p0.p.css, rgb: p0.p.rgb, outs, oi: Uint8Array.from(q.idx, (i) => co[(((i / w) | 0) / D | 0) * W + ((i % w) / D | 0)]), pens: s.m.pens, idx: q.idx, rest: !!q.rest, soft: s.soft, arr: s.soft ? arrows.filter((a) => grid[a[4]]) : null, rS: rS * D, zone: zone || 0, what: nm, part: part || (!s.fine && big > 1 ? (q.rest ? 'мелкие места' : `место ${i + 1} из ${big}`) : '') }));
     };
     if (!S.zones) return steps.flatMap((s) => mk(s.I, s, '', 0));
     const zn = realZones(role, W, H), res = [];
     zn.list.forEach((z, k) => {
       let P = steps.map((s) => ({ ...s, I: s.I.filter((i) => zn.map[i] === k), src: s.src.slice() })).filter((s) => s.I.length > 2);
       // крошку, которую разрезала граница кусочка, красим вместе с самым большим местом того же слоя
-      for (const s of P.slice()) if (!s.fine && s.I.length < N * 0.0015) { const m = P.filter((q) => q !== s && q.layer === s.layer && !q.fine && (q.nm === 'Тень') === (s.nm === 'Тень')).sort((a, c) => c.I.length - a.I.length)[0]; if (m && m.I.length > s.I.length) { m.I = m.I.concat(s.I); P = P.filter((q) => q !== s); } }
+      for (const s of P.slice()) if (!s.fine && !s.soft && s.I.length < N * 0.0015) { const m = P.filter((q) => q !== s && q.layer === s.layer && !q.fine && !q.soft && (q.nm === 'Тень') === (s.nm === 'Тень')).sort((a, c) => c.I.length - a.I.length)[0]; if (m && m.I.length > s.I.length) { m.I = m.I.concat(s.I); P = P.filter((q) => q !== s); } }
       const L1 = P.flatMap((s) => mk(s.I, s, '', k + 1)); L1.forEach((q, i) => res.push({ ...q, box: z, zl: `Кусочек ${k + 1} из ${zn.list.length} · ${i + 1} из ${L1.length}` }));
     });
     return res;
@@ -3766,7 +3861,7 @@
       let c = 0, k = 0; const goal = I.length * n1 / n; while (k < hs.length && c + hs[k] < goal) c += hs[k++];
       let a = [], b = []; for (const i of I) ((vx ? i % W : (i / W) | 0) < k ? a : b).push(i); if (!a.length || !b.length) return [I]; return [...cut(a, n1), ...cut(b, n - n1)];
     };
-    const list = cut(on, 6).map((I) => { const z = { I, x0: W, x1: 0, y0: H, y1: 0 }; for (const i of I) { const x = i % W, y = (i / W) | 0; if (x < z.x0) z.x0 = x; if (x > z.x1) z.x1 = x; if (y < z.y0) z.y0 = y; if (y > z.y1) z.y1 = y; } return z; });
+    const list = cut(on, S.dens === 'fast' ? 4 : 6).map((I) => { const z = { I, x0: W, x1: 0, y0: H, y1: 0 }; for (const i of I) { const x = i % W, y = (i / W) | 0; if (x < z.x0) z.x0 = x; if (x > z.x1) z.x1 = x; if (y < z.y0) z.y0 = y; if (y > z.y1) z.y1 = y; } return z; });
     const q = H / 4; list.sort((a, c) => Math.round((a.y0 + a.y1) / 2 / q) - Math.round((c.y0 + c.y1) / 2 / q) || a.x0 + a.x1 - c.x0 - c.x1);
     const map = new Int8Array(N).fill(-1); list.forEach((z, k) => { for (const i of z.I) map[i] = k; delete z.I; for (const c of ['x0', 'x1', 'y0', 'y1']) z[c] *= 2; });
     return { list, map };
@@ -3780,10 +3875,18 @@
     Z.s = s; Z.x = innerWidth / 2 - s * (Math.max(...xs) + Math.min(...xs)) / 2; Z.y = innerHeight * 0.42 - s * (Math.max(...ys) + Math.min(...ys)) / 2; applyZ(true); lupa = s > 1.05; $('bLupa').classList.toggle('on', lupa);
   }
   function buildPlan(b) {
-    const P = buildSteps(b), key = P.key + '|' + (S.real ? 'R' + S.paper + S.zones + pens.join() : S.colorSteps + '|' + S.shadeSteps + '|' + pens.length);
+    const P = buildSteps(b), key = P.key + '|' + calV + '|' + (S.real ? 'R' + S.paper + S.zones + pens.join() : S.colorSteps + '|' + S.shadeSteps + '|' + pens.length);
     if (b.plan && b.plan.key === key) return b.plan;
     const extra = S.real ? isInk(b) ? colorSteps(b) : realSteps(b) : [...(S.colorSteps ? colorSteps(b) : []), ...(S.shadeSteps ? shadeSteps(b) : [])];
+    if (S.dens !== 'full') joinSteps(extra);
     return (b.plan = { key, lineN: P.n, extra, n: P.n + extra.length });
+  }
+  function joinSteps(L) { // «место 1 из 3», «место 2 из 3»… — одним шагом
+    const by = new Map(), out = []; for (const e of L) {
+      const k = [e.type, e.kind || '', S.dens === 'fast' && e.type === 'shade' && e.kind === 'tex' ? 'tex' : e.name, e.what || '', e.zone || 0, e.layer || ''].join('|'), o = by.get(k); if (!o) { const q = { ...e, src: [e] }; by.set(k, q); out.push(q); } else o.src.push(e); }
+    for (const q of out) { const A = q.src; delete q.src; if (A.length < 2) continue; let n = 0; for (const e of A) n += e.idx.length; q.idx = new Int32Array(n); if (q.oi) q.oi = new Uint8Array(n); const os = []; n = 0; for (const e of A) { q.idx.set(e.idx, n); if (q.oi) { let at = os.indexOf(e.outs[0]); if (at < 0) { at = os.length; os.push(...e.outs); } for (let t = 0; t < e.oi.length; t++) q.oi[n + t] = e.oi[t] + at; } n += e.idx.length; } if (q.oi) q.outs = os; q.part = q.kind === 'tex' ? 'каждый штрих, по направлению' : ''; q.rest = A.every((e) => e.rest); if (q.kind === 'tex' && S.dens === 'fast') q.name = 'Мелкие штрихи'; if (q.arr) q.arr = A.flatMap((e) => e.arr); delete q._st; }
+    const zs = {}; for (const q of out) if (q.zone) zs[q.zone] = (zs[q.zone] || 0) + 1; const at = {}; for (const q of out) if (q.zone) { at[q.zone] = (at[q.zone] || 0) + 1; q.zl = q.zl.replace(/· .*$/, `· ${at[q.zone]} из ${zs[q.zone]}`); }
+    L.length = 0; L.push(...out);
   }
   function stepExtra() { if (!cur || !cur.base || !cur.base.plan) return null; const p = cur.base.plan; return cur.step >= p.lineN ? p.extra[cur.step - p.lineN] : null; }
   function renderSteps(canvas, b) {
@@ -3817,7 +3920,7 @@
   function drawGrid(ctx, w, h) {
     if (holdGrid) return; // линии сейчас изогнутся под штрихи, а сетка и ось — нет: нарисуем их после
     const P = S.steps && !DT && cur && cur.base && cur.base.steps;
-    if (P && P.axis != null && cur.step < P.n) { // ось симметрии: по ней удобно сверять левую и правую половины
+    if (P && !S.free && P.axis != null && cur.step < P.n) { // ось симметрии: по ней удобно сверять левую и правую половины
       const sc = Math.max(0.35, w / 700);
       ctx.save(); ctx.strokeStyle = 'rgba(30,123,255,.6)'; ctx.lineWidth = Math.max(1, sc * 1.2); ctx.setLineDash([12 * sc, 9 * sc]);
       ctx.beginPath(); ctx.moveTo(P.axis, 0); ctx.lineTo(P.axis, h); ctx.stroke(); ctx.restore();
@@ -3838,6 +3941,7 @@
     PL.extra.forEach((e, idx) => {
       if (idx > k) return;
       const now = idx === k, I = e.idx;
+      if (e.soft) { if (now) for (let t = 0; t < I.length; t++) put(I[t], [242, 52, 110], 46); return; }
       if (e.type === 'real') {
         const el = PL.extra[k], rc = e.outs.map((c) => c.map(Math.round)), c1 = e.pens[0].p.rgb, c2 = (e.pens[1] || e.pens[0]).p.rgb, sp1 = Math.max(5, csp - 2 * Math.max(...e.pens.map((q) => q.c)));
         const vis = (c) => (Math.abs(c[0] - RL[0]) + Math.abs(c[1] - RL[1]) + Math.abs(c[2] - RL[2]) < 90 ? c.map((v) => Math.round(v * 0.72)) : c), v1 = vis(c1), v2 = vis(c2);
@@ -3892,11 +3996,12 @@
       ctx.stroke();
     });
     ctx.restore();
+    { const e = PL.extra[k]; if (e.soft) { const q = e.rS * 1.25; ctx.save(); ctx.strokeStyle = '#f2346e'; ctx.lineWidth = lw + 0.8; ctx.lineCap = 'round'; ctx.beginPath(); for (const [x, y, dx, dy] of e.arr) { const X = x + dx * q, Y = y + dy * q; ctx.moveTo(x - dx * q, y - dy * q); ctx.lineTo(X, Y); for (const s of [-1, 1]) { ctx.moveTo(X, Y); ctx.lineTo(X - (dx - s * dy * 0.8) * q * 0.5, Y - (dy + s * dx * 0.8) * q * 0.5); } } ctx.stroke(); ctx.restore(); } }
     drawGrid(ctx, w, h);
     syncStepBar(PL.n); if (canvas === ov) zoneZoom();
   }
   function syncStepBar(total) {
-    const on = (S.steps || DT) && inDraw && cur;
+    const on = ((S.steps && !S.free) || DT) && inDraw && cur;
     $('stepBar').classList.toggle('show', !!on);
     if (!on) return;
     if (DT) {
@@ -3911,7 +4016,7 @@
     const k = cur.step, last = k >= total - 1;
     const ex = stepExtra(), pc = ex ? '' : stepSeen == null || !S.autoStep || S.light ? '' : stepSeen < 0 ? ' · жми ›' : ` · ${Math.round(stepSeen * 100)}%`;
     $('stLbl').textContent = ex && ex.type === 'real' ? (ex.zl || `Шаг ${k + 1} из ${total}` + (ex.part ? ' · ' + ex.part : '')) : (last ? `Последний · ${total} из ${total}` : `Шаг ${k + 1} из ${total}`) + pc;
-    $('stSub').innerHTML = ex ? (ex.type === 'color' ? `<span class="sdot" style="background:${ex.css}"></span>` : '') + (ex.type === 'real' ? ex.pens.map((q) => `<span class="sdot" style="background:${q.p.css}"></span>`).join('') + ex.what + ' · ' + ex.name.toLowerCase() : ex.name) + (ex.part && ex.type !== 'real' ? ' · ' + ex.part : '') : (cur.base.steps && cur.base.steps.names[k]) || '';
+    $('stSub').innerHTML = ex ? (ex.type === 'color' ? `<span class="sdot" style="background:${ex.css}"></span>` : '') + (ex.type === 'real' ? (ex.soft ? [] : ex.pens).map((q) => `<span class="sdot" style="background:${q.p.css}"></span>`).join('') + ex.what + ' · ' + ex.name.toLowerCase() : ex.name) + (ex.part && ex.type !== 'real' ? ' · ' + ex.part : '') : (cur.base.steps && cur.base.steps.names[k]) || '';
     $('stSub').style.whiteSpace = ex && ex.type === 'real' ? 'normal' : ''; $('stFill').style.width = ((k + 1) / total * 100) + '%';
     $('bStPrev').disabled = k <= 0; $('bStNext').disabled = last;
     placeStepBar();
@@ -4209,7 +4314,7 @@
   }
   let seenHits = null;
   function seenTick() {
-    if (!(S.steps || DT) || !S.autoStep || !cur || !cur.base || (!DT && !cur.base.steps) || !camReady() || ptrs.size || lassoOn) return;
+    if (!(S.steps || DT) || (S.free && !DT) || !S.autoStep || !cur || !cur.base || (!DT && !cur.base.steps) || !camReady() || ptrs.size || lassoOn) return;
     if (!DT && cur.base.plan && cur.step >= cur.base.plan.lineN) return; // раскраску и тени листаешь сам
     const total = DT ? DT.steps.length : cur.base.plan ? cur.base.plan.n : cur.base.steps.n, key = DT ? 'D' + DT.id + '|' + DT.step : cur.step + '|' + cur.base.steps.key;
     const pts = stepScreenPoints(); if (!pts) return;
@@ -4333,7 +4438,7 @@
   // ---------- подстройка под мой штрих: линию повёл чуть иначе — картинка рядом плавно изгибается под неё ----------
   // b._ad = { cps: Map(клетка → { x, y, dx, dy, key, t0, miss }), f: поле сдвига, ver }. Всё в точках картинки, dx/dy — куда линия ушла.
   let holdGrid = false, adBase = null, adTimer = null, adBad = 0; const adDbg = {};
-  const adField = (b) => (S.adapt && !S.light && (S.kind === 'lines' || S.steps || DT) && b && b._ad && b._ad.f) || null;
+  const adField = (b) => (S.adapt && !S.free && !S.light && (S.kind === 'lines' || S.steps || DT) && b && b._ad && b._ad.f) || null;
   function adReset(b) { adBase = null; if (b && b._ad) { b._ad = null; okCache = null; } }
   function adBuild(b) {
     const A = b._ad, { w, h } = b, u = Math.max(w, h), cs = Math.max(4, u / 90), gw = Math.ceil(w / cs) + 2, gh = Math.ceil(h / cs) + 2, C = [...A.cps.values()];
@@ -4527,7 +4632,7 @@
   let offBase = null, offHist = [], offTimer = null, offShown = [];
   function offReset() { offBase = null; offHist = []; }
   function offTick() {
-    if (!S.offLine || !cur || !cur.base || !camReady() || ptrs.size || bgRunning) return;
+    if (!S.offLine || S.free || !cur || !cur.base || !camReady() || ptrs.size || bgRunning) return;
     const G = 0.5; let F; try { F = grabGray(G); } catch (e) { return; }
     const { W, H, g } = F, pm = pencilMap(F);
     if (!offBase) { offBase = maxFilter(pm, W, H, 2); offHist = []; return; }
@@ -4577,9 +4682,9 @@
   function checkDrawing() {
     if (!cur || !cur.base || !camReady()) return null;
     const G = Math.min(1, 520 / innerWidth), F = grabGray(G), { W, H } = F, b = cur.base;
-    const pm = pencilMap(F), L = linesOnScreen(b, G, W, H), tol = Math.max(4, Math.round(W / 55));
+    const pm = pencilMap(F), L = linesOnScreen(b, G, W, H), tol = Math.round(Math.max(4, Math.round(W / 55)) * ({ main: 1.4, dots: 1.6, self: 2.6 }[S.free] || (cur.rec.train ? 0.55 : 1))); const trS = cur.rec.train ? trExact(L, pm, W, H) : null;
     if (!b._content) allowedOnScreen(b, G, W, H);
-    const C = linesOnScreen(b, G, W, H, b._content), lnNear0 = maxFilter(L.on, W, H, tol * 2), lnNear = new Uint8Array(W * H);
+    const C = linesOnScreen(b, G, W, H, b._content), lnNear0 = maxFilter(L.on, W, H, trS === null ? tol * 2 : tol), lnNear = new Uint8Array(W * H);
     for (let i = 0; i < W * H; i++) lnNear[i] = lnNear0[i] || C.on[i] ? 1 : 0; // раскраска внутри картинки — не «мимо»
     if (b._own) { const O = linesOnScreen(b, G, W, H, b._own); for (let i = 0; i < W * H; i++) if (O.on[i] && !lnNear0[i]) pm[i] = 0; } // то, что было нарисовано раньше, не судим
     const pmNear = maxFilter(pm, W, H, tol);
@@ -4592,7 +4697,7 @@
     }
     if (line < 30) return null;
     const cover = hit / line, extra = ink ? off / ink : 0;
-    const score = Math.max(0, Math.min(100, Math.round(100 * Math.pow(cover, 0.8) * (1 - 0.6 * extra))));
+    const score = trS !== null ? trS : Math.max(0, Math.min(100, Math.round(100 * Math.pow(cover, 0.8) * (1 - 0.6 * extra))));
     // картинка: фото листа + цветом — совпало / пропущено / мимо
     const pad = Math.round(W * 0.03), cx0 = Math.max(0, x0 - pad), cy0 = Math.max(0, y0 - pad), cx1 = Math.min(W, x1 + pad), cy1 = Math.min(H, y1 + pad);
     const cw = cx1 - cx0, ch = cy1 - cy0; if (cw < 20 || ch < 20) return null;
@@ -4608,7 +4713,8 @@
       if (c) { d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; }
     }
     ox.putImageData(photo, 0, 0);
-    return { score, img: out.toDataURL('image/jpeg', 0.85), photo: lapsePhoto, miss: missOf(b, L.on, pmNear, W, H, G) };
+    let tips = []; if (score > 18 && !cur.rec.train) { tips = tipsOf(L.on, pm, W, H, L.rect, tol).map((q) => ({ ...q, X: q.x - cx0, Y: q.y - cy0 })); if (!isInk(b) && (S.kind === 'photo' || (S.steps && !S.free && S.shadeSteps && !S.colorSteps && !S.real && b.plan && cur.step >= b.plan.lineN))) try { const t = toneCheck(); if (!t.err && t.score < 85 && t.spot) { tips.length = Math.min(2, tips.length); tips.push({ X: t.spot.x * G - cx0, Y: t.spot.y * G - cy0, dx: 0, dy: 0, t: t.spot.d > 0 ? 'Тень слабее, чем нужно' : 'Тень темнее, чем нужно' }); } } catch (e) {} drawTips(out, tips, 1); }
+    return { tips, score, img: out.toDataURL('image/jpeg', 0.85), photo: lapsePhoto, miss: missOf(b, L.on, pmNear, W, H, G) };
   }
   let finPhoto = null;
   function showFinish(chk) {
@@ -4624,8 +4730,12 @@
     const n = lapse.frames.length;
     $('bFinLapse').style.display = n >= 6 ? '' : 'none';
     $('bFinLapse').textContent = `Таймлапс · ${Math.max(3, Math.round(n / lapseFps(n)))} сек`;
+    const tr = chk && chk.train, tp = chk && chk.tips || []; $('shFinish').dataset.tr = tr || ''; $('shFinish').querySelector('h3').textContent = tr ? 'Готово!' : 'Рисунок готов! 🎉'; $('shFinish').querySelector('.legend').innerHTML = (tr === 'tone' ? [['#1e82ff', 'сделай темнее'], ['#ff7814', 'сделай светлее']] : [['#2ec767', 'совпало'], ['#ffb020', 'не дорисовано'], ['#ff3b5c', 'мимо линии']]).map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join(''); for (const k of ['bFinSave', 'bFinPhoto', 'bFinAdd']) $(k).style.display = tr ? 'none' : ''; if (tr) { $('bFinMiss').style.display = $('bFinLapse').style.display = 'none'; } $('bFinSkip').textContent = tr ? 'Дальше' : 'Не сейчас';
+    $('finTips').innerHTML = tp.map((q, i) => `<div><i>${i + 1}</i>${q.t}</div>`).join('');
+    const r = !tr && cur && cur.rec, p = r && r.post, q = p && cur.whole ? [...Array(p.n).keys()].filter((t) => !p.done[t] && postFull(cur.whole, p.n, t)) : []; $('bFinNext').style.display = q.length ? '' : 'none'; if (q.length) { $('bFinNext')._t = q[0]; $('bFinNext').textContent = `Следующий лист · осталось ${q.length}`; }
     openSheet('shFinish');
   }
+  function postFull(im, n, t) { const c = postTile(im, { n, tile: t }), s = axCan(120, 120), x = s.getContext('2d'); x.drawImage(c, 0, 0, 120, 120); const d = x.getImageData(0, 0, 120, 120).data; let k = 0; for (let i = 0; i < d.length; i += 4) if (Math.min(d[i], d[i + 1], d[i + 2]) < 225) k++; return k > 28; }
   $('bFinSave').onclick = async () => {
     if (!finPhoto) return;
     busy(true);
@@ -5401,7 +5511,7 @@
         a.sil = s.can; a.low = s.low;
       }
       const c = axCan(b.w, b.h), x = c.getContext('2d'), id = x.createImageData(b.w, b.h); id.data.set(b.rgba); x.putImageData(id, 0, 0);
-      a.src = c; a.ln = axLines(b, a.photo); a.head = o.head || axHead(a.sil); a.tl = axTilt(a.sil, a.head); if (SR_ADD.items) SR_ADD.items.forEach((q) => axBB(q)); a.draw = o.draw || null; AX = a;
+      a.src = c; a.ln = axLines(b, a.photo); if (psWant && !o.rec) { psWant = 0; await psFrom(a, b); busy(false); return true; } a.head = o.head || axHead(a.sil); a.tl = axTilt(a.sil, a.head); if (o.hf) { const q = o.hf(b); a.head = q.head; a.tl = q.tl; } if (SR_ADD.items) SR_ADD.items.forEach((q) => axBB(q)); a.draw = o.draw || null; AX = a;
       if (!a.ch) { if (o.photo || o.whole) { const k = 1400 / Math.max(b.w, b.h); a.W = Math.round(b.w * k); a.H = Math.round(b.h * k); a.ch = { x: a.W / 2, y: a.H / 2, s: k }; a.known = 1; } else if (o.draw && o.draw.sheet) { Object.assign(a, o.draw.sheet); a.known = 1; } else axFit(b.w > b.h * 1.25); }
       a.sil0 = a.sil; axHist = []; axSel = -1; axTab = a.scene ? 'chars' : 'bg'; $('axT').textContent = a.scene ? 'Сцена' : 'Добавить'; show('add'); axUI(); busy(false); return true;
     } catch (e) { console.warn(e); busy(false); toast(navigator.onLine ? 'Не получилось открыть рисунок' : 'Первый раз нужен интернет'); return false; }
@@ -5537,7 +5647,7 @@
     st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up); window.addEventListener('resize', () => axDraw());
   })();
   // --- откуда открывается ---
-  $('bAddTile').onclick = () => { axWant = 0; axPick(); }; $('bSceneTile').onclick = () => { axWant = 1; axPick(); };
+  $('bAddTile').onclick = () => { psWant = axWant = 0; axPick(); }; $('bSceneTile').onclick = () => { psWant = 0; axWant = 1; axPick(); };
   async function axPick() {
     $('axPickT').textContent = axWant ? 'Кто на рисунке?' : 'К какому рисунку?'; $('axCam').style.display = axWant ? 'none' : ''; $('axGalT').textContent = axWant ? 'Выбрать из галереи' : 'Фото рисунка из галереи'; $('axGalS').textContent = axWant ? 'Картинка или фото рисунка' : 'Лист найдётся сам';
     $('axCatLbl').style.display = $('axCats').style.display = axWant ? '' : 'none'; if (axWant) axCatChars().then((l) => axThumbs($('axCats'), l, async (s) => { closeSheet('shAdd'); busy(true); try { await axOpen({ can: canvasOf(cropToContent2(await loadImg(s)), 1400) }); } catch (e) { toast('Не получилось открыть картинку'); } busy(false); }));
@@ -5547,18 +5657,18 @@
   }
   $('axCam').onclick = () => { closeSheet('shAdd'); $('axPhotoCam').click(); }; $('axGal').onclick = () => { closeSheet('shAdd'); $('axPhotoGal').click(); };
   for (const id of ['axPhotoCam', 'axPhotoGal']) $(id).onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; if (!axWant) { axOpen({ photo: f }); return; } (async () => { busy(true); try { const im = await loadImg(f); await axOpen(flatSheet(im) ? { photo: f } : { can: canvasOf(cropToContent2(im), 1400) }); } catch (x) { toast('Не получилось открыть картинку'); } busy(false); })(); };
-  $('tAdd').onclick = () => { axWant = 0; if (cur && cur.base) axFromDraw(); };
-  $('bFinAdd').onclick = async () => { axWant = 0; closeSheet('shFinish'); if (cur) try { await axFromRec(cur.rec); } catch (e) { toast('Не получилось открыть рисунок'); } };
+  $('tAdd').onclick = () => { psWant = axWant = 0; if (cur && cur.base) axFromDraw(); };
+  $('bFinAdd').onclick = async () => { psWant = axWant = 0; closeSheet('shFinish'); if (cur) try { await axFromRec(cur.rec); } catch (e) { toast('Не получилось открыть рисунок'); } };
 
   // ---------- продолжить с того же места ----------
   // Место в рисунке храним отдельно от картинки — маленькая запись, поэтому можно сохранять часто.
-  const PG_KEY = 'srisovka.prog', PG_S = ['kind', 'style', 'pstyle', 'amount', 'thick', 'color', 'steps', 'colorSteps', 'shadeSteps', 'real', 'paper', 'zones', 'light', 'mirror'];
+  const PG_KEY = 'srisovka.prog', PG_S = ['kind', 'style', 'pstyle', 'amount', 'thick', 'color', 'steps', 'colorSteps', 'shadeSteps', 'real', 'paper', 'zones', 'dens', 'free', 'light', 'mirror'];
   const pgAll = () => { try { return JSON.parse(localStorage.getItem(PG_KEY) || '{}'); } catch (e) { return {}; } };
   const pgPut = (o) => { const L = Object.entries(o).sort((a, b) => b[1].t - a[1].t).slice(0, 14); for (let n = L.length; n >= 0; n -= 4) try { localStorage.setItem(PG_KEY, JSON.stringify(Object.fromEntries(L.slice(0, n)))); return; } catch (e) {} };
   const pgDel = (id) => { const o = pgAll(); if (o[id]) { delete o[id]; pgPut(o); } };
   let pgFrom = 0;
   function pgSave() {
-    if (!inDraw || !cur || !cur.base || !cur.rec || !ov.width) return;
+    if (!inDraw || !cur || !cur.base || !cur.rec || !ov.width || cur.rec.train) return;
     if (!cur.step && Date.now() - drawStart < 40000) return; // только заглянул — сохранять нечего
     const A = cur.base._ad, n = S.steps && cur.base.plan ? cur.base.plan.n : 0, o = pgAll(), r1 = (v) => Math.round(v * 10) / 10;
     o[cur.rec.id] = { t: Date.now(), step: cur.step, n, T: { ...T }, cut: S.cutBg && !!cur.cut, S: Object.fromEntries(PG_S.map((k) => [k, S[k]])), ad: A && A.f ? [...A.cps].slice(0, 900).map(([k, c]) => [k, r1(c.x), r1(c.y), r1(c.dx), r1(c.dy)]) : null };
@@ -5688,9 +5798,9 @@
   };
 
   // ---------- меньше подсказок: линии с просветами, с каждым рисунком просветы больше ----------
-  const FADE = [1, 0.78, 0.6, 0.44, 0.3, 0.18]; let fadePeek = 0;
-  function fadeKeep(b, P) { // какие точки линий показать: штрихи вдоль самой линии
-    const lv = Math.max(1, Math.min(5, ST.fade || 1)), key = P.key + '|' + lv; if (b._fade && b._fade.key === key) return b._fade.k;
+  const FADE = [1, 0.78, 0.6, 0.44, 0.3, 0.18, 0.05]; let fadePeek = 0;
+  function fadeKeep(b, P, lvo) { // какие точки линий показать: штрихи вдоль самой линии
+    const lv = lvo || Math.max(1, Math.min(5, ST.fade || 1)), key = P.key + '|' + lv; if (b._fade && b._fade.key === key) return b._fade.k;
     const { w, h } = b, n = w * h, arc = new Int32Array(n).fill(-1), per = Math.max(w, h) / 16, k = new Uint8Array(n), seen = new Uint8Array(n);
     for (let i0 = 0; i0 < n; i0++) { const l = P.lab[i0]; if (l < 0 || seen[i0]) continue;
       const run = (s, A) => { let q = [s], last = s, d = 0; A[s] = 0; while (q.length) { const nx = []; for (const i of q) { last = i; const x = i % w; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (x + dx < 0 || x + dx >= w) continue; const j = i + dy * w + dx; if (j >= 0 && j < n && P.lab[j] === l && A[j] < 0) { A[j] = d + 1; nx.push(j); } } } q = nx; d++; } return [last, d]; };
@@ -5698,7 +5808,6 @@
     for (let i = 0; i < n; i++) if (arc[i] >= 0) { const a = arc[i] % per; k[i] = a < per * FADE[lv] ? 1 : 0; }
     b._fade = { key, k }; return k;
   }
-  $('tFade').onclick = () => { if (!S.steps) { toast('Работает, когда рисуешь по шагам', 2400); return; } S.fade = !S.fade; if (S.fade && !ST.fade) ST.fade = 1; saveS(); saveST(); syncDrawUI(); refresh(false, 0); toast(S.fade ? `Уровень ${ST.fade} из 5 · нажми на номер шага — покажу линию целиком` : 'Линии снова целиком', 3000); };
   document.querySelector('#stepBar .stl').addEventListener('click', () => { if (!S.fade || DT) return; clearTimeout(fadePeek); fadePeek = setTimeout(() => { fadePeek = 0; refresh(false, 0); }, 2500); refresh(false, 0); });
 
   // ---------- пипетка: какой карандаш и как нажимать ----------
@@ -5734,12 +5843,15 @@
     for (let k = 0; k < t.length; k++) if (t[k] >= 0) { diff[k] = t[k] * a - d[k]; if (t[k] > 0.12 || d[k] > th * 1.2) { cnt++; if (Math.abs(diff[k]) > th) { bad++; if (diff[k] > 0) lo++; else hi++; } } }
     const cv = axCan((x1 - x0 + 1) * C, (y1 - y0 + 1) * C), cx = cv.getContext('2d'); cx.drawImage(seenC, x0 * C, y0 * C, cv.width, cv.height, 0, 0, cv.width, cv.height);
     const hm = axCan(x1 - x0 + 1, y1 - y0 + 1), hx = hm.getContext('2d'), id = hx.createImageData(hm.width, hm.height); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const q = diff[y * gw + x], j = ((y - y0) * hm.width + x - x0) * 4, s = Math.min(1, Math.max(0, (Math.abs(q) - th * 0.85) / (th * 1.3))); id.data[j] = q > 0 ? 30 : 255; id.data[j + 1] = q > 0 ? 130 : 120; id.data[j + 2] = q > 0 ? 255 : 20; id.data[j + 3] = s * 170; } hx.putImageData(id, 0, 0); cx.imageSmoothingQuality = 'high'; cx.drawImage(hm, 0, 0, cv.width, cv.height);
-    return { score: Math.round(100 * (1 - bad / Math.max(1, cnt))), a, lo: lo / cnt, hi: hi / cnt, img: cv.toDataURL('image/jpeg', 0.88) };
+    let spot = null; { const seen = new Uint8Array(gw * gh), st = []; let bn = cnt * 0.04; for (let k0 = 0; k0 < diff.length; k0++) { if (seen[k0] || Math.abs(diff[k0]) <= th) continue; const sg = Math.sign(diff[k0]), c = [k0]; seen[k0] = 1; st.push(k0); while (st.length) { const k = st.pop(), X = k % gw; for (const j of [X ? k - 1 : -1, X < gw - 1 ? k + 1 : -1, k - gw, k + gw]) if (j >= 0 && j < diff.length && !seen[j] && Math.abs(diff[j]) > th && Math.sign(diff[j]) === sg) { seen[j] = 1; st.push(j); c.push(j); } } if (c.length > bn) { bn = c.length; let sx = 0, sy = 0; for (const k of c) { sx += k % gw; sy += (k / gw) | 0; } sx /= c.length; sy /= c.length; let bk = c[0], bd = 1e9; for (const k of c) { const e = Math.hypot(k % gw - sx, ((k / gw) | 0) - sy); if (e < bd) { bd = e; bk = k; } } spot = { x: (bk % gw + 0.5) * C / 0.5, y: (((bk / gw) | 0) + 0.5) * C / 0.5, d: sg }; } } }
+    return { spot, score: Math.round(100 * (1 - bad / Math.max(1, cnt))), a, lo: lo / cnt, hi: hi / cnt, img: cv.toDataURL('image/jpeg', 0.88) };
   }
   $('tTone').onclick = () => { if (!cur || !cur.base) return; let r; try { r = toneCheck(); } catch (e) { r = { err: 'Не получилось — попробуй ещё раз' }; } if (r.err) { toast(r.err, 2600); return; } $('toneScore').textContent = r.score + '%'; $('toneScore').style.color = r.score >= 80 ? '#2ec767' : r.score >= 55 ? '#ffb020' : '#ff5a7a'; $('toneImg').src = r.img; openSheet('shTone'); };
 
   // ---------- «Реализм»: окно, тень на листе, 3D-эффект ----------
   function syncReal() {
+    document.querySelectorAll('#densSeg button').forEach((b) => b.classList.toggle('on', b.dataset.d === S.dens));
+    { const p = cur && cur.rec && cur.rec.post; $('postSub').textContent = p ? `Лист ${p.tile + 1} из ${p.n}` : 'Из нескольких листов А4'; }
     $('tReal').checked = !!S.real; $('realOpts').style.display = S.real ? '' : 'none'; $('tZones').checked = !!S.zones; $('tRealGo').classList.toggle('on', !!S.real);
     document.querySelectorAll('#paperSeg button').forEach((b) => b.classList.toggle('on', b.dataset.p === S.paper));
     $('realSub').textContent = S.real ? { white: 'Белая бумага', grey: 'Серая бумага', kraft: 'Крафт' }[S.paper] + (S.zones ? ' · по кусочкам' : '') : 'Слои, бумага, тень, 3D-эффект';
@@ -5750,13 +5862,39 @@
   const openReal = () => { if (!cur || !cur.base) return; syncReal(); if (cur.rec.ana) draw3d(); openSheet('shReal'); };
   $('bReal').onclick = openReal; $('tRealGo').onclick = openReal;
   function realChanged() { saveS(); syncLookUI(); if (!cur || !cur.base) return; const b = cur.base, ln = b.plan ? b.plan.lineN : 0; if (cur.step >= ln) cur.step = ln; resetSeen(); refresh(true); }
-  $('tReal').onchange = () => { S.real = $('tReal').checked; S.realAuto = 0; if (S.real) S.steps = true; if (DT) exitDetail(false); realChanged(); };
+  $('densSeg').onclick = (e) => { const b = e.target.closest('button'); if (!b || S.dens === b.dataset.d) return; const pl = cur && cur.base && cur.base.plan, fr = pl && pl.n ? cur.step / pl.n : 0; S.dens = b.dataset.d; saveS(); syncLookUI(); if (!cur || !cur.base) return; if (cur.step) cur.step = Math.floor(buildPlan(cur.base).n * fr); resetSeen(); refresh(false); };
+  $('tReal').onchange = () => { S.real = $('tReal').checked; S.realAuto = 0; if (S.real) { S.steps = true; S.free = ''; } if (DT) exitDetail(false); realChanged(); };
   $('tZones').onchange = () => { S.zones = $('tZones').checked; realChanged(); };
   $('paperSeg').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.paper = b.dataset.p; realChanged(); };
   function drawPens() {
     const g = $('pensGrid'); g.innerHTML = ''; PENS.forEach((p) => { const b = document.createElement('button'); b.className = pens.includes(p.name) ? 'on' : ''; b.innerHTML = `<i style="background:${p.css}"></i>${p.name}`; b.onclick = () => { if (pens.includes(p.name)) { if (pens.length < 2) { toast('Нужен хотя бы один карандаш'); return; } pens = pens.filter((n) => n !== p.name); } else pens.push(p.name); b.className = pens.includes(p.name) ? 'on' : ''; try { localStorage.setItem('srisovka.pens', JSON.stringify(pens)); } catch (er) {} realChanged(); }; g.appendChild(b); });
   }
-  $('bPens').onclick = () => { drawPens(); openSheet('shPens'); };
+  const calSub = () => { const n = Object.keys(pensCal).length; $('calSub').textContent = n ? `Снято: ${n}` : 'Мазок каждым карандашом → фото'; };
+  $('bPens').onclick = () => { drawPens(); calSub(); openSheet('shPens'); };
+  let calL = [], calK = 0, calNew = {}, calD = null;
+  $('bCal').onclick = () => { if (Object.keys(pensCal).length && !confirm('Снять цвета заново?')) return; $('calFile').click(); };
+  $('calFile').onchange = async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; busy(true);
+    try { const im = await loadImg(f), W = im.naturalWidth || im.width, H = im.naturalHeight || im.height, k = Math.min(1, 900 / Math.max(W, H)), c = $('calCv'); c.width = Math.round(W * k); c.height = Math.round(H * k); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); calD = x.getImageData(0, 0, c.width, c.height); c.style.maxHeight = '46vh'; c.style.objectFit = 'contain'; calL = PENS.filter((p) => pens.includes(p.name) && p.name !== 'Белый'); calK = 0; calNew = {}; calUI(); closeSheet('shPens'); openSheet('shCal'); } catch (er) { toast('Не получилось открыть фото'); } busy(false);
+  };
+  function calUI() {
+    const p = calL[calK]; $('calT').textContent = p ? 'Коснись: ' + p.name.toLowerCase() : 'Все цвета сняты'; $('calSkip').style.display = p ? '' : 'none';
+    $('calRow').innerHTML = calL.map((q, i) => `<button data-i="${i}" class="${i === calK ? 'on' : ''} ${calNew[q.name] ? 'ok' : ''}" style="background:${calNew[q.name] ? `rgb(${calNew[q.name].c})` : q.css0}"></button>`).join(''); const on = $('calRow').querySelector('.on'); if (on) $('calRow').scrollLeft = on.offsetLeft - 120;
+    const x = $('calCv').getContext('2d'); x.putImageData(calD, 0, 0); for (const q of calL) { const m = calNew[q.name]; if (!m) continue; x.beginPath(); x.arc(m.x, m.y, 11, 0, 7); x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke(); x.lineWidth = 1.5; x.strokeStyle = '#f2346e'; x.stroke(); }
+  }
+  // цвет мазка: сравниваем с бумагой рядом — тогда жёлтая лампа и тень не мешают
+  function calPick(D, X, Y) {
+    const { width: W, height: H, data: d } = D, r = Math.max(3, Math.round(Math.max(W, H) / 110)), R = Math.round(Math.max(W, H) / 9), px = [], pp = [];
+    for (let y = Math.max(0, Y - r); y <= Math.min(H - 1, Y + r); y++) for (let x = Math.max(0, X - r); x <= Math.min(W - 1, X + r); x++) { const j = (y * W + x) * 4; px.push([d[j], d[j + 1], d[j + 2]]); }
+    for (let y = Math.max(0, Y - R); y <= Math.min(H - 1, Y + R); y += 2) for (let x = Math.max(0, X - R); x <= Math.min(W - 1, X + R); x += 2) { const j = (y * W + x) * 4; pp.push([d[j], d[j + 1], d[j + 2]]); }
+    const lum = (q) => q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11, med = (A, c) => A.map((q) => q[c]).sort((a, b) => a - b)[A.length >> 1]; pp.sort((a, b) => lum(b) - lum(a)); px.sort((a, b) => lum(a) - lum(b));
+    const P = pp.slice(Math.floor(pp.length * 0.03), Math.max(4, Math.floor(pp.length * 0.18))), I = px.slice(0, Math.ceil(px.length * 0.6)), pap = [0, 1, 2].map((c) => med(P, c)), c = [0, 1, 2].map((n) => Math.round(Math.max(0, Math.min(255, med(I, n) / Math.max(40, pap[n]) * 255)))); // белые зёрна бумаги внутри мазка не считаем
+    return labD(toLab(...c), [100, 0, 0]) < 7 ? null : c;
+  }
+  $('calCv').onclick = (e) => { const c = $('calCv'), r = c.getBoundingClientRect(), k = Math.min(r.width / c.width, r.height / c.height), X = Math.round((e.clientX - r.left - (r.width - c.width * k) / 2) / k), Y = Math.round((e.clientY - r.top - (r.height - c.height * k) / 2) / k), p = calL[calK]; if (!p || X < 0 || Y < 0 || X >= c.width || Y >= c.height) return; const v = calPick(calD, X, Y); if (!v) { toast('Здесь чистая бумага'); return; } calNew[p.name] = { c: v, x: X, y: Y }; do calK++; while (calL[calK] && calNew[calL[calK].name]); calUI(); };
+  $('calRow').onclick = (e) => { const b = e.target.closest('button'); if (b) { calK = +b.dataset.i; calUI(); } };
+  $('calSkip').onclick = () => { calK++; calUI(); };
+  $('calDone').onclick = () => { for (const [n, q] of Object.entries(calNew)) pensCal[n] = q.c; try { localStorage.setItem('srisovka.cal', JSON.stringify(pensCal)); } catch (er) {} calApply(); closeSheet('shCal'); realChanged(); toast(`Запомнил цвета: ${Object.keys(calNew).length}`); };
   // где на картинке сам предмет: прозрачный фон — по нему, ровный — заливкой от края (мягкая старая тень тоже уходит)
   function objMask(c) {
     const w = c.width, h = c.height, n = w * h, d = c.getContext('2d').getImageData(0, 0, w, h).data, m = new Uint8Array(n); let clear = 0; for (let i = 3; i < n * 4; i += 28) if (d[i] < 128) clear++;
@@ -5826,7 +5964,7 @@
     if (!camReady()) return { err: 'Работает только с камерой' }; const b = cur.base, G = 0.5, F = grabGray(G), { W, H } = F, fd = seenX.getImageData(0, 0, W, H).data, to = screenToImg(b), C = 6, gw = Math.floor(W / C), gh = Math.floor(H / C), PL = S.steps ? buildPlan(b) : null, pap = PAPERS[S.real ? S.paper : 'white'];
     const ch = [0, 1, 2].map((c) => { const q = new Float32Array(W * H); for (let i = 0; i < W * H; i++) q[i] = fd[i * 4 + c]; return boxBlur(q, W, H, 3); }), R = Math.max(2, Math.round(Math.max(b.w, b.h) / 130));
     // что должно быть на листе сейчас: готовые слои — как на картинке, начатые — цвет последнего сделанного слоя
-    const real = PL && S.real && PL.extra.some((e) => e.type === 'real'), last = real ? new Int16Array(b.w * b.h).fill(-1) : null, outsR = real ? PL.extra.find((e) => e.outs).outs : null, more = real ? new Uint8Array(b.w * b.h) : null, shw = real ? new Uint8Array(b.w * b.h) : null; if (real) PL.extra.forEach((e, k) => { if (e.type !== 'real') return; const done = PL.lineN + k <= cur.step; if (!done && e.layer >= 3) return; e.idx.forEach((i, t) => { if (e.name === 'Тень') shw[i] = 1; if (done) last[i] = e.oi[t]; else more[i] = 1; }); });
+    const real = PL && S.real && PL.extra.some((e) => e.type === 'real'), last = real ? new Int16Array(b.w * b.h).fill(-1) : null, outsR = real ? PL.extra.find((e) => e.outs).outs : null, more = real ? new Uint8Array(b.w * b.h) : null, shw = real ? new Uint8Array(b.w * b.h) : null; if (real) PL.extra.forEach((e, k) => { if (e.type !== 'real' || e.soft) return; const done = PL.lineN + k <= cur.step; if (!done && e.layer >= 3) return; e.idx.forEach((i, t) => { if (e.name === 'Тень') shw[i] = 1; if (done) last[i] = e.oi[t]; else more[i] = 1; }); });
     const pt = new Int32Array(gw * gh).fill(-1); let x0 = gw, x1 = 0, y0 = gh, y1 = 0; const lm = [];
     for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const q = to((x + 0.5) * C / G * Z.s + Z.x, (y + 0.5) * C / G * Z.s + Z.y), ix = q[0] | 0, iy = q[1] | 0; if (ix < R || iy < R || ix >= b.w - R || iy >= b.h - R) continue; const k = y * gw + x; pt[k] = iy * b.w + ix; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     const at = (k) => { const i = ((((k / gw) | 0) + 0.5) * C | 0) * W + (((k % gw) + 0.5) * C | 0); return [ch[0][i], ch[1][i], ch[2][i]]; };
@@ -5849,6 +5987,267 @@
   }
   $('tCol').onclick = () => { if (!cur || !cur.base) return; let r; try { r = colorCheck(); } catch (e) { r = { err: 'Не получилось — попробуй ещё раз' }; } if (r.err) { toast(r.err, 2600); return; } $('colScore').textContent = r.score + '%'; $('colScore').style.color = r.score >= 80 ? '#2ec767' : r.score >= 55 ? '#ffb020' : '#ff5a7a'; $('colLeg').innerHTML = r.top.map((q) => `<span><i style="background:${q.css};border:1px solid #f2346e"></i>${q.name}</span>`).join('') || '<span>Цвета на месте</span>'; $('colImg').src = r.img; openSheet('shCol'); };
 
+  // ---------- меньше подсказок: от всех линий до чистого листа ----------
+  const FREE = { main: 'Главные линии', dots: 'Точки', self: 'Только рамка' };
+  const FREE_IC = { '': 'M4 19C6 8 11 5 20 5M7 19c1-5 5-8 13-8M11 19c1-2 4-3 9-3', gaps: 'M4 19l1-4M6 12l3-4M12 6l4-1M19 5h1M9 19l2-3M14 13l5-1', main: 'M4 19C6 8 11 5 20 5', dots: 'M4 19h.01M6 12h.01M11 7h.01M19 5h.01M12 19h.01M19 14h.01', self: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4' };
+  function renderFree(canvas, b) {
+    const { w, h } = b, n = w * h, P = buildSteps(b), sc = Math.max(0.35, w / 700), r = Math.max(1, Math.round(sc * (0.5 + S.thick * 0.6))); let m = new Uint8Array(n);
+    if (S.free === 'main') { const mn = P.names.map((s) => s === 'Главные линии'); for (let i = 0; i < n; i++) { const l = P.lab[i]; if (l >= 0 && P.stepOf[l] >= 0 && mn[P.stepOf[l]]) m[i] = 255; } m = isInk(b) ? inkBody(b, m, inkExtra(sc)) : maxFilter(m, w, h, r); }
+    else if (S.free === 'dots') { const K = fadeKeep(b, P, 6); for (let i = 0; i < n; i++) if (K[i] && P.lab[i] >= 0 && P.stepOf[P.lab[i]] >= 0) m[i] = 255; m = maxFilter(m, w, h, Math.max(2, Math.round(sc * 2.2))); }
+    canvas.width = w; canvas.height = h; const x = canvas.getContext('2d'), id = x.createImageData(w, h), c = hexRgb(S.color); for (let i = 0; i < n; i++) if (m[i]) { id.data[i * 4] = c[0]; id.data[i * 4 + 1] = c[1]; id.data[i * 4 + 2] = c[2]; id.data[i * 4 + 3] = 255; } x.putImageData(id, 0, 0);
+    if (S.free === 'self') { // рамка: где рисунок и какого он размера; середина — чтобы держать пропорции
+      let x0 = w, x1 = 0, y0 = h, y1 = 0; for (let i = 0; i < n; i++) if (P.lab[i] >= 0) { const X = i % w, Y = (i / w) | 0; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; } const q = Math.min(x1 - x0, y1 - y0) * 0.12, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+      x.strokeStyle = '#f2346e'; x.lineWidth = Math.max(2, sc * 3); x.beginPath(); for (const [X, Y, a, d] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) { x.moveTo(X + a * q, Y); x.lineTo(X, Y); x.lineTo(X, Y + d * q); } for (const [X, Y, a, d] of [[mx, y0, 0, 1], [mx, y1, 0, -1], [x0, my, 1, 0], [x1, my, -1, 0]]) { x.moveTo(X, Y); x.lineTo(X + a * q * 0.4, Y + d * q * 0.4); } x.stroke();
+    }
+    drawGrid(x, w, h); $('stepBar').classList.remove('show');
+  }
+  function refShow() { const on = inDraw && !!S.free && !DT && cur && cur.base; $('refPic').classList.toggle('show', !!on); if (!on) { $('refPic').classList.remove('big'); return; } if (cur.base._ref) { $('refImg').src = cur.base._ref; return; } const b = cur.base, k = Math.min(1, 700 / Math.max(b.w, b.h)), c = axCan(b.w * k, b.h * k), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(axBaseCan(b), 0, 0, c.width, c.height); $('refImg').src = b._ref = c.toDataURL('image/jpeg', 0.88); }
+  $('refPic').onclick = () => $('refPic').classList.toggle('big');
+  function hintUI() {
+    const now = S.free || (S.fade && S.steps ? 'gaps' : ''), L = [['', 'Все линии', ''], ['gaps', 'С просветами', `Уровень ${ST.fade || 1} из 5`], ['main', 'Главные линии', 'Детали — на глаз'], ['dots', 'Точки', 'Соедини сам'], ['self', 'Только рамка', 'Рисуешь сам, потом сравним']];
+    $('hintBox').innerHTML = L.map(([k, t, s]) => `<button data-k="${k}" class="${k === now ? 'on' : ''}"><svg class="i" viewBox="0 0 24 24"><path d="${FREE_IC[k]}" ${k === 'dots' ? 'stroke-width="3.4"' : ''}/></svg><span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></button>`).join('');
+  }
+  $('hintBox').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; if (DT) exitDetail(false); S.free = FREE[k] ? k : ''; S.fade = k === 'gaps'; if (S.fade) { S.steps = true; if (!ST.fade) ST.fade = 1; } if (S.free) S.kind = 'lines';
+    saveS(); saveST(); syncDrawUI(); resetSeen(); refresh(false, 0); closeSheet('shHint'); $('panel').classList.add('folded'); if (S.fade) toast('Нажми на номер шага — покажу линию целиком', 2600);
+  };
+  $('tFade').onclick = () => { hintUI(); openSheet('shHint'); };
+
+  // ---------- разбор рисунка: два-три места, которые стоит поправить ----------
+  function tipsOf(on, pm, W, H, rect, tol) { // → [{ x, y, dx, dy, t }] в точках кадра
+    const [x0, y0, x1, y1] = rect.map(Math.round), rw = x1 - x0, rh = y1 - y0, st = Math.max(14, Math.round(Math.max(rw, rh) / 9)), R = Math.round(Math.max(rw, rh) * (S.free === 'self' ? 0.12 : 0.07)), pd = maxFilter(pm.map((v) => (v ? 255 : 0)), W, H, 2), L = [];
+    for (let cy = y0 + st / 2; cy < y1; cy += st) for (let cx = x0 + st / 2; cx < x1; cx += st) {
+      const P = []; for (let y = Math.max(0, Math.round(cy - st)); y < Math.min(H, cy + st); y++) for (let x = Math.max(0, Math.round(cx - st)); x < Math.min(W, cx + st); x++) if (on[y * W + x]) P.push(x, y); const n = P.length / 2; if (n < st * 1.6) continue;
+      const ev = Math.max(1, Math.floor(n / 160)), hit = (dx, dy) => { let c = 0, k = 0; for (let i = 0; i < n; i += ev) { const X = P[i * 2] + dx, Y = P[i * 2 + 1] + dy; k++; if (X >= 0 && Y >= 0 && X < W && Y < H && pd[Y * W + X]) c++; } return c / k; };
+      const h0 = hit(0, 0); let b = { v: h0 - 0.02, s: h0, dx: 0, dy: 0 }; for (let dy = -R; dy <= R; dy += 2) for (let dx = -R; dx <= R; dx += 2) { const s = hit(dx, dy), v = s - Math.hypot(dx, dy) / R * 0.12; if (v > b.v) b = { v, s, dx, dy }; }
+      let ink = 0; for (let y = Math.max(0, Math.round(cy - st)); y < Math.min(H, cy + st); y += 2) for (let x = Math.max(0, Math.round(cx - st)); x < Math.min(W, cx + st); x += 2) if (pm[y * W + x]) ink++;
+      let mx = 0, my = 0; for (let i = 0; i < n; i++) { mx += P[i * 2]; my += P[i * 2 + 1]; } L.push({ x: mx / n, y: my / n, h0, ...b, n, ink: ink * 4 });
+    }
+    if (!L.length) return []; const md = (k) => { const a = L.filter((q) => q.s > 0.6).map((q) => q[k]).sort((p, q) => p - q); return a.length ? a[a.length >> 1] : 0; }, gx = md('dx'), gy = md('dy'); // весь рисунок чуть сдвинут — это не ошибка руки
+    const C = []; for (const q of L) { const dx = q.dx - gx, dy = q.dy - gy, d = Math.hypot(dx, dy); if (q.s > 0.62 && d > Math.max(tol * 0.9, R * 0.16)) { const ax = Math.abs(dx), ay = Math.abs(dy), far = d > R * 0.5 ? 'Заметно ' : 'Чуть ', t = ay > ax * 1.8 ? (dy > 0 ? 'выше' : 'ниже') : ax > ay * 1.8 ? (dx > 0 ? 'левее' : 'правее') : (dy > 0 ? 'выше' : 'ниже') + ' и ' + (dx > 0 ? 'левее' : 'правее'); C.push({ x: q.x, y: q.y, dx, dy, w: d / R * q.n, t: far + t }); } else if (q.h0 < 0.25 && q.ink < q.n * 0.35) C.push({ x: q.x, y: q.y, dx: 0, dy: 0, w: q.n * 0.3, t: 'Здесь не дорисовано' }); }
+    C.sort((a, c) => c.w - a.w); const out = []; for (const q of C) { if (out.length > 2) break; if (out.every((o) => Math.hypot(o.x - q.x, o.y - q.y) > st * 2.4 && !(o.t === q.t && o.t.startsWith('Здесь')))) out.push(q); } return out;
+  }
+  function drawTips(c, tips, k) { const x = c.getContext('2d'); tips.forEach((q, i) => { const r = Math.max(13, c.width * 0.034), X = q.X * k, Y = q.Y * k; x.lineWidth = 3; x.strokeStyle = '#7c4dff'; x.beginPath(); x.arc(X, Y, r * 2.1, 0, 7); x.stroke(); if (q.dx || q.dy) { const d = Math.hypot(q.dx, q.dy), ux = -q.dx / d, uy = -q.dy / d, a = r * 1.6, ex = X + ux * a, ey = Y + uy * a; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(X - ux * a, Y - uy * a); x.lineTo(ex, ey); for (const s of [-1, 1]) { x.moveTo(ex, ey); x.lineTo(ex - (ux - s * uy) * r * 0.7, ey - (uy + s * ux) * r * 0.7); } x.stroke(); } const bx = Math.max(r, Math.min(c.width - r, X + r * 1.9)), by = Math.max(r, Y - r * 1.9); x.fillStyle = '#7c4dff'; x.beginPath(); x.arc(bx, by, r, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = `800 ${Math.round(r * 1.2)}px -apple-system,Segoe UI,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(i + 1, bx, by + 1); }); }
+
+  // точность тренировки: насколько близко карандаш прошёл к линии (общий сдвиг листа не считаем)
+  function trExact(L, pm, W, H) {
+    const P = []; for (let i = 0; i < W * H; i++) if (L.on[i]) P.push(i); if (!P.length) return 0; const ev = Math.max(1, Math.floor(P.length / 2500)), p1 = maxFilter(pm, W, H, 1); let b = -1, bx = 0, by = 0;
+    for (let dy = -8; dy <= 8; dy++) for (let dx = -8; dx <= 8; dx++) { let c = 0; for (let k = 0; k < P.length; k += ev) { const x = P[k] % W + dx, y = ((P[k] / W) | 0) + dy; if (x >= 0 && y >= 0 && x < W && y < H && p1[y * W + x]) c++; } c -= Math.hypot(dx, dy) * P.length / ev * 0.004; if (c > b) { b = c; bx = dx; by = dy; } }
+    const on = new Uint8Array(W * H); for (const i of P) { const x = i % W + bx, y = ((i / W) | 0) + by; if (x >= 0 && y >= 0 && x < W && y < H) on[y * W + x] = 1; } L.on = on;
+    const u = W / 390, st = [[2, 1], [4, 0.75], [6, 0.45], [9, 0.15]], side = (a, c) => { let n = 0, s = 0; const F = st.map(([r]) => maxFilter(c, W, H, Math.max(1, Math.round(r * u)))), [x0, y0, x1, y1] = L.rect; for (let i = 0; i < a.length; i++) if (a[i]) { const x = i % W, y = (i / W) | 0; if (x < x0 || x > x1 || y < y0 || y > y1) continue; n++; for (let k = 0; k < 4; k++) if (F[k][i]) { s += st[k][1]; break; } } return n ? s / n : 0; };
+    return Math.round(100 * (side(on, pm) * 0.7 + side(pm, on) * 0.3));
+  }
+  // сразу к рисованию, минуя экраны настройки
+  function goDraw() { resetT(); ov.width = 0; pgFrom = 0; pickedMode = S.light ? 'screen' : 'camera'; enterDraw(); refresh(false, 0); fitBase(); }
+
+  // ---------- тренировки ----------
+  const TR = [['lines', 'Прямые линии'], ['circles', 'Круги и овалы'], ['waves', 'Плавные линии'], ['hatch', 'Штриховка'], ['tone', 'От светлого к тёмному'], ['cubes', 'Объём']];
+  const trData = () => ST.train || (ST.train = { lv: {}, best: {}, days: {} });
+  function trImg(id, lv, seed, small) {
+    const W = 900, H = 1200, c = axCan(W, H), x = c.getContext('2d'); let s = seed * 7919 + lv * 131 + id.length * 17 + 1; const rnd = (a, b) => { s = (s * 16807) % 2147483647; return a + (b - a) * (s / 2147483647); }; for (let i = 0; i < 5; i++) rnd(0, 1);
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.strokeStyle = '#111'; x.lineWidth = small ? 14 : 4.5; x.lineCap = x.lineJoin = 'round'; const ln = (...p) => { x.beginPath(); p.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.stroke(); };
+    if (id === 'lines') { const n = small ? 3 : 4 + lv; for (let i = 0; i < n; i++) ln([80, 90 + i * 330 / n], [820, 90 + i * 330 / n]); for (let i = 0; i < n + 1; i++) ln([90 + i * 330 / n, 480], [90 + i * 330 / n, 800]); const a = rnd(-0.25, 0.25); for (let i = 0; i < n; i++) { const X = 510 + i * 300 / n; ln([X, 800], [X + 60 + a * 160, 480]); } for (let i = 0; i <= n; i++) ln([90, 1110], [820, 860 + i * 250 / n]); }
+    else if (id === 'circles') { const n = Math.min(4, 2 + (lv >> 1)), d = 780 / n; for (let j = 0; j < Math.floor(1080 / d); j++) for (let i = 0; i < n; i++) { const X = 60 + d * (i + 0.5), Y = 60 + d * (j + 0.5), r = d * rnd(0.3, 0.42), k = (i + j) % 2 ? rnd(0.4, 0.75) : 1; x.beginPath(); x.ellipse(X, Y, r, r * k, k < 1 ? rnd(-0.6, 0.6) : 0, 0, 7); x.stroke(); if (k === 1 && lv > 1) { x.beginPath(); x.arc(X, Y, r * 0.55, 0, 7); x.stroke(); } } }
+    else if (id === 'waves') { const n = small ? 3 : 4 + lv; for (let i = 0; i < n; i++) { const Y = 130 + i * 700 / n, A = 180 / n * rnd(0.9, 1.5) + 12, f = rnd(1.5, 2.5 + lv * 0.5), p = rnd(0, 6); x.beginPath(); for (let q = 0; q <= 120; q++) { const X = 80 + q * 740 / 120; x[q ? 'lineTo' : 'moveTo'](X, Y + A * Math.sin(p + q / 120 * Math.PI * 2 * f)); } x.stroke(); } x.beginPath(); for (let q = 0; q <= 260; q++) { const a = q / 260 * Math.PI * 2 * 3, r = 12 + 125 * q / 260; x[q ? 'lineTo' : 'moveTo'](280 + r * Math.cos(a), 1000 + r * Math.sin(a)); } x.stroke(); x.beginPath(); x.moveTo(500, 1100); x.bezierCurveTo(560, 820, 680, 1180, 700, 980); x.bezierCurveTo(710, 860, 840, 880, 810, 1090); x.stroke(); }
+    else if (id === 'hatch') { const B = [[80, 80], [480, 80], [80, 460], [480, 460], [80, 840], [480, 840]], g = small ? 60 : Math.max(24, 46 - lv * 5); B.forEach(([X, Y], k) => { const w = 340, h = 290; x.strokeRect(X, Y, w, h); x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip(); const dirs = [[1], [-1], [0], [2], [1, -1], [0, 2]][k]; for (const d of dirs) for (let q = g * 0.7; q < w + h; q += g) { if (d === 1) ln([X + q, Y], [X, Y + q]); else if (d === -1) ln([X + w - q, Y], [X + w, Y + q]); else if (d === 0) q < h - 6 && ln([X, Y + q], [X + w, Y + q]); else q < w - 6 && ln([X + q, Y], [X + q, Y + h]); } x.restore(); }); }
+    else if (id === 'tone') { const n = 4 + Math.min(4, lv); for (let i = 0; i < n; i++) { const v = Math.round(228 - 190 * i / (n - 1)); x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(80 + i * 740 / n, 90, 740 / n - 14, 240); } const g = x.createLinearGradient(80, 0, 820, 0); g.addColorStop(0, '#f6f6f6'); g.addColorStop(1, '#262626'); x.fillStyle = g; x.fillRect(80, 400, 740, 230); const r = x.createRadialGradient(370, 830, 20, 450, 910, 260); r.addColorStop(0, '#fafafa'); r.addColorStop(0.55, '#a0a0a0'); r.addColorStop(1, '#2e2e2e'); x.fillStyle = r; x.beginPath(); x.arc(450, 910, 215, 0, 7); x.fill(); }
+    else { const n = small ? 1 : Math.min(4, 1 + lv), pos = small ? [[450, 560, 330]] : [[260, 230, 135], [640, 240, 120], [270, 650, 130], [640, 660, 125]].slice(0, n), vy = -160, v1 = -500, v2 = 1400; for (const [X, Y, S0] of pos) { const h = S0 * 1.25, to = (px, py, vx, t) => [px + (vx - px) * t, py + (vy - py) * t], T0 = [X, Y - h / 2], B0 = [X, Y + h / 2], t1 = S0 / (X - v1), t2 = S0 / (v2 - X), TL = to(...T0, v1, t1), BL = to(...B0, v1, t1), TR_ = to(...T0, v2, t2), BR = to(...B0, v2, t2), a = TL, b = TR_, cr = (p, q, u, v) => { const d = (p[0] - q[0]) * (u[1] - v[1]) - (p[1] - q[1]) * (u[0] - v[0]), A = p[0] * q[1] - p[1] * q[0], C = u[0] * v[1] - u[1] * v[0]; return [(A * (u[0] - v[0]) - (p[0] - q[0]) * C) / d, (A * (u[1] - v[1]) - (p[1] - q[1]) * C) / d]; }, K = cr(a, [v2, vy], b, [v1, vy]); ln(T0, B0); ln(T0, TL, BL, B0, BR, TR_, T0); ln(TL, K, TR_); } if (!small) { for (const [X, Y, r, hh] of [[250, 1000, 90, 130], [620, 1010, 110, 110]]) { x.beginPath(); x.ellipse(X, Y - hh / 2, r, r * 0.34, 0, 0, 7); x.stroke(); x.beginPath(); x.ellipse(X, Y + hh / 2, r, r * 0.34, 0, 0, Math.PI); x.stroke(); ln([X - r, Y - hh / 2], [X - r, Y + hh / 2]); ln([X + r, Y - hh / 2], [X + r, Y + hh / 2]); } } }
+    return c;
+  }
+  function trUI() {
+    const D = trData(), td = D.days[dayKey()] || {}, wk = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const v = Object.values(D.days[dayKey(d)] || {}); wk.push([['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][d.getDay()], v.length ? Math.round(v.reduce((a, c) => a + c, 0) / v.length) : 0]); }
+    $('trWeek').style.display = wk.some((q) => q[1]) ? '' : 'none'; $('trWeek').innerHTML = wk.map(([n, v]) => `<div><em>${v ? v : ''}</em><i style="height:${Math.max(3, v * 0.5)}px;${v ? '' : 'background:var(--line)'}"></i><small>${n}</small></div>`).join('');
+    $('trBox').innerHTML = TR.map(([id, n]) => `<button class="opt" data-id="${id}"><img src="${trImg(id, 1, 1, 1).toDataURL('image/jpeg', 0.7)}" alt=""><span><b>${n}</b><small>Уровень ${D.lv[id] || 1}${D.best[id] ? ` · лучший ${D.best[id]}%` : ''}</small></span><em class="${td[id] ? 'ok' : ''}">${td[id] ? td[id] + '%' : ''}</em></button>`).join('');
+  }
+  $('bTrainTile').onclick = () => { trUI(); openSheet('shTrain'); };
+  $('trBox').onclick = (e) => { const b = e.target.closest('button'); if (b) trGo(b.dataset.id); };
+  const TR_S = ['kind', 'style', 'pstyle', 'amount', 'thick', 'color', 'steps', 'real', 'realAuto', 'free', 'fade', 'light', 'mirror', 'cutBg', 'bw', 'outline', 'opacity'];
+  async function trGo(id) {
+    closeSheet('shTrain'); busy(true); if (!S.trBak) S.trBak = Object.fromEntries(TR_S.map((k) => [k, S[k] === undefined ? null : S[k]]));
+    Object.assign(S, { kind: id === 'tone' ? 'photo' : 'lines', style: 'general', pstyle: 'original', amount: 70, thick: 1, color: '#111111', steps: false, real: false, free: '', fade: false, light: false, mirror: false, cutBg: false, bw: false, outline: false, opacity: 70 }); saveS();
+    let sd = 0; for (const ch of dayKey()) sd = (sd * 31 + ch.charCodeAt(0)) % 99991; const c = trImg(id, trData().lv[id] || 1, sd), blob = await axBlob(c), rec = { id: 'train', t: Date.now(), blob, thumb: '', train: id, crop: { x: 0, y: 0, w: 1, h: 1 } };
+    if (await openImage(blob, rec)) goDraw(); else trBack(); busy(false);
+  }
+  function trBack() { if (!S.trBak) return; Object.assign(S, S.trBak); delete S.trBak; saveS(); }
+  trBack(); // приложение закрыли посреди тренировки — возвращаем настройки
+  function trEnd(chk) { // записать результат
+    const id = cur.rec.train, D = trData(), sc = chk ? chk.score : 0; trBack(); if (!chk || sc < 15) return; const d = D.days[dayKey()] || (D.days[dayKey()] = {}), up = sc >= 85 && (D.lv[id] || 1) < 5; d[id] = Math.max(d[id] || 0, sc); D.best[id] = Math.max(D.best[id] || 0, sc); if (up) { D.lv[id] = (D.lv[id] || 1) + 1; toast(`Новый уровень: ${D.lv[id]}`, 2600); } const ks = Object.keys(D.days).sort(); while (ks.length > 60) delete D.days[ks.shift()];
+  }
+
+  // ---------- большой рисунок из листов А4 ----------
+  function postPlan(w, h, n) { let b = null; for (let nx = 1; nx <= n; nx++) { if (n % nx) continue; const ny = n / nx; for (const land of [0, 1]) { const pw = land ? 297 : 210, ph = land ? 210 : 297, k = Math.min((nx * pw - 16) / w, (ny * ph - 16) / h); if (!b || k > b.k * 1.001) b = { nx, ny, land, k, pw, ph }; } } return b; }
+  function postTile(im, p) { // один лист: кусок большой картинки, вокруг — как есть
+    const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, q = postPlan(w, h, p.n), z = 1400 / 297, c = axCan(q.pw * z, q.ph * z), x = c.getContext('2d'), i = p.tile % q.nx, j = (p.tile / q.nx) | 0, W = w * q.k, H = h * q.k; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, ((q.nx * q.pw - W) / 2 - i * q.pw) * z, ((q.ny * q.ph - H) / 2 - j * q.ph) * z, W * z, H * z); return c;
+  }
+  let postIm = null, postQ = null, postUse = [], postSel = 0;
+  function postUI() {
+    const p = cur.rec.post, n = p ? p.n : 1, cv = $('postCv'), im = cur.whole; document.querySelectorAll('#postSeg button').forEach((b) => b.classList.toggle('on', +b.dataset.n === n)); $('postGo').textContent = p ? 'Рисовать этот лист' : 'Готово'; const w = im.width, h = im.height;
+    postQ = n > 1 ? postPlan(w, h, n) : null; const q = postQ || { nx: 1, ny: 1, pw: w, ph: h, k: 1 }, k = 640 / Math.max(q.nx * q.pw, q.ny * q.ph); cv.width = q.nx * q.pw * k; cv.height = q.ny * q.ph * k; const x = cv.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, (cv.width - w * q.k * k) / 2, (cv.height - h * q.k * k) / 2, w * q.k * k, h * q.k * k); postUse = []; if (!postQ) return;
+    const pw = q.pw * k, ph = q.ph * k; for (let t = 0; t < n; t++) { const X = (t % q.nx) * pw, Y = ((t / q.nx) | 0) * ph, d = x.getImageData(X, Y, pw, ph).data; let c = 0; for (let i = 0; i < d.length; i += 16) if (Math.min(d[i], d[i + 1], d[i + 2]) < 225) c++; postUse[t] = c * 16 > d.length * 0.002; }
+    for (let t = 0; t < n; t++) { const X = (t % q.nx) * pw, Y = ((t / q.nx) | 0) * ph; if (!postUse[t]) { x.fillStyle = 'rgba(120,120,130,.25)'; x.fillRect(X, Y, pw, ph); } x.strokeStyle = 'rgba(242,52,110,.8)'; x.lineWidth = 2; x.setLineDash([10, 7]); x.strokeRect(X + 1, Y + 1, pw - 2, ph - 2); x.setLineDash([]); if (p.done && p.done[t]) { x.fillStyle = '#2ec767'; x.beginPath(); x.arc(X + pw - 30, Y + 30, 18, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 4; x.beginPath(); x.moveTo(X + pw - 39, Y + 31); x.lineTo(X + pw - 32, Y + 38); x.lineTo(X + pw - 21, Y + 23); x.stroke(); } if (t === postSel) { x.strokeStyle = '#f2346e'; x.lineWidth = 7; x.strokeRect(X + 4, Y + 4, pw - 8, ph - 8); } }
+  }
+  $('bPost').onclick = () => { if (!cur || !cur.base) return; if (cur.rec.ghost) { toast('Для добавки к рисунку не подходит'); return; } postSel = cur.rec.post ? cur.rec.post.tile : 0; postUI(); openSheet('shPost'); };
+  $('postSeg').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.n; if (n === (cur.rec.post ? cur.rec.post.n : 1)) return; cur.rec.post = n > 1 ? { n, tile: 0, done: [] } : null; postSel = 0; postUI(); if (n > 1) { postSel = Math.max(0, postUse.indexOf(true)); cur.rec.post.tile = postSel; postUI(); } postSet(); };
+  $('postCv').onclick = (e) => { if (!postQ) return; const r = $('postCv').getBoundingClientRect(), i = Math.min(postQ.nx - 1, Math.floor((e.clientX - r.left) / r.width * postQ.nx)), j = Math.min(postQ.ny - 1, Math.floor((e.clientY - r.top) / r.height * postQ.ny)), t = j * postQ.nx + i; if (!postUse[t]) { toast('Этот лист пустой'); return; } postSel = t; cur.rec.post.tile = t; postUI(); postSet(); };
+  async function postSet() { const my = cur; busy(true); try { my.step = 0; pgDel(my.rec.id); await put('recent', my.rec); await buildCur(); } catch (e) { toast('Не получилось'); } busy(false); if (cur === my) { syncLookUI(); refresh(true); } }
+  $('postGo').onclick = () => { closeSheet('shPost'); if (cur.rec.post) showMode(); };
+  function postMarks() { // край листа: картинку ставим ровно по нему
+    if (!cur || !cur.rec.post) return; const x = ov.getContext('2d'), w = ov.width, h = ov.height, q = w * 0.09; x.save(); x.strokeStyle = '#7c4dff'; x.lineWidth = Math.max(3, w / 200); x.beginPath(); for (const [X, Y, a, d] of [[2, 2, 1, 1], [w - 2, 2, -1, 1], [2, h - 2, 1, -1], [w - 2, h - 2, -1, -1]]) { x.moveTo(X + a * q, Y); x.lineTo(X, Y); x.lineTo(X, Y + d * q); } x.stroke(); x.restore();
+  }
+  $('bFinNext').onclick = async () => { closeSheet('shFinish'); const r = cur && cur.rec; if (!r || !r.post) return; const t = $('bFinNext')._t; r.post.tile = t; await put('recent', r); if (await openImage(r.blob, r)) goDraw(); };
+
+  // ---------- свой персонаж: новая поза ----------
+  let psWant = 0, PS = null, psHist = []; const PS_L = ['al', 'ar', 'll', 'lr'], PS_N = { al: 'Рука слева', ar: 'Рука справа', ll: 'Нога слева', lr: 'Нога справа' };
+  const rotP = (p, c, a) => { const s = Math.sin(a), k = Math.cos(a), x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * k - y * s, c[1] + x * s + y * k]; }, angN = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }, smt = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+  const segD = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); };
+  $('bPoseTile').onclick = async () => { await psList(); openSheet('shChars'); };
+  async function psList() {
+    const L = (await all('chars')).sort((a, b) => b.t - a.t), box = $('psList'); box.innerHTML = '';
+    for (const r of L) { const d = document.createElement('div'); d.className = 'pch'; d.innerHTML = `<button class="th"><img src="${r.thumb}" alt=""></button><button class="px">${'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>`; d.children[0].onclick = async () => { closeSheet('shChars'); busy(true); try { await psOpen(await loadImg(r.src), r); } catch (e) { toast('Не получилось открыть'); } busy(false); }; d.children[1].onclick = async () => { if (confirm('Удалить персонажа?')) { await op('chars', 'readwrite', (s) => s.delete(r.id)); psList(); } }; box.appendChild(d); }
+  }
+  $('psNew').onclick = () => { closeSheet('shChars'); psWant = 1; axWant = 1; axPick(); };
+  async function psFrom(a, b) { // из картинки: персонаж без фона → суставы
+    const c = axCan(b.w, b.h), x = c.getContext('2d'); x.drawImage(a.src, 0, 0);
+    if (a.photo) { // бумагу делаем белой, а карандаш и закрашенное оставляем
+      const id = x.getImageData(0, 0, b.w, b.h), d = id.data, N = 6, cw = Math.ceil(b.w / N), ch = Math.ceil(b.h / N), hs = Array.from({ length: N * N }, () => new Uint32Array(256)), P = new Float32Array(N * N); for (let i = 0; i < b.w * b.h; i += 3) { const X = i % b.w, Y = (i / b.w) | 0; hs[((Y / ch) | 0) * N + ((X / cw) | 0)][Math.min(255, (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11) | 0)]++; }
+      hs.forEach((q, k) => { let t = 0; for (const v of q) t += v; let c = 0, v = 255; while (v > 0 && (c += q[v]) < t * 0.12) v--; P[k] = v; }); const mx = P.slice().sort()[N * N * 0.6 | 0]; for (let k = 0; k < P.length; k++) if (P[k] < mx * 0.6) P[k] = mx; let R = [0, 0, 0], rc = 0; for (let i = 0; i < b.w * b.h; i += 7) { const g = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; if (g > mx * 0.93) { for (let q = 0; q < 3; q++) R[q] += d[i * 4 + q] / g; rc++; } } R = R.map((v) => v / Math.max(1, rc));
+      for (let y = 0; y < b.h; y++) for (let X = 0; X < b.w; X++) { const fy = Math.max(0, Math.min(N - 1.001, (y + 0.5) / ch - 0.5)), fx = Math.max(0, Math.min(N - 1.001, (X + 0.5) / cw - 0.5)), y0 = fy | 0, x0 = fx | 0, u = fx - x0, v = fy - y0, p = (P[y0 * N + x0] * (1 - u) + P[y0 * N + x0 + 1] * u) * (1 - v) + (P[(y0 + 1) * N + x0] * (1 - u) + P[(y0 + 1) * N + x0 + 1] * u) * v, i = (y * b.w + X) * 4; for (let q = 0; q < 3; q++) { const t = d[i + q] / (p * R[q]); d[i + q] = t > 0.9 ? 255 : 255 * Math.pow(t / 0.9, 1.25); } }
+      x.putImageData(id, 0, 0);
+    } x.globalCompositeOperation = 'destination-in'; x.drawImage(a.sil, 0, 0, b.w, b.h);
+    const k = Math.min(1, 1200 / Math.max(b.w, b.h)), o = axCan(b.w * k, b.h * k), y = o.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(c, 0, 0, o.width, o.height); await psOpen(o, null);
+  }
+  function psGuess(sil, W, H, hd) { // где у персонажа суставы: первая догадка, дальше поправляет человек
+    const row = (y) => { const L = []; let s = -1; y = Math.round(y); for (let x = 0; x <= W; x++) { const on = x < W && y >= 0 && y < H && sil[y * W + x]; if (on && s < 0) s = x; if (!on && s >= 0) { if (x - s > W * 0.012) L.push([s, x]); s = -1; } } return L; };
+    const nk = hd.neck, bot = hd.bot, h = bot - nk, cx = hd.bx || hd.x, bw = hd.bw || hd.w * 0.5, J = { head: [hd.x, hd.top + (nk - hd.top) * 0.35], neck: [hd.x * 0.5 + cx * 0.5, nk], pel: [cx, nk + h * 0.52] }, on = {};
+    let cr = -1; for (let y = bot - h * 0.06; y > nk + h * 0.3; y -= 2) { const R = row(y).filter(([a, b]) => b - a > bw * 0.12 && b > cx - bw && a < cx + bw), l = R.some(([a, b]) => (a + b) / 2 < cx), r = R.some(([a, b]) => (a + b) / 2 > cx), mid = R.some(([a, b]) => a < cx - bw * 0.1 && b > cx + bw * 0.1); if (l && r && !mid) cr = y; else if (cr > 0) break; }
+    if (cr > 0) J.pel = [cx, Math.max(nk + h * 0.3, cr - bw * 0.25)]; const hy = cr > 0 ? cr - bw * 0.05 : J.pel[1] + h * 0.05;
+    for (const [k, s] of [['ll', -1], ['lr', 1]]) { const at = (y) => { const R = row(y).filter(([a, b]) => (s < 0 ? a < cx : b > cx)); if (!R.length) return cx + s * bw * 0.25; const q = s < 0 ? R[R.length - 1] : R[0]; let [a, b] = q; if (a < cx && b > cx) s < 0 ? (b = cx) : (a = cx); return (a + b) / 2; }; const y2 = bot - (bot - hy) * 0.1; J[k] = [[at(hy + 2), hy], [at((hy + y2) / 2), (hy + y2) / 2], [at(y2), y2]]; on[k] = cr > 0 && bot - hy > h * 0.12; }
+    for (const [k, s] of [['al', -1], ['ar', 1]]) { const S0 = [cx + s * bw * 0.42, nk + h * 0.09]; let e = null, bd = 0; for (let y = Math.round(nk); y < Math.min(bot, J.pel[1] + h * 0.04); y += 3) { const R = row(y); if (!R.length) continue; const q = s < 0 ? R[0] : R[R.length - 1], X = s < 0 ? q[0] : q[1], d = Math.hypot(X - S0[0], (y - S0[1])) * ((s < 0 ? X < S0[0] : X > S0[0]) ? 1 : 0.5) * (R.length > 1 || Math.abs(X - cx) > bw * 0.9 ? 1.2 : 1); if (d > bd) { bd = d; e = [X - s * Math.min(bw * 0.12, (q[1] - q[0]) / 2), y]; } }
+      e = e || [cx + s * bw * 0.6, J.pel[1]]; e = [S0[0] + (e[0] - S0[0]) * 0.95, S0[1] + (e[1] - S0[1]) * 0.95]; let m = [(S0[0] + e[0]) / 2, (S0[1] + e[1]) / 2]; const R = row(m[1]), q = R.length > 1 ? (s < 0 ? R[0] : R[R.length - 1]) : null; if (q && q[1] - q[0] < bw * 0.7) m = [(q[0] + q[1]) / 2, m[1]]; J[k] = [S0, m, e]; on[k] = true; }
+    return { J, on };
+  }
+  async function psOpen(im, rec) {
+    const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height, c = axCan(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const id = x.getImageData(0, 0, W, H), sil = new Uint8Array(W * H); for (let i = 0; i < sil.length; i++) sil[i] = id.data[i * 4 + 3] > 100 ? 1 : 0;
+    if (!rec) {
+      // белая кайма наклейки и бумага между ногами: заходим снаружи, но не сквозь щёлки в обводке
+      const D = id.data, no = new Uint8Array(W * H); let ar = 0; for (let i = 0; i < sil.length; i++) { const r = D[i * 4], g = D[i * 4 + 1], b = D[i * 4 + 2]; if (sil[i]) ar++; if (sil[i] && !(Math.min(r, g, b) > 165 && Math.max(r, g, b) - Math.min(r, g, b) < 16)) no[i] = 255; }
+      const e = Math.max(2, Math.round(Math.max(W, H) / 330)), wall = maxFilter(no, W, H, e), mk = new Uint8Array(W * H), fr = []; for (let i = 0; i < sil.length; i++) if (!sil[i] && !wall[i] && !mk[i]) { mk[i] = 255; fr.push(i); } for (let x = 0; x < W; x++) for (const i of [x, (H - 1) * W + x]) if (!wall[i] && !mk[i]) { mk[i] = 255; fr.push(i); }
+      while (fr.length) { const i = fr.pop(), X = i % W; if (X && !mk[i - 1] && !wall[i - 1]) { mk[i - 1] = 255; fr.push(i - 1); } if (X < W - 1 && !mk[i + 1] && !wall[i + 1]) { mk[i + 1] = 255; fr.push(i + 1); } if (i >= W && !mk[i - W] && !wall[i - W]) { mk[i - W] = 255; fr.push(i - W); } if (i < W * (H - 1) && !mk[i + W] && !wall[i + W]) { mk[i + W] = 255; fr.push(i + W); } }
+      const out = maxFilter(mk, W, H, e); let cnt = 0; for (let i = 0; i < sil.length; i++) if (sil[i] && out[i] && !no[i]) cnt++; if (cnt < ar * 0.25) for (let i = 0; i < sil.length; i++) if (sil[i] && out[i] && !no[i]) { sil[i] = 0; D[i * 4 + 3] = 0; }
+      const seen = new Uint8Array(W * H), C = []; for (let i0 = 0; i0 < sil.length; i0++) { if (!sil[i0] || seen[i0]) continue; const q = [i0]; seen[i0] = 1; for (let t = 0; t < q.length; t++) { const i = q[t], X = i % W; for (const j of [X ? i - 1 : -1, X < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < sil.length && sil[j] && !seen[j]) { seen[j] = 1; q.push(j); } } C.push(q); } C.sort((a, b) => b.length - a.length); for (const q of C.slice(1)) for (const i of q) { sil[i] = 0; id.data[i * 4 + 3] = 0; }
+      x.putImageData(id, 0, 0); }
+    const g = rec && rec.J ? { J: rec.J, on: rec.on } : psGuess(sil, W, H, axHead(c)); PS = { W, H, src: c, d: id.data, sil, J: JSON.parse(JSON.stringify(g.J)), on: { ...g.on }, rec, joints: !(rec && rec.J), p: psZero(), z: {}, sel: '' }; psHist = []; show('pose'); if (PS.joints) psUI(); else { psRig(); psUI(); }
+  }
+  const psZero = () => ({ lean: 0, head: 0, al: [0, 0], ar: [0, 0], ll: [0, 0], lr: [0, 0] });
+  // чья это часть: путь от каждой косточки, линии рисунка — как стенки
+  function psRig() {
+    const { W, H, d, sil, J, on } = PS, D = Math.max(2, Math.round(Math.max(W, H) / 260)), w = Math.ceil(W / D), h = Math.ceil(H / D), n = w * h, ink = new Uint8Array(n), ins = new Uint8Array(n);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, c = ((y / D) | 0) * w + ((x / D) | 0); if (sil[i]) { ins[c] = 1; if (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11 < 115) ink[c] = 1; } }
+    const G = ['t', ...PS_L.filter((k) => on[k])], dist = new Float64Array(n).fill(1e9), lab = new Int8Array(n).fill(-1), Q = []; // очередь по корзинам
+    const push = (i, v, g) => { if (v < dist[i]) { dist[i] = v; lab[i] = g; const b = Math.round(v * 2); (Q[b] = Q[b] || []).push(i); } };
+    const seed = (a, b, g, t0 = 0) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) / D; for (let q = 0; q <= L; q++) { const t = t0 + (1 - t0) * q / Math.max(1, L), X = Math.floor((a[0] + (b[0] - a[0]) * t) / D), Y = Math.floor((a[1] + (b[1] - a[1]) * t) / D); if (X >= 0 && Y >= 0 && X < w && Y < h && ins[Y * w + X]) push(Y * w + X, 0, g); } };
+    seed(J.head, J.neck, 0); seed(J.neck, J.pel, 0); G.forEach((k, g) => { if (!g) return; const [a, b, c] = J[k]; seed(a, b, g, 0.3); seed(b, c, g); if (k[0] === 'a') seed(J.neck, [J.neck[0] + (a[0] - J.neck[0]) * 0.7, J.neck[1] + (a[1] - J.neck[1]) * 0.7], 0); else seed(J.pel, [J.pel[0] + (a[0] - J.pel[0]) * 0.6, J.pel[1] + (a[1] - J.pel[1]) * 0.6], 0); });
+    for (let b = 0; b < Q.length; b++) { const L = Q[b]; if (!L) continue; for (let q = 0; q < L.length; q++) { const i = L[q], v = dist[i]; if (Math.round(v * 2) !== b) continue; const g = lab[i], x = i % w, sp = g ? 1 : 0.62; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy || x + dx < 0 || x + dx >= w) continue; const j = i + dy * w + dx; if (j < 0 || j >= n || !ins[j]) continue; push(j, v + (dx && dy ? 1.41 : 1) * sp * (ink[j] ? 14 : 1), g); } } Q[b] = null; }
+    for (let i = 0; i < n; i++) if (ins[i] && lab[i] < 0) lab[i] = 0; // отдельные детали (ленточки, искры) — вместе с телом
+    G.forEach((k, g) => { if (!g) return; let A = 0; for (let i = 0; i < n; i++) if (lab[i] === g) A++; const [a, b, c] = J[k], L = (Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - b[0], c[1] - b[1])) / D, m = Math.max(L * 0.22, Math.min(L * 0.45, A / L * 1.1)) * D; for (let i = 0; i < n; i++) if (lab[i] === g) { const x = (i % w + 0.5) * D, y = (((i / w) | 0) + 0.5) * D; if (Math.min(segD(x, y, a, b), segD(x, y, b, c)) > m) lab[i] = 0; } });
+    // мелкие оторванные кусочки отдаём соседу
+    { const seen = new Uint8Array(n); for (let i0 = 0; i0 < n; i0++) { if (seen[i0] || lab[i0] < 1) continue; const c = [i0]; seen[i0] = 1; let t = 0; for (let q = 0; q < c.length; q++) { const i = c[q]; if (!dist[i]) t = 1; for (const j of [i - 1, i + 1, i - w, i + w]) if (j >= 0 && j < n && !seen[j] && lab[j] === lab[i0]) { seen[j] = 1; c.push(j); } } if (!t) for (const i of c) lab[i] = 0; } }
+    // гладкие границы в полном размере
+    const F = G.map((_, g) => { const m = new Float32Array(n); for (let i = 0; i < n; i++) m[i] = lab[i] === g ? 255 : 0; return boxBlur(m, w, h, 1); }), own = new Int8Array(W * H).fill(-1);
+    for (let y = 0; y < H; y++) { const fy = Math.max(0, Math.min(h - 1.001, (y + 0.5) / D - 0.5)), y0 = fy | 0, v = fy - y0, y1 = Math.min(h - 1, y0 + 1); for (let x = 0; x < W; x++) { const i = y * W + x; if (!sil[i]) continue; const fx = Math.max(0, Math.min(w - 1.001, (x + 0.5) / D - 0.5)), x0 = fx | 0, u = fx - x0, x1 = Math.min(w - 1, x0 + 1), a = y0 * w + x0, b = y0 * w + x1, c = y1 * w + x0, e = y1 * w + x1; let bg = 0, bv = -1; for (let g = 0; g < F.length; g++) { const f = F[g], q = (f[a] * (1 - u) + f[b] * u) * (1 - v) + (f[c] * (1 - u) + f[e] * u) * v; if (q > bv) { bv = q; bg = g; } } own[i] = bg; } }
+    const lw = Math.max(1, Math.round(Math.max(W, H) / 420)), dk = (i) => d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11 < 125;
+    let inkC = [30, 30, 30]; { let s = [0, 0, 0], c = 0; for (let i = 0; i < W * H; i += 5) if (sil[i] && d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2] < 200) { for (let q = 0; q < 3; q++) s[q] += d[i * 4 + q]; c++; } if (c > 20) inkC = s.map((q) => q / c); }
+    // тело под рукой: дорисовываем по обводу туловища
+    const hull = new Uint8Array(W * H); { let hf = 0; for (let g = 1; g < G.length; g++) { if (G[g][0] !== 'a') continue; let A = 0; for (let i = 0; i < n; i++) if (lab[i] === g) A++; const [p, q, r] = J[G[g]]; hf = Math.max(hf, Math.min(0.25, A * D / (Math.hypot(q[0] - p[0], q[1] - p[1]) + Math.hypot(r[0] - q[0], r[1] - q[1])) * D / 2 / Math.max(W, H)) * Math.max(W, H)); }
+      const r = Math.max(1, Math.round(hf * 0.9 / D)), p = r + 2, w2 = w + p * 2, h2 = h + p * 2, m = new Uint8Array(w2 * h2); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (lab[y * w + x] === 0) m[(y + p) * w2 + x + p] = 1; // выемки не шире руки затягиваем
+      const O = []; for (let dy = -r; dy <= r; dy++) O.push(Math.floor(Math.sqrt(r * r - dy * dy))); const mor = (m, v) => { const o = new Uint8Array(m.length).fill(1 - v); for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) { const i = y * w2 + x; if (m[i] !== v) continue; if (x && x < w2 - 1 && y && y < h2 - 1 && m[i - 1] === v && m[i + 1] === v && m[i - w2] === v && m[i + w2] === v) { o[i] = v; continue; } for (let k = -r; k <= r; k++) { const Y = y + k; if (Y < 0 || Y >= h2) continue; const e = O[k + r]; o.fill(v, Y * w2 + Math.max(0, x - e), Y * w2 + Math.min(w2 - 1, x + e) + 1); } } return o; }, cl = mor(mor(m, 1), 0);
+      const B = new Float32Array(n), B2 = new Uint8Array(n), ny = Math.round(J.neck[1] / D), py = Math.round(J.pel[1] / D); for (let y = ny; y < h; y++) { let a = w, z = -1; for (let x = 0; x < w; x++) if (lab[y * w + x] === 0) { a = Math.min(a, x); z = x; } for (let x = 0; x < w; x++) if (cl[(y + p) * w2 + x + p] || (y <= py && x > a && x < z)) { B[y * w + x] = 255; if (y <= py && x > a && x < z) B2[y * w + x] = 1; } }
+      const S1 = boxBlur(B, w, h, 1); for (let y = 0; y < H; y++) { const fy = Math.max(0, Math.min(h - 1.001, (y + 0.5) / D - 0.5)), y0 = fy | 0, v = fy - y0, y1 = Math.min(h - 1, y0 + 1); for (let x = 0; x < W; x++) { const fx = Math.max(0, Math.min(w - 1.001, (x + 0.5) / D - 0.5)), x0 = fx | 0, u = fx - x0, x1 = Math.min(w - 1, x0 + 1); if ((S1[y0 * w + x0] * (1 - u) + S1[y0 * w + x1] * u) * (1 - v) + (S1[y1 * w + x0] * (1 - u) + S1[y1 * w + x1] * u) * v > 127) hull[y * W + x] = B2[Math.min(h - 1, (y / D) | 0) * w + ((x / D) | 0)] ? 2 : 1; } } }
+    PS.front = {}; const fillG = G.map((k, g) => { if (!g) return 0; if (k[0] === 'a') return 1; let a = 0, q = 0; for (let i = 0; i < own.length; i += 3) if (own[i] === g) { a++; if (hull[i]) q++; } PS.front[k] = q > a * 0.25 ? 1 : 0; return PS.front[k]; }), fil = new Uint8Array(W * H); for (let i = 0; i < own.length; i++) if (own[i] > 0 && hull[i] && fillG[own[i]]) fil[i] = 255;
+    // чем заполнить: цвет соседнего места тела; если у тела здесь есть своя обводка — оставляем как есть
+    const cz = 14, cw = Math.ceil(W / cz), CA = new Float32Array(cw * Math.ceil(H / cz) * 4), light = (i) => ((((i / W) | 0) / cz) | 0) * cw + (((i % W) / cz) | 0); { const M = new Float32Array(CA.length / 4); for (let i = 0; i < own.length; i++) if (own[i] === 0 && !dk(i)) M[light(i)] = Math.max(M[light(i)], d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]); for (let i = 0; i < own.length; i++) { const k = light(i), v = d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]; if (own[i] === 0 && v > M[k] - 40) { for (let q = 0; q < 3; q++) CA[k * 4 + q] += d[i * 4 + q]; CA[k * 4 + 3]++; } } } // светлый цвет места, без линий
+    const fc = new Int32Array(W * H), filN0 = new Uint8Array(W * H); for (let y = Math.round(J.neck[1]); y < H; y++) { const fd = new Int32Array(W); const go = (x0, x1, s) => { let c = -1, e = -1, cd = 0; for (let x = x0; x !== x1; x += s) { const i = y * W + x; if (own[i] === 0) { cd = 0; if (!dk(i)) c = e = i; else e = -1; } else if (fil[i]) { cd++; if (cd < lw * 5 && dk(i)) e = -1; const q = hull[i] === 2 ? c : e; if (q >= 0 && (!fc[i] || cd < fd[x])) { fc[i] = q + 1; fd[x] = cd; } } else c = e = -1; } }; go(0, W, 1); go(W - 1, -1, -1); }
+    for (let i = 0; i < fc.length; i++) if (fc[i]) filN0[i] = 255; const filN = maxFilter(filN0, W, H, lw + 1), nhu = maxFilter(hull.map((v) => (v ? 0 : 255)), W, H, lw); for (let i = 0; i < fc.length; i++) if (fc[i] && nhu[i]) fc[i] = -1;
+    PS.parts = G.map((k, g) => {
+      const m = new Uint8Array(W * H); for (let i = 0; i < m.length; i++) if (own[i] === g) m[i] = 255; const near = maxFilter(m, W, H, lw * 3), tx = new Uint8ClampedArray(d), al = new Uint8Array(W * H), ol = new Uint8Array(W * H), R = g ? Math.hypot(J[k][1][0] - J[k][0][0], J[k][1][1] - J[k][0][1]) : 0;
+      const open = (i) => G.some((q, z) => z && (!g || g === z) && Math.hypot(i % W - J[q][0][0], ((i / W) | 0) - J[q][0][1]) < Math.hypot(J[q][1][0] - J[q][0][0], J[q][1][1] - J[q][0][1]) * 0.75 + lw * 2);
+      const o2 = new Uint8Array(W * H); for (let i = 0; i < m.length; i++) if (own[i] >= 0 && own[i] !== g) o2[i] = 255; const adj = maxFilter(o2, W, H, lw), cut = [];
+      for (let i = 0; i < m.length; i++) { if (m[i] || (near[i] && sil[i] && dk(i))) al[i] = 1; else if (g && near[i] && sil[i] && open(i)) al[i] = 1; if (m[i] && adj[i]) { if (open(i) && !dk(i)) cut.push(i); else if (!open(i) && !dk(i) && (g || !filN[i])) { if (g) ol[i] = g; else { for (let r = 1; r <= lw && !ol[i]; r++) for (const j of [i - r, i + r, i - r * W, i + r * W]) if (own[j] > 0) { ol[i] = own[j]; break; } if (!ol[i]) ol[i] = 9; } } } }
+      if (!g) for (let i = 0; i < al.length; i++) if (fc[i]) { al[i] = 1; const c = fc[i] < 0 ? -1 : fc[i] - 1; for (let q = 0; q < 3; q++) tx[i * 4 + q] = c < 0 ? inkC[q] : CA[light(c) * 4 + 3] ? CA[light(c) * 4 + q] / CA[light(c) * 4 + 3] : d[c * 4 + q]; }
+      const st = Math.max(10, Math.round(Math.max(W, H) / 85)), gw = Math.ceil(W / st) + 1, gh = Math.ceil(H / st) + 1, V = [], use = new Uint8Array(gw * gh); for (let i = 0; i < al.length; i++) if (al[i]) { const X = ((i % W) / st) | 0, Y = (((i / W) | 0) / st) | 0; use[Y * gw + X] = 1; }
+      let area = 0; if (g) for (let i = 0; i < m.length; i++) if (m[i]) area++; const L = g ? R + Math.hypot(J[k][2][0] - J[k][1][0], J[k][2][1] - J[k][1][1]) : 1, half = Math.max(st, Math.min(L * 0.3, area / L / 2)), cs = cut.filter((_, q) => q % Math.max(1, Math.floor(cut.length / 60)) === 0).map((i) => [i % W, (i / W) | 0]);
+      for (let Y = 0; Y < gh; Y++) for (let X = 0; X < gw; X++) { const x = X * st, y = Y * st; let s = 1, e = 0; if (g) { let q = 1e9; for (const c of cs) q = Math.min(q, Math.hypot(x - c[0], y - c[1])); s = cs.length ? smt(q / Math.min(R * 0.7, half * 1.5)) : 1; e = smt((segD(x, y, J[k][0], J[k][1]) - segD(x, y, J[k][1], J[k][2])) / (half * 1.6) + 0.5); } V.push(x, y, s, e); }
+      return { k, tx, al, ol, V, st, gw, gh, use };
+    }); PS.inkC = inkC; PS.G = G;
+  }
+  function psMove(p, k, s, e) { // точка → новая поза
+    const { J } = PS, P = PS.p; if (k !== 't') { const [a, b] = J[k]; if (e) p = rotP(p, b, P[k][1] * e); if (s) p = rotP(p, a, P[k][0] * s); }
+    const ln = (q) => smt((J.pel[1] - q[1]) / ((J.pel[1] - J.neck[1]) * 0.9)), leg = k[0] === 'l'; if (k === 't' && P.head) { const u = [J.head[0] - J.neck[0], J.head[1] - J.neck[1]], q = Math.hypot(...u) || 1, t = ((p[0] - J.neck[0]) * u[0] + (p[1] - J.neck[1]) * u[1]) / q; p = rotP(p, J.neck, P.head * smt(t / (q * 0.7) + 0.35)); }
+    if (P.lean) { const w0 = ln(p), w1 = leg ? 0 : k === 't' ? w0 : ln(J[k][0]); p = rotP(p, J.pel, P.lean * (k === 't' ? w0 : ln(PS._q || p) * (1 - s) + w1 * s)); } return p;
+  }
+  const psAt = (k, i) => { const q = PS.J[k][i]; PS._q = q; return psMove(q.slice(), k, i ? 1 : 0, i === 2 ? 1 : 0); };
+  function psRender(scale, fit) { // → картинка в новой позе
+    const { W, H, parts, z } = PS, fr = (k) => !!PS.front[k] !== !!z[k], ord = [...PS_L.slice(2).filter((k) => !fr(k)), 't', ...PS_L.slice(2).filter(fr), 'al', 'ar']; for (const k of ['al', 'ar']) if (z[k]) { ord.splice(ord.indexOf(k), 1); ord.unshift(k); }
+    const mv = PS.G.map((k, g) => (g && (Math.abs(PS.p[k][0]) > 0.02 || Math.abs(PS.p[k][1]) > 0.02) ? 1 : 0)), ic = PS.inkC;
+    const Pt = parts.map((q) => { const N = new Float32Array(q.V.length / 2); for (let i = 0, j = 0; i < q.V.length; i += 4, j += 2) { const v = [q.V[i], q.V[i + 1]]; PS._q = v; const r = psMove(v.slice(), q.k, q.V[i + 2], q.V[i + 3]); N[j] = r[0]; N[j + 1] = r[1]; } return N; });
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; parts.forEach((q, n) => { for (let Y = 0; Y < q.gh - 1; Y++) for (let X = 0; X < q.gw - 1; X++) if (q.use[Y * q.gw + X]) for (const i of [Y * q.gw + X, Y * q.gw + X + 1, (Y + 1) * q.gw + X, (Y + 1) * q.gw + X + 1]) { const a = Pt[n][i * 2], b = Pt[n][i * 2 + 1]; x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); } });
+    if (fit) { x0 = fit.x0; y0 = fit.y0; x1 = fit.x1; y1 = fit.y1; } const ow = Math.max(1, Math.round((x1 - x0) * scale)), oh = Math.max(1, Math.round((y1 - y0) * scale)), out = new Uint8ClampedArray(ow * oh * 4);
+    for (const k of ord) { const n = parts.findIndex((q) => q.k === k); if (n < 0) continue; const q = parts[n], N = Pt[n], { gw, st, tx, al, ol } = q;
+      const tri = (a, b, c) => { const A = [(N[a * 2] - x0) * scale, (N[a * 2 + 1] - y0) * scale], B = [(N[b * 2] - x0) * scale, (N[b * 2 + 1] - y0) * scale], C = [(N[c * 2] - x0) * scale, (N[c * 2 + 1] - y0) * scale], D = (B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1]); if (Math.abs(D) < 0.01) return; const ua = (a % gw) * st, va = ((a / gw) | 0) * st, ub = (b % gw) * st - ua, vb = ((b / gw) | 0) * st - va, uc = (c % gw) * st - ua, vc = ((c / gw) | 0) * st - va;
+        const X0 = Math.max(0, Math.floor(Math.min(A[0], B[0], C[0]))), X1 = Math.min(ow - 1, Math.ceil(Math.max(A[0], B[0], C[0]))), Y0 = Math.max(0, Math.floor(Math.min(A[1], B[1], C[1]))), Y1 = Math.min(oh - 1, Math.ceil(Math.max(A[1], B[1], C[1])));
+        for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) { const px = x + 0.5 - A[0], py = y + 0.5 - A[1], s = (px * (C[1] - A[1]) - (C[0] - A[0]) * py) / D, t = ((B[0] - A[0]) * py - px * (B[1] - A[1])) / D; if (s < -0.001 || t < -0.001 || s + t > 1.001) continue; const u = ua + ub * s + uc * t - 0.5, v = va + vb * s + vc * t - 0.5, U = Math.floor(u), V = Math.floor(v), fu = u - U, fv = v - V; let r = 0, g = 0, e = 0, w = 0; for (let j = 0; j < 4; j++) { const X = U + (j & 1), Y = V + (j >> 1); if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const i = Y * W + X; if (!al[i]) continue; const f = (j & 1 ? fu : 1 - fu) * (j >> 1 ? fv : 1 - fv); if (ol[i] && mv[ol[i]]) { r += ic[0] * f; g += ic[1] * f; e += ic[2] * f; } else { r += tx[i * 4] * f; g += tx[i * 4 + 1] * f; e += tx[i * 4 + 2] * f; } w += f; } if (w < 0.02) continue; const o = (y * ow + x) * 4, wA = out[o + 3] / 255; if (w > 0.98) { out[o] = r / w; out[o + 1] = g / w; out[o + 2] = e / w; out[o + 3] = 255; } else { const ta = w + wA * (1 - w); out[o] = (r + out[o] * wA * (1 - w)) / ta; out[o + 1] = (g + out[o + 1] * wA * (1 - w)) / ta; out[o + 2] = (e + out[o + 2] * wA * (1 - w)) / ta; out[o + 3] = ta * 255; } } };
+      for (let Y = 0; Y < q.gh - 1; Y++) for (let X = 0; X < gw - 1; X++) { const i = Y * gw + X; if (!q.use[i]) continue; tri(i, i + 1, i + gw); tri(i + 1, i + gw + 1, i + gw); } }
+    const c = axCan(ow, oh); c.getContext('2d').putImageData(new ImageData(out, ow, oh), 0, 0); return { c, x0, y0 };
+  }
+  let psV = null, psRaf = 0; const psDraw = () => { if (!psRaf) psRaf = requestAnimationFrame(() => { psRaf = 0; psDraw1(); }); };
+  function psDraw1() {
+    if (!PS || current !== 'pose') return; const st = $('psStage'), cv = $('psCv'), dpr = Math.min(2, window.devicePixelRatio || 1), sw = st.clientWidth, sh = st.clientHeight; if (!sw || !sh) return; cv.width = sw * dpr; cv.height = sh * dpr; const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height);
+    const pad = PS.joints ? 0.04 : 0.2, bw = PS.W * (1 + pad * 2), bh = PS.H * (1 + pad), k = Math.min(sw / bw, sh / bh), ox = (sw - PS.W * k) / 2, oy = (sh - PS.H * k) / 2; psV = { k, ox, oy }; x.scale(dpr, dpr); x.imageSmoothingQuality = 'high';
+    if (PS.joints) x.drawImage(PS.src, ox, oy, PS.W * k, PS.H * k); else { const q = Math.min(1, k * dpr), r = psRender(q); x.drawImage(r.c, ox + r.x0 * k, oy + r.y0 * k, r.c.width / q * k, r.c.height / q * k); }
+    const S2 = (p) => [ox + p[0] * k, oy + p[1] * k], bone = (...ps) => { x.beginPath(); ps.map(S2).forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke(); }, dot = (p, r, c) => { const q = S2(p); x.beginPath(); x.arc(q[0], q[1], r, 0, 7); x.fillStyle = c; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke(); };
+    const pts = psPts(); x.lineCap = x.lineJoin = 'round'; for (const [w, c] of [[6, 'rgba(255,255,255,.7)'], [3, 'rgba(124,77,255,.65)']]) { x.lineWidth = w; x.strokeStyle = c; bone(pts.head, pts.neck, pts.pel); for (const g of PS_L) if (PS.on[g]) { bone(pts[g + 0], pts[g + 1], pts[g + 2]); if (PS.joints) bone(g[0] === 'a' ? pts.neck : pts.pel, pts[g + 0]); } }
+    for (const [n, p] of Object.entries(pts)) { const act = PS.joints || !/0$|pel/.test(n); dot(p, act ? (n === PS.sel ? 11 : 8) : 4, n === PS.sel ? '#7c4dff' : act ? '#f2346e' : '#aaa'); }
+  }
+  function psPts() { const o = {}, { J } = PS; if (PS.joints) { o.head = J.head; o.neck = J.neck; o.pel = J.pel; for (const g of PS_L) if (PS.on[g]) J[g].forEach((p, i) => { o[g + i] = p; }); } else { o.head = psMove(J.head.slice(), 't', 1, 0); o.neck = psMove(J.neck.slice(), 't', 1, 0); o.pel = J.pel; for (const g of PS_L) if (PS.on[g]) for (let i = 0; i < 3; i++) o[g + i] = psAt(g, i); } return o; }
+  let psDrag = null;
+  $('psCv').addEventListener('pointerdown', (e) => { if (!PS || !psV) return; const r = $('psCv').getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top, pts = psPts(); let b = null, bd = 34; for (const [n, p] of Object.entries(pts)) { if (!PS.joints && /0$|pel/.test(n)) continue; const d = Math.hypot(psV.ox + p[0] * psV.k - X, psV.oy + p[1] * psV.k - Y); if (d < bd) { bd = d; b = n; } } if (!b) { PS.sel = ''; psUI(); return; } psSave(); PS.sel = b; psDrag = { n: b, dx: pts[b][0] - (X - psV.ox) / psV.k, dy: pts[b][1] - (Y - psV.oy) / psV.k, r }; try { $('psCv').setPointerCapture(e.pointerId); } catch (er) {} psUI(); });
+  $('psCv').addEventListener('pointermove', (e) => { if (!psDrag) return; const { n, dx, dy, r } = psDrag, X = (e.clientX - r.left - psV.ox) / psV.k + dx, Y = (e.clientY - r.top - psV.oy) / psV.k + dy; psTo(n, [X, Y]); psDraw(); });
+  for (const t of ['pointerup', 'pointercancel']) $('psCv').addEventListener(t, () => { psDrag = null; });
+  function psTo(n, p) {
+    const { J } = PS, P = PS.p, at = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]); if (PS.joints) { p = [Math.max(0, Math.min(PS.W, p[0])), Math.max(0, Math.min(PS.H, p[1]))]; if (J[n]) J[n] = p; else J[n.slice(0, 2)][+n[2]] = p; return; } const cl = (v, m) => Math.max(-m, Math.min(m, angN(v)));
+    if (n === 'neck') { P.lean = cl(at(J.pel, p) - at(J.pel, J.neck), 0.6); return; } if (n === 'head') { const nk = psMove(J.neck.slice(), 't', 1, 0); P.head = cl(at(nk, p) - at(J.neck, J.head) - P.lean, 0.55); return; }
+    const k = n.slice(0, 2), [a, b, c] = J[k], S0 = psAt(k, 0), base = k[0] === 'a' ? P.lean * smt((J.pel[1] - a[1]) / ((J.pel[1] - J.neck[1]) * 0.9)) : 0; if (n[2] === '1') { P[k][0] = angN(at(S0, p) - at(a, b) - base); return; }
+    const l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]), dd = Math.max(Math.abs(l1 - l2) + 1, Math.min(l1 + l2 - 0.5, Math.hypot(p[0] - S0[0], p[1] - S0[1]))), th = at(S0, p), now = angN(at(b, c) - at(a, b) + P[k][1]), sg = Math.abs(now) < 0.03 ? (k[1] === 'l' ? 1 : -1) * (k[0] === 'a' ? 1 : -1) : Math.sign(now); // локоть гнётся туда же, куда и был согнут
+    const q = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + dd * dd - l2 * l2) / (2 * l1 * dd)))), ben = Math.PI - Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + l2 * l2 - dd * dd) / (2 * l1 * l2)))); P[k][0] = angN(th - sg * q - at(a, b) - base); P[k][1] = angN(sg * ben - angN(at(b, c) - at(a, b)));
+  }
+  // готовые позы: углы плеча и локтя (0 — вниз, 90 — в сторону, 180 — вверх), дальше ноги, наклон, голова
+  const POSES = [['Как было', null], ['Привет', { ar: [135, 170] }], ['Ура', { al: [150, 172], ar: [150, 172] }], ['Руки в боки', { al: [48, -38], ar: [48, -38] }], ['Думает', { ar: [22, 165], head: 7 }], ['Шаг', { al: [28, 40], ar: [24, -8], ll: [20, 14], lr: [22, 26] }], ['Бег', { al: [62, 130], ar: [48, -20], ll: [48, 34], lr: [38, 82], lean: 8 }], ['Прыжок', { al: [118, 150], ar: [118, 150], ll: [42, -8], lr: [42, -8] }], ['Танец', { al: [100, 172], ar: [72, 10], ll: [8, 4], lr: [40, 18], lean: -6, head: 8 }], ['Звезда', { al: [100, 100], ar: [100, 100], ll: [32, 32], lr: [32, 32] }]];
+  function psPose(q) {
+    const { J } = PS, R = Math.PI / 180; psSave(); PS.p = psZero(); if (!q) { PS.z = {}; return; } PS.p.lean = (q.lean || 0) * R; PS.p.head = (q.head || 0) * R; for (const k of PS_L) if (q[k] && PS.on[k]) { const [a, b, c] = J[k], s = k[1] === 'l' ? 1 : -1, go = (v) => Math.PI / 2 + s * v * R, a1 = Math.atan2(b[1] - a[1], b[0] - a[0]), a2 = Math.atan2(c[1] - b[1], c[0] - b[0]); PS.p[k][0] = angN(go(q[k][0]) - a1); PS.p[k][1] = angN(go(q[k][1]) - a2 - PS.p[k][0]); }
+  }
+  const psSave = () => { psHist.push(JSON.stringify([PS.J, PS.on, PS.p, PS.z])); if (psHist.length > 40) psHist.shift(); };
+  $('psUndo').onclick = () => { if (!PS || !psHist.length) return; const [J, on, p, z] = JSON.parse(psHist.pop()); Object.assign(PS, { J, on, p, z }); psUI(); };
+  function psUI() {
+    if (!PS) return; $('psT').textContent = PS.joints ? 'Точки на суставы' : 'Новая поза'; $('psGo').textContent = PS.joints ? 'Готово' : 'Срисовать'; $('psJ').style.display = $('psMood').style.display = PS.joints ? 'none' : ''; const g = PS.sel.slice(0, 2), lim = !PS.joints && PS_L.includes(g); $('psZ').style.display = lim ? '' : 'none'; if (lim) $('psZ').textContent = (g[0] === 'a' ? !PS.z[g] : !!PS.front[g] !== !!PS.z[g]) ? 'За спину' : 'Вперёд';
+    $('psTools').innerHTML = PS.joints ? PS_L.map((k) => `<button data-l="${k}" class="${PS.on[k] ? 'on' : ''}">${PS_N[k]}</button>`).join('') : POSES.map(([n], i) => `<button data-p="${i}">${n}</button>`).join(''); psDraw();
+  }
+  $('psTools').onclick = (e) => { const b = e.target.closest('button'); if (!b || !PS) return; if (b.dataset.l) { psSave(); PS.on[b.dataset.l] = !PS.on[b.dataset.l]; } else psPose(POSES[+b.dataset.p][1]); psUI(); };
+  $('psZ').onclick = () => { const g = PS.sel.slice(0, 2); psSave(); PS.z[g] = PS.z[g] ? 0 : 1; psUI(); };
+  $('psJ').onclick = () => { PS.joints = true; PS.sel = ''; psHist = []; psUI(); };
+  $('psX').onclick = () => { if (PS && PS.joints && PS.parts) { PS.joints = false; psRig(); psUI(); return; } PS = null; show('home'); };
+  const psOut = () => { const k = Math.min(1.6, 1400 / Math.max(PS.W, PS.H)), r = psRender(k), c = axCan(r.c.width + 80, r.c.height + 80), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(r.c, 40, 40); PS.map = (p) => [((p[0] - r.x0) * k + 40) / c.width, ((p[1] - r.y0) * k + 40) / c.height, k / c.width]; return c; };
+  function psHead() { // где теперь голова и как она наклонена — по точкам, которые поставил человек
+    const { W, H, sil, J } = PS, nk = J.neck, hx = Math.round(J.head[0]); let top = Math.round(J.head[1]); while (top > 0 && sil[(top - 1) * W + hx]) top--; let l = hx, r = hx, sx = 0, n = 0; for (let y = top; y < nk[1]; y += 2) { if (!sil[y * W + hx]) continue; let a = hx, b = hx; while (a > 0 && sil[y * W + a - 1]) a--; while (b < W - 1 && sil[y * W + b + 1]) b++; l = Math.min(l, a); r = Math.max(r, b); sx += (a + b) / 2; n++; }
+    const h0 = axHead(PS.src), pn = psMove(nk.slice(), 't', 1, 0), t = PS.p.head + PS.p.lean, cx = n ? sx / n : hx, w = Math.min(r - l, (nk[1] - top) * 1.6); return (b) => { const q = PS.map(pn), s = q[2] * b.w, px = q[0] * b.w, py = q[1] * b.h, o = { t, px, py, x: px + (cx - nk[0]) * s, top: py + (top - nk[1]) * s, neck: py, w: w * s }; return { tl: Math.abs(t) > 0.04 ? o : null, head: { nr: 1, bw: h0.bw * s, bx: (px + PS.map(J.pel)[0] * b.w) / 2, x: o.x, top: o.top, w: o.w, neck: o.neck, l: 0.03 * b.w, r: 0.97 * b.w, bot: 0.97 * b.h } }; };
+  }
+  $('psGo').onclick = async () => {
+    busy(true); await new Promise((r) => setTimeout(r, 30)); try {
+      if (PS.joints) { PS.joints = false; PS.p = psZero(); PS.z = {}; PS.sel = ''; psHist = []; psRig(); const t = axCan(200, 200), x = t.getContext('2d'), k = 190 / Math.max(PS.W, PS.H); x.fillStyle = '#fff'; x.fillRect(0, 0, 200, 200); x.imageSmoothingQuality = 'high'; x.drawImage(PS.src, 100 - PS.W * k / 2, 100 - PS.H * k / 2, PS.W * k, PS.H * k); const r = PS.rec || (PS.rec = { id: 'c' + Date.now(), src: await axBlob(PS.src) }); r.t = Date.now(); r.thumb = t.toDataURL('image/jpeg', 0.85); r.J = PS.J; r.on = PS.on; await put('chars', r); psUI(); }
+      else { const b = await axBlob(canvasOf(cropToContent2(psOut()), 1600)); if (!await openImage(b, null)) toast('Не получилось'); }
+    } catch (e) { console.warn(e); toast('Не получилось'); } busy(false);
+  };
+  $('psMood').onclick = async () => { busy(true); try { const c = canvasOf(psOut(), 1400), hf = psHead(); axWant = 1; if (await axOpen({ can: c, hf })) { axTab = 'mood'; axUI(); } } catch (e) { console.warn(e); toast('Не получилось'); } busy(false); };
+
   // ---------- мой прогресс ----------
   let prA = null, prB = null;
   async function renderProgress(list) {
@@ -5857,7 +6256,7 @@
     const sv = $('progLine'); sv.style.display = lg.length > 1 ? '' : 'none'; if (lg.length > 1) { const X = (i) => 14 + 292 * i / (lg.length - 1), Y = (s) => 78 - 62 * s / 100; sv.innerHTML = `<path d="M14 78H306" stroke="var(--line)" stroke-width="1.5"/><path d="${lg.map((q, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(q.s).toFixed(1)).join('')}" fill="none" stroke="var(--pink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` + lg.map((q, i) => (i === 0 || i === lg.length - 1 ? `<circle cx="${X(i).toFixed(1)}" cy="${Y(q.s).toFixed(1)}" r="4.5" fill="var(--pink)"/><text x="${X(i).toFixed(1)}" y="${(Y(q.s) - 9).toFixed(1)}" text-anchor="${i ? 'end' : 'start'}" font-size="13" font-weight="700" fill="var(--text)">${q.s}%</text>` : '')).join(''); }
   }
 
-  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { set axWant(v) { axWant = v; }, axChar, axSceneCan, axErased, axEyes, sheetQuad, flatSheet, axTilt, axHead, pgSave, pgAll, pgResume, findSheet, findStart, missOf, enterMiss, pipAt, toneCheck, colorCheck, realSteps, renderSteps, stageImage, draw3d, setStage, mixPens, PENS, PAPERS, Z, get pens() { return pens; }, set pens(v) { pens = v; }, realChanged, openImage, renderProgress, fadeKeep, get FD() { return FD; }, set FD(v) { FD = v; }, get fdDbg() { return fdDbg; }, get DT() { return DT; }, axOpen, axGo, axAdd, axUI, axFromDraw, get AX() { return AX; }, set axTab(v) { axTab = v; axUI(); }, adDbg, adBuild, adTick, adAt, adField, adReset, imgToScreen, toastOf: () => ($('toast') || {}).textContent, isInk, inkBody, inkExtra, makeBase, renderTo, buildSteps, buildPlan, loadImg, S, edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, get DT() { return DT; }, marks, matchScore, get alignDbg() { return alignDbg; }, get seenHits() { return seenHits; }, get seenBase() { return seenBase; }, hotSpots, enterDetail, exitDetail, screenToImg, imgToScreen, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
+  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { set axWant(v) { axWant = v; }, axChar, axSceneCan, axErased, axEyes, sheetQuad, flatSheet, axTilt, axHead, pgSave, pgAll, pgResume, findSheet, findStart, missOf, enterMiss, pipAt, toneCheck, colorCheck, realSteps, get PS() { return PS; }, psOpen, psRender, psPose, POSES, psTo, psUI, psRig, set psWant(v) { psWant = v; }, thinCached, trGo, trImg, tipsOf, renderFree, postPlan, postTile, showFinish, goDraw, calPick, calApply, set pensCal(v) { pensCal = v; }, renderSteps, stageImage, draw3d, setStage, mixPens, PENS, PAPERS, Z, get pens() { return pens; }, set pens(v) { pens = v; }, realChanged, openImage, renderProgress, fadeKeep, get FD() { return FD; }, set FD(v) { FD = v; }, get fdDbg() { return fdDbg; }, get DT() { return DT; }, axOpen, axGo, axAdd, axUI, axFromDraw, get AX() { return AX; }, set axTab(v) { axTab = v; axUI(); }, adDbg, adBuild, adTick, adAt, adField, adReset, imgToScreen, toastOf: () => ($('toast') || {}).textContent, isInk, inkBody, inkExtra, makeBase, renderTo, buildSteps, buildPlan, loadImg, S, edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, get DT() { return DT; }, marks, matchScore, get alignDbg() { return alignDbg; }, get seenHits() { return seenHits; }, get seenBase() { return seenBase; }, hotSpots, enterDetail, exitDetail, screenToImg, imgToScreen, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
 
   // ---------- тема ----------
   function setTheme(t) {
