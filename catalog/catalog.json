@@ -78,6 +78,44 @@
   ]
  },
  {
+  "id": "real",
+  "name": "Реализм",
+  "items": [
+   {
+    "src": "catalog/real/1.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/real/2.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/real/3.webp",
+    "lv": "easy"
+   },
+   {
+    "src": "catalog/real/4.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/real/5.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/real/6.webp",
+    "lv": "medium"
+   },
+   {
+    "src": "catalog/real/7.webp",
+    "lv": "hard"
+   },
+   {
+    "src": "catalog/real/8.webp",
+    "lv": "hard"
+   }
+  ]
+ },
+ {
   "id": "anime",
   "name": "Аниме",
   "items": [
@@ -1133,4 +1171,4 @@
    }
   ]
  }
-]
+]

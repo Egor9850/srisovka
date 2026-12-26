@@ -531,6 +531,15 @@
   .sw-row { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: var(--soft2); }
   .sw-row b { font-size: 15px; font-weight: 600; }
   .sw-row small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
+  .rowbtn { width: 100%; text-align: left; color: inherit; }
+  .pdots { display: flex; flex-wrap: wrap; justify-content: flex-end; max-width: 46%; gap: 3px; }
+  .pdots i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(128,128,128,.4); }
+  .pap { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; border: 1px solid rgba(128,128,128,.5); }
+  .pens { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 58vh; overflow: auto; -webkit-overflow-scrolling: touch; }
+  .pens button { display: flex; align-items: center; gap: 9px; padding: 10px 11px; border-radius: 14px; background: var(--soft2); font-size: 14px; text-align: left; opacity: .5; border: 1.5px solid transparent; }
+  .pens button i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(128,128,128,.45); }
+  .pens button.on { opacity: 1; border-color: var(--pink); }
+  #box3d { margin-top: 12px; text-align: center; } #box3d canvas { width: 100%; border-radius: 14px; display: block; } #box3d small { color: var(--muted); font-size: 12px; }
   .toggle { position: relative; width: 52px; height: 32px; flex: none; }
   .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
   .toggle i { position: absolute; inset: 0; border-radius: 16px; background: var(--track); transition: background .2s; }
@@ -758,12 +767,13 @@
           <span><b>Рисовать по шагам</b><small>Сначала главные линии, потом детали — по одной</small></span>
           <span class="toggle"><input type="checkbox" id="tSteps"><i></i></span>
         </label>
+        <button class="sw-row rowbtn" id="bReal"><span><b>Реализм</b><small id="realSub"></small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
         <div id="stepOpts">
-          <label class="sw-row">
+          <label class="sw-row" id="rowCS">
             <span><b>Раскраска по шагам</b><small>После линий — по кусочку: каким карандашом и куда штрихи</small></span>
             <span class="toggle"><input type="checkbox" id="tColorSteps"><i></i></span>
           </label>
-          <label class="sw-row">
+          <label class="sw-row" id="rowSS">
             <span><b>Тени по шагам</b><small>Как у художников: свет, слои от 2H до 6B, штрих по форме, растушёвка, блики</small></span>
             <span class="toggle"><input type="checkbox" id="tShadeSteps"><i></i></span>
           </label>
@@ -946,6 +956,8 @@
             <button class="tg" id="tShadeGo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 7l4.5-2.6M12 11l7-4M12 15l8.2-4.6M12 19l5.5-3.2"/></svg>Тени</button>
             <button class="tg" id="tPip"><svg class="i" viewBox="0 0 24 24"><path d="M13.5 6.5l4 4M4 20l1-4 9.5-9.5 3 3L8 19z"/><path d="M15 5l1.6-1.6a2 2 0 012.9 0l1.1 1.1a2 2 0 010 2.9L19 9z"/></svg>Пипетка</button>
             <button class="tg" id="tTone"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16M12 8h9M12 12h9M12 16h9"/></svg>Проверка теней</button>
+            <button class="tg" id="tRealGo"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Реализм</button>
+            <button class="tg" id="tCol"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="9" r="5.5"/><circle cx="12" cy="14.5" r="5.5"/></svg>Проверка цвета</button>
             <button class="tg" id="tFade"><svg class="i" viewBox="0 0 24 24"><path d="M3 17c4-9 7 3 10-5"/><path stroke-dasharray="2 3.4" d="M13 12c2-5 4-5 8-5"/></svg>Меньше линий</button>
             <button class="tg" id="tFind"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M4 16v3a1 1 0 001 1h3"/><circle cx="14" cy="14" r="4"/><path d="M20.5 20.5L17 17"/></svg>Найти рисунок</button>
             <button class="tg" id="tLapse"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10l5-3v10l-5-3"/></svg>Таймлапс</button>
@@ -1065,6 +1077,53 @@
   </div>
 </div>
 
+<div class="sheet-wrap" id="shReal">
+  <div class="sheet">
+    <div class="sheet-top"><h3>Реализм</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <label class="sw-row">
+      <span><b>Рисовать как настоящее</b><small>Слоями: основа, тон, тёмное, детали, блики</small></span>
+      <span class="toggle"><input type="checkbox" id="tReal"><i></i></span>
+    </label>
+    <div id="realOpts">
+      <div class="lbl">Бумага</div>
+      <div class="seg big" id="paperSeg"><button data-p="white"><i class="pap" style="background:#fff"></i>Белая</button><button data-p="grey"><i class="pap" style="background:#b4b4b2"></i>Серая</button><button data-p="kraft"><i class="pap" style="background:#c39c70"></i>Крафт</button></div>
+      <button class="sw-row rowbtn" id="bPens"><span><b>Мои карандаши</b><small id="pensN"></small></span><span class="pdots" id="pensDots"></span></button>
+      <label class="sw-row">
+        <span><b>По кусочкам</b><small>Крупно, каждый участок до конца</small></span>
+        <span class="toggle"><input type="checkbox" id="tZones"><i></i></span>
+      </label>
+    </div>
+    <label class="sw-row">
+      <span><b>Тень на листе</b></span>
+      <span class="toggle"><input type="checkbox" id="tCast"><i></i></span>
+    </label>
+    <label class="sw-row">
+      <span><b>3D-эффект</b><small>Предмет как будто стоит на бумаге</small></span>
+      <span class="toggle"><input type="checkbox" id="t3d"><i></i></span>
+    </label>
+    <div id="box3d" style="display:none"><canvas id="cv3d" width="600" height="420"></canvas><small>Так будет видно, если смотреть снизу листа</small></div>
+    <button class="btn" data-close style="margin-top:16px">Готово</button>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="shPens">
+  <div class="sheet">
+    <div class="sheet-top"><h3>Мои карандаши</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="pens" id="pensGrid"></div>
+    <button class="btn" data-close style="margin-top:14px">Готово</button>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="shCol">
+  <div class="sheet">
+    <div class="sheet-top"><h3>Цвета</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="score" id="colScore">0%</div>
+    <div class="legend" id="colLeg"></div>
+    <img class="checkimg" id="colImg" alt="" style="max-height:48vh;object-fit:contain">
+    <button class="btn" data-close>Рисовать дальше</button>
+  </div>
+</div>
+
 <div class="sheet-wrap" id="shTone">
   <div class="sheet">
     <div class="sheet-top"><h3>Тени</h3><button class="close" data-close><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1125,7 +1184,7 @@
   const stage = $('stage'), cam = $('cam'), ov = $('ov'), octx = ov.getContext('2d');
 
   // ---------- настройки и статистика ----------
-  const S = Object.assign({ kind: 'lines', style: 'general', pstyle: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, bw: false, outline: false, bright: 0, contr: 0, cols: 0, grid: false, mirror: false, light: false, autoAlign: true, steps: false, autoStep: true, adapt: true, colorSteps: true, shadeSteps: true, offLine: true, lapse: true, noHand: true },
+  const S = Object.assign({ kind: 'lines', style: 'general', pstyle: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, bw: false, outline: false, bright: 0, contr: 0, cols: 0, grid: false, mirror: false, light: false, autoAlign: true, steps: false, autoStep: true, adapt: true, colorSteps: true, shadeSteps: true, offLine: true, lapse: true, noHand: true, real: false, paper: 'white', zones: false },
     JSON.parse(localStorage.getItem('srisovka.settings') || '{}'));
   const ST = Object.assign({ drawn: 0, ms: 0, dLast: '', streak: 0 }, JSON.parse(localStorage.getItem('srisovka.stats') || '{}'));
   const saveS = () => localStorage.setItem('srisovka.settings', JSON.stringify(S));
@@ -1778,7 +1837,7 @@
   $('bCatBack').onclick = () => { openCat = null; show('home'); };
   async function openCatalogItem(src) {
     busy(true);
-    try { const blob = await (await fetch(src)).blob(); busy(false); if (await openImage(blob, null)) cur.src = src; }
+    try { const blob = await (await fetch(src)).blob(); busy(false); realPick = src.includes('/real/'); if (await openImage(blob, null)) cur.src = src; }
     catch (e) { busy(false); toast(navigator.onLine ? 'Не получилось открыть' : 'Нужен интернет для новой картинки'); }
   }
 
@@ -1830,7 +1889,9 @@
   // ---------- открыть картинку → обработка ----------
   let cur = null; // { rec, blob, cut, base, small }
   let DT = null, dtId = 0, lassoOn = false, lassoPath = null; // разбор сложного места
+  let realPick = false; // картинка из раздела «Реализм» сама включает этот режим, следующая обычная — возвращает как было
   async function openImage(blob, rec, extra) {
+    if (realPick) { if (!S.real) { S.realAuto = S.steps ? 2 : 1; S.real = S.steps = true; } } else if (S.realAuto && !rec) { S.real = false; S.steps = S.realAuto === 2; S.realAuto = 0; } realPick = false;
     busy(true);
     try {
       if (!rec) {
@@ -1872,6 +1933,8 @@
       if (!cur.fxCache || cur.fxCache.key !== key) cur.fxCache = { key, canvas: await styledImage(img, cur.fx) };
       src2 = cur.fxCache.canvas;
     }
+    cur.an3 = null;
+    if ((cur.rec.cast || cur.rec.ana) && !cur.rec.ghost) { const st = stageImage(src2, !!cur.rec.cast, !!cur.rec.ana); if (st) { src2 = st.canvas; cur.an3 = st.an3; } else cur.stageBad = true; }
     const base = makeBase(src2, 1400), my = cur;
     if (my.rec.ghost) { // добавка к готовому рисунку: где персонаж (его карандаш на листе — не «мимо»)
       const part = async (bl) => { let im = await loadImg(bl); if (my.rec.crop) im = applyCrop(im, my.rec.crop); const c = document.createElement('canvas'); c.width = base.w; c.height = base.h; c.getContext('2d').drawImage(im, 0, 0, base.w, base.h); return c; };
@@ -2285,7 +2348,7 @@
     lapseStart(lapse.cur === cur); lapse.cur = cur; startHand();
   }
   function leaveDraw() {
-    pgSave(); findStop(); pipSet(false);
+    pgSave(); inDraw && findStop(); pipSet(false); zoneAt = '';
     if (inDraw) { ST.ms += Date.now() - drawStart; saveST(); }
     inDraw = false; sleepCamera(); anchor = null; stopAlignLoop(); stopSeenLoop(); adStop();
     clearInterval(offTimer); offTimer = null; offReset(); $('offMarks').innerHTML = ''; lapseStop(); stopHand(); setLasso(false); DT = null; $('dtPill').classList.remove('show');
@@ -2393,6 +2456,7 @@
     $('tBw').checked = !!S.bw;
     $('tSteps').checked = !!S.steps;
     $('stepOpts').style.display = S.steps ? '' : 'none';
+    $('rowCS').style.display = $('rowSS').style.display = S.real ? 'none' : ''; syncReal();
     $('tColorSteps').checked = !!S.colorSteps; $('tShadeSteps').checked = !!S.shadeSteps;
     const O = !L && S.pstyle === 'original';
     $('origOpts').style.display = O ? '' : 'none';
@@ -3377,7 +3441,7 @@
   }
   function colorSteps(b) {
     const { w, h, rgba } = b, D = 2, W = Math.ceil(w / D), H = Math.ceil(h / D), lab = new Int8Array(W * H).fill(-1);
-    let colorful = 0, used = 0;
+    let colorful = 0, used = 0; const own = PENCILS.filter((p) => pens.includes(p.name)).length > 2; // только те карандаши, что есть
     for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
       let r = 0, g = 0, bl = 0, a = 0, c = 0;
       for (let y = Y * D; y < Math.min(h, Y * D + D); y++) for (let x = X * D; x < Math.min(w, X * D + D); x++) { const j = (y * w + x) * 4; r += rgba[j]; g += rgba[j + 1]; bl += rgba[j + 2]; a += rgba[j + 3]; c++; }
@@ -3387,7 +3451,7 @@
       used++; if (mx - mn > 50) colorful++;
       let best = 0, bd = 1e9;
       const L = toLab(r, g, bl);
-      PENCILS.forEach((p, k) => { const d = 0.6 * (L[0] - p.lab[0]) ** 2 + (L[1] - p.lab[1]) ** 2 + (L[2] - p.lab[2]) ** 2; if (d < bd) { bd = d; best = k; } });
+      PENCILS.forEach((p, k) => { if (own && !pens.includes(p.name)) return; const d = 0.6 * (L[0] - p.lab[0]) ** 2 + (L[1] - p.lab[1]) ** 2 + (L[2] - p.lab[2]) ** 2; if (d < bd) { bd = d; best = k; } });
       lab[Y * W + X] = best;
     }
     if (!used || colorful < used * 0.08) return []; // картинка чёрно-белая — раскрашивать нечего
@@ -3586,10 +3650,139 @@
       out.push({ type: 'shade', kind: 'tex', name: 'Крапинки и точки', part: 'кончиком острого карандаша', css: '#555', idx: Int32Array.from(idx) }); }
     return out;
   }
+  // ---------- «Реализм»: слои цветными карандашами, цвет бумаги, свои карандаши, кусочки ----------
+  const PAPERS = { white: [255, 255, 255], grey: [180, 180, 178], kraft: [195, 156, 112] };
+  const PENS = [{ name: 'Белый', css: '#ffffff' }, ...PENCILS, ...[['Охра', '#c99a2e'], ['Тёмно-красный', '#8e1b1f'], ['Бирюзовый', '#1fa79a'], ['Тёмно-зелёный', '#1b4d2b'], ['Тёмно-синий', '#14235a'], ['Тёмно-серый', '#5a5e64']].map(([name, css]) => ({ name, css, extra: 1 }))]
+    .map((p) => ({ ...p, rgb: hexRgb(p.css), lab: toLab(...hexRgb(p.css)) }));
+  let pens = null; try { pens = JSON.parse(localStorage.getItem('srisovka.pens')); } catch (e) {} if (!Array.isArray(pens)) pens = PENS.filter((p) => !p.extra).map((p) => p.name);
+  const myPens = () => { const l = PENS.filter((p) => pens.includes(p.name)); return l.length ? l : PENS; };
+  // карандаш поверх того, что уже на листе: грифель просвечивает, белый — плотный
+  function layPen(st, p, c) { const op = p.name === 'Белый' ? 0.92 : 0.3; return st.map((v, i) => { const m = v * p.rgb[i] / 255, q = m * (1 - op) + p.rgb[i] * op; return v + (q - v) * c * 0.94; }); }
+  const labD = (a, c) => Math.sqrt(0.7 * (a[0] - c[0]) ** 2 + (a[1] - c[1]) ** 2 + (a[2] - c[2]) ** 2);
+  const COVS = [0.3, 0.6, 1], PRESS = ['слегка', 'средне', 'сильно'];
+  // чем получить цвет goal поверх st: один карандаш или два, если вдвоём заметно точнее
+  function mixPens(st, goal, list) {
+    let b1 = null, d0 = labD(toLab(...st), goal); const one = [], gc = Math.hypot(goal[1], goal[2]); // чужой цвет (синий поверх красного) берём, только если без него никак
+    const alien = (p) => { const c = Math.hypot(p.lab[1], p.lab[2]); return c > 11 && gc > 5 && (p.lab[1] * goal[1] + p.lab[2] * goal[2]) / c / gc < 0.65 ? 14 : c > 11 && gc <= 5 ? 6 : c < 8 && p.lab[0] < 72 && gc > 16 ? 4 : 0; };
+    for (const p of list) for (let c = 0; c < 3; c++) { const o = layPen(st, p, COVS[c]), d = labD(toLab(...o), goal) + alien(p), q = { pens: [{ p, c }], out: o, d }; one.push(q); if (!b1 || d < b1.d) b1 = q; }
+    one.sort((a, c) => a.d - c.d); let b2 = null; const seen = [];
+    for (const q of one) { if (seen.includes(q.pens[0].p)) continue; seen.push(q.pens[0].p); if (seen.length > 7) break; }
+    for (const p of seen) for (let c = 0; c < 3; c++) { const o1 = layPen(st, p, COVS[c]); for (const p2 of list) if (p2 !== p) for (let c2 = 0; c2 < 3; c2++) { const o = layPen(o1, p2, COVS[c2]), d = labD(toLab(...o), goal) + alien(p) + alien(p2); if (!b2 || d < b2.d) b2 = { pens: [{ p, c }, { p: p2, c: c2 }], out: o, d }; } }
+    const best = b2 && b2.d < b1.d - 4 && b2.d < b1.d * 0.75 ? b2 : b1;
+    return best.d < d0 - 2 ? best : null;
+  }
+  // фон картинки: ровное светлое поле от края — это сама бумага
+  function realBg(b, C, W, H) {
+    const bd = []; for (let x = 0; x < W; x++) bd.push(x, (H - 1) * W + x); for (let y = 0; y < H; y++) bd.push(y * W, y * W + W - 1);
+    const med = [0, 1, 2].map((c) => bd.map((i) => C[i * 3 + c]).sort((p, q) => p - q)[bd.length >> 1]), m = new Uint8Array(W * H), st = [];
+    if (Math.min(...med) < 200) return m;
+    const ok = (i) => Math.abs(C[i * 3] - med[0]) + Math.abs(C[i * 3 + 1] - med[1]) + Math.abs(C[i * 3 + 2] - med[2]) < 24;
+    for (const i of bd) if (!m[i] && ok(i)) { m[i] = 1; st.push(i); }
+    while (st.length) { const i = st.pop(), x = i % W; for (const j of [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < W * H && !m[j] && ok(j)) { m[j] = 1; st.push(j); } }
+    return m;
+  }
+  function realSteps(b) {
+    const { w, h, rgba } = b, D = 2, W = Math.ceil(w / D), H = Math.ceil(h / D), N = W * H, C = new Float32Array(N * 3), pap = PAPERS[S.paper] || PAPERS.white, pl = toLab(...pap), toned = S.paper !== 'white';
+    for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { let r = 0, g = 0, bl = 0, c = 0; for (let y = Y * D; y < Math.min(h, Y * D + D); y++) for (let x = X * D; x < Math.min(w, X * D + D); x++) { const j = (y * w + x) * 4, a = rgba[j + 3] / 255; r += rgba[j] * a + 255 * (1 - a); g += rgba[j + 1] * a + 255 * (1 - a); bl += rgba[j + 2] * a + 255 * (1 - a); c++; } const k = (Y * W + X) * 3; C[k] = r / c; C[k + 1] = g / c; C[k + 2] = bl / c; }
+    const bg = realBg(b, C, W, H), ch = [0, 1, 2].map((c) => { const q = new Float32Array(N); for (let i = 0; i < N; i++) q[i] = C[i * 3 + c]; return boxBlur(q, W, H, 1); });
+    // мягкая серая тень рядом с предметом: это тёмная бумага, а не серое пятно — на цветной бумаге её белым не закрашиваем
+    const shd = new Uint8Array(N); { const st = []; let r = 0, g = 0, l = 0, c = 0; for (let i = 0; i < N; i++) if (bg[i]) { st.push(i); r += C[i * 3]; g += C[i * 3 + 1]; l += C[i * 3 + 2]; c++; }
+      if (c > N * 0.03) { const m = [r / c, g / c, l / c]; while (st.length) { const i = st.pop(), x = i % W; for (const j of [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) { if (j < 0 || j >= N || bg[j] || shd[j]) continue; const a = C[j * 3] - m[0], e = C[j * 3 + 1] - m[1], f = C[j * 3 + 2] - m[2]; if (Math.max(a, e, f) - Math.min(a, e, f) < 14 && a + e + f > -420 && Math.abs(a + e + f - (C[i * 3] - m[0] + C[i * 3 + 1] - m[1] + C[i * 3 + 2] - m[2])) < 20) { shd[j] = 1; st.push(j); } } }
+        for (let i = 0; i < N; i++) if (shd[i]) for (let k = 0; k < 3; k++) ch[k][i] = Math.min(1, ch[k][i] / m[k]) * pap[k]; } }
+    const L = new Float32Array(N), A = new Float32Array(N), B = new Float32Array(N), memo = new Map();
+    for (let i = 0; i < N; i++) { const r = ch[0][i] | 0, g = ch[1][i] | 0, bl = ch[2][i] | 0, k = ((r >> 1) << 16) | ((g >> 1) << 8) | (bl >> 1); let q = memo.get(k); if (!q) memo.set(k, q = toLab(r, g, bl)); L[i] = q[0]; A[i] = q[1]; B[i] = q[2]; }
+    // край предмета смешан с белым фоном — берём цвет чуть глубже внутри, иначе вокруг всего предмета появлялась бы «белая» полоска
+    const nearBg = maxFilter(bg.map((v) => v * 255), W, H, 2); { const fx = []; for (let i = 0; i < N; i++) if (nearBg[i] && !bg[i] && !shd[i]) { const x = i % W, y = (i / W) | 0; let l = 0, a = 0, q = 0, c = 0; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = Y * W + X; if (nearBg[j] || bg[j] || shd[j]) continue; const t = 1 / (1 + dx * dx + dy * dy); l += L[j] * t; a += A[j] * t; q += B[j] * t; c += t; } if (c && l / c < L[i]) fx.push([i, l / c, a / c, q / c]); } for (const [i, l, a, q] of fx) { L[i] = l; A[i] = a; B[i] = q; } }
+    const LB = boxBlur(boxBlur(L, W, H, Math.max(3, Math.round(Math.max(W, H) / 45))), W, H, Math.max(3, Math.round(Math.max(W, H) / 45))), LF = boxBlur(L, W, H, Math.max(2, Math.round(Math.max(W, H) / 160)));
+    // 0 — рисуем, 1 — бумага, 2 — белый блик
+    const role = new Uint8Array(N); let used = 0; // у края предмета светлая каёмка — это сглаживание, а не блик
+    for (let i = 0; i < N; i++) {
+      const cr = Math.hypot(A[i], B[i]);
+      if (bg[i] || (shd[i] && labD([L[i], A[i], B[i]], pl) < 5)) role[i] = 1; else if (shd[i]) continue;
+      else if (L[i] > 90 && cr < 9) role[i] = !nearBg[i] && (toned || L[i] - LB[i] > 5) ? 2 : 1;
+      else if (labD([L[i], A[i], B[i]], pl) < 6) role[i] = 1;
+      else if (L[i] > 78 && cr < 22 && !nearBg[i] && L[i] - LB[i] > 13) role[i] = 2;
+      else used++;
+    }
+    { let s = 0; for (let i = 0; i < N; i++) if (shd[i] && !role[i]) s++; if (used + s < N * 0.004 || used < 40) return []; }
+    if (!toned) { // на белой бумаге большое белое место — просто чистый лист, блик — только маленькое пятнышко внутри предмета
+      const seen = new Uint8Array(N), st = []; for (let i0 = 0; i0 < N; i0++) { if (role[i0] !== 2 || seen[i0]) continue; const c = [i0]; seen[i0] = 1; st.push(i0); while (st.length) { const i = st.pop(), x = i % W; for (const j of [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < N && !seen[j] && role[j] === 2) { seen[j] = 1; st.push(j); c.push(j); } } if (c.length > N * 0.004) for (const i of c) role[i] = 1; }
+    }
+    // «материалы»: красный металл, зелёный лист, серая сталь… делим по цвету, а не по яркости
+    const smp = [], every = Math.max(1, Math.floor(used / 5000)); { let c = 0; for (let i = 0; i < N; i++) if (!role[i] && !shd[i] && c++ % every === 0) smp.push(i); }
+    const f3 = (i) => [L[i] * 0.22, A[i], B[i]], dd = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2, cen = [f3(smp[0])];
+    while (cen.length < 7) { let far = -1, bd = 0; for (const i of smp) { const p = f3(i); let m = 1e9; for (const c of cen) m = Math.min(m, dd(p, c)); if (m > bd) { bd = m; far = i; } } if (bd < 17 * 17) break; cen.push(f3(far)); }
+    for (let it = 0; it < 8; it++) { const s = cen.map(() => [0, 0, 0, 0]); for (const i of smp) { const p = f3(i); let k = 0, bd = 1e9; cen.forEach((c, j) => { const d = dd(p, c); if (d < bd) { bd = d; k = j; } }); s[k][0] += p[0]; s[k][1] += p[1]; s[k][2] += p[2]; s[k][3]++; } s.forEach((q, j) => { if (q[3]) cen[j] = [q[0] / q[3], q[1] / q[3], q[2] / q[3]]; }); }
+    for (let i = 0; i < cen.length; i++) for (let j = cen.length - 1; j > i; j--) if (dd(cen[i], cen[j]) < 14 * 14) cen.splice(j, 1);
+    { const sz = cen.map(() => 0); for (const i of smp) { const p = f3(i); let k = 0, bd = 1e9; cen.forEach((c, j) => { const d = dd(p, c); if (d < bd) { bd = d; k = j; } }); sz[k]++; } for (let j = cen.length - 1; j >= 0; j--) if (cen.length > 1 && sz[j] < smp.length * 0.012) cen.splice(j, 1); }
+    const cl = new Int8Array(N).fill(-1), cn = cen.map(() => []);
+    const SH = cen.length; cn.push([]);
+    for (let i = 0; i < N; i++) if (!role[i] && shd[i]) { cl[i] = SH; cn[SH].push(L[i]); } else if (!role[i]) { const p = f3(i); let k = 0, bd = 1e9; for (let j = 0; j < cen.length; j++) { const d = dd(p, cen[j]); if (d < bd) { bd = d; k = j; } } cl[i] = k; cn[k].push(L[i]); }
+    // мелкие детали: тёмные чёрточки и трещинки, светлые рёбрышки
+    const det = new Uint8Array(N); for (let i = 0; i < N; i++) if (!role[i] && !shd[i]) { const e = L[i] - LF[i]; if (e < -5) det[i] = 1; else if (e > 7 && L[i] > 62 && !nearBg[i]) det[i] = 2; }
+    const list = myPens(), dk = list.filter((p) => p.name !== 'Белый'), use = toned ? list : dk.length ? dk : list, jobs = [[], [], [], [], []];
+    const medOf = (I) => { const q = [[], [], []], ev = Math.max(1, Math.floor(I.length / 900)); for (let t = 0; t < I.length; t += ev) { q[0].push(L[I[t]]); q[1].push(A[I[t]]); q[2].push(B[I[t]]); } return q.map((v) => v.sort((a, c) => a - c)[v.length >> 1]); };
+    const state = new Int16Array(N).fill(-1), outs = [];
+    const grey = list.filter((p) => ['Серый', 'Тёмно-серый', 'Чёрный'].includes(p.name));
+    cn.forEach((_, k) => {
+      const v = cn[k].sort((a, c) => a - c); if (v.length < 5) return;
+      const lo = v[Math.floor(v.length * 0.04)], hi = v[Math.floor(v.length * 0.96)], n = hi - lo > 55 && cen.length < 3 && k !== SH ? 5 : hi - lo > 30 ? 3 : hi - lo > 13 ? 2 : 1, lev = new Uint8Array(N), G = [[], [], [], [], []];
+      for (let i = 0; i < N; i++) if (cl[i] === k) { const t = Math.max(0, Math.min(n - 1, Math.floor((hi - L[i]) / Math.max(1, hi - lo) * n))); lev[i] = t; G[t].push(i); }
+      let st = pap.slice();
+      for (let t = 0; t < n; t++) {
+        if (!G[t].length) continue; const all = G.slice(t, n).flat(), goal = medOf(G[t]), m = mixPens(st, goal, k === SH && grey.length ? grey : t ? dk.length ? dk : list : use);
+        if (!m) continue; st = m.out; outs.push(st); jobs[t === n - 1 && t && goal[0] < 45 ? 2 : t ? 1 : 0].push({ I: all, m, oid: outs.length - 1, lum: goal[0], lv: n === 5 ? t : '', nm: k === SH ? 'Тень' : !t && goal[0] < 55 ? 'Основа' : '' });
+      }
+      const dI = [], lI = []; for (let i = 0; i < N; i++) if (cl[i] === k) { if (det[i] === 1) dI.push(i); else if (det[i] === 2) lI.push(i); }
+      if (dI.length > 3) { const g = medOf(dI), m = mixPens(st, [Math.max(8, g[0] - 8), g[1], g[2]], dk.length ? dk : list) || { pens: [{ p: dk.reduce((a, c) => (c.lab[0] < a.lab[0] ? c : a), dk[0] || list[0]), c: 1 }], out: st }; outs.push(m.out); jobs[3].push({ I: dI, m, oid: outs.length - 1, lum: g[0], fine: 1 }); }
+      if (lI.length > 3) jobs[4].push({ I: lI, fine: 1 });
+    });
+    const NM = ['Светлая основа', 'Средние тона', 'Самые тёмные места', 'Мелкие детали', 'Белые блики'];
+    { const I = []; for (let i = 0; i < N; i++) if (role[i] === 2) I.push(i); for (const j of jobs[4]) for (const i of j.I) I.push(i); const wp = PENS[0], has = list.includes(wp); outs.push([255, 255, 255]); jobs[4] = I.length > 3 ? [{ I, m: { pens: [{ p: wp, c: 2 }], out: [255, 255, 255] }, oid: outs.length - 1, fine: 1, eraser: !toned && !has }] : []; }
+    // одинаковые карандаши в одном слое — один шаг
+    const steps = []; jobs.forEach((J, y) => { const by = new Map(); J.forEach((j) => { const k = j.m.pens.map((q) => q.p.name).sort().join('+') + (j.nm === 'Тень') + (j.lv || ''), o = by.get(k); if (o) { o.I = o.I.concat(j.I); o.src.push(j); } else by.set(k, { ...j, layer: y, src: [j] }); }); steps.push(...[...by.values()].sort((a, c) => (c.lum || 0) - (a.lum || 0))); });
+    const mk = (I, s, part, zone) => {
+      const grid = new Uint8Array(N), co = new Uint8Array(N); for (const i of I) grid[i] = 1; for (const j of s.src) for (const i of j.I) co[i] = j.oid; const ps = patches(grid, W, H, D, w, h, N * 0.02, zone || s.fine ? 1 : 3), big = ps.filter((q) => !q.rest).length;
+      const p0 = s.m.pens[0], nm = s.eraser ? 'ластик или белая ручка' : s.m.pens.map((q) => q.p.name).join(' + ') + (s.layer < 3 ? ', ' + PRESS[Math.max(...s.m.pens.map((q) => q.c))] : '');
+      const arr = zone || s.fine || big < 2 ? (() => { let t = 0; for (const q of ps) t += q.idx.length; const o = new Int32Array(t); t = 0; for (const q of ps) { o.set(q.idx, t); t += q.idx.length; } return t ? [{ idx: o, rest: s.fine }] : []; })() : (() => { const r = ps.find((q) => q.rest); if (r && r.idx.length < ps[0].idx.length * 0.3) { const o = new Int32Array(ps[0].idx.length + r.idx.length); o.set(ps[0].idx); o.set(r.idx, ps[0].idx.length); return [{ idx: o }, ...ps.slice(1).filter((q) => q !== r)]; } return ps; })();
+      return arr.map((q, i) => ({ type: 'real', layer: s.layer, name: s.nm || NM[s.layer], css: p0.p.css, rgb: p0.p.rgb, outs, oi: Uint8Array.from(q.idx, (i) => co[(((i / w) | 0) / D | 0) * W + ((i % w) / D | 0)]), pens: s.m.pens, idx: q.idx, rest: !!q.rest, zone: zone || 0, what: nm, part: part || (!s.fine && big > 1 ? (q.rest ? 'мелкие места' : `место ${i + 1} из ${big}`) : '') }));
+    };
+    if (!S.zones) return steps.flatMap((s) => mk(s.I, s, '', 0));
+    const zn = realZones(role, W, H), res = [];
+    zn.list.forEach((z, k) => {
+      let P = steps.map((s) => ({ ...s, I: s.I.filter((i) => zn.map[i] === k), src: s.src.slice() })).filter((s) => s.I.length > 2);
+      // крошку, которую разрезала граница кусочка, красим вместе с самым большим местом того же слоя
+      for (const s of P.slice()) if (!s.fine && s.I.length < N * 0.0015) { const m = P.filter((q) => q !== s && q.layer === s.layer && !q.fine && (q.nm === 'Тень') === (s.nm === 'Тень')).sort((a, c) => c.I.length - a.I.length)[0]; if (m && m.I.length > s.I.length) { m.I = m.I.concat(s.I); P = P.filter((q) => q !== s); } }
+      const L1 = P.flatMap((s) => mk(s.I, s, '', k + 1)); L1.forEach((q, i) => res.push({ ...q, box: z, zl: `Кусочек ${k + 1} из ${zn.list.length} · ${i + 1} из ${L1.length}` }));
+    });
+    return res;
+  }
+  // кусочки: делим сам предмет (без пустой бумаги) на примерно равные части, слева направо и сверху вниз — рука не размажет готовое
+  function realZones(role, W, H) {
+    const N = W * H, on = []; for (let i = 0; i < N; i++) if (role[i] !== 1) on.push(i);
+    const cut = (I, n) => { // делим список точек на n частей по длинной стороне
+      if (n < 2 || I.length < 40) return [I]; let x0 = W, x1 = 0, y0 = H, y1 = 0; for (const i of I) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      const vx = x1 - x0 > y1 - y0, n1 = n >> 1, hs = new Int32Array(vx ? W : H); for (const i of I) hs[vx ? i % W : (i / W) | 0]++;
+      let c = 0, k = 0; const goal = I.length * n1 / n; while (k < hs.length && c + hs[k] < goal) c += hs[k++];
+      let a = [], b = []; for (const i of I) ((vx ? i % W : (i / W) | 0) < k ? a : b).push(i); if (!a.length || !b.length) return [I]; return [...cut(a, n1), ...cut(b, n - n1)];
+    };
+    const list = cut(on, 6).map((I) => { const z = { I, x0: W, x1: 0, y0: H, y1: 0 }; for (const i of I) { const x = i % W, y = (i / W) | 0; if (x < z.x0) z.x0 = x; if (x > z.x1) z.x1 = x; if (y < z.y0) z.y0 = y; if (y > z.y1) z.y1 = y; } return z; });
+    const q = H / 4; list.sort((a, c) => Math.round((a.y0 + a.y1) / 2 / q) - Math.round((c.y0 + c.y1) / 2 / q) || a.x0 + a.x1 - c.x0 - c.x1);
+    const map = new Int8Array(N).fill(-1); list.forEach((z, k) => { for (const i of z.I) map[i] = k; delete z.I; for (const c of ['x0', 'x1', 'y0', 'y1']) z[c] *= 2; });
+    return { list, map };
+  }
+  let zoneAt = '';
+  function zoneZoom() { // к новому кусочку камера и картинка приближаются вместе
+    if (FD) return;
+    const e = stepExtra(), k = inDraw && !DT && e && e.box ? cur.base.plan.key + '#' + e.zone : ''; if (k === zoneAt) return; const was = zoneAt; zoneAt = k;
+    if (!k) { if (was && inDraw && !DT) setLupa(false); return; }
+    const z = e.box, b = cur.base, f = imgToScreen(b), p = [[z.x0, z.y0], [z.x1, z.y0], [z.x0, z.y1], [z.x1, z.y1]].map((q) => f(...q)), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]), wd = Math.max(...xs) - Math.min(...xs), ht = Math.max(...ys) - Math.min(...ys), s = Math.min(4, Math.max(1, Math.min(innerWidth * 0.86 / wd, innerHeight * 0.5 / ht)));
+    Z.s = s; Z.x = innerWidth / 2 - s * (Math.max(...xs) + Math.min(...xs)) / 2; Z.y = innerHeight * 0.42 - s * (Math.max(...ys) + Math.min(...ys)) / 2; applyZ(true); lupa = s > 1.05; $('bLupa').classList.toggle('on', lupa);
+  }
   function buildPlan(b) {
-    const P = buildSteps(b), key = P.key + '|' + S.colorSteps + '|' + S.shadeSteps;
+    const P = buildSteps(b), key = P.key + '|' + (S.real ? 'R' + S.paper + S.zones + pens.join() : S.colorSteps + '|' + S.shadeSteps + '|' + pens.length);
     if (b.plan && b.plan.key === key) return b.plan;
-    const extra = [...(S.colorSteps ? colorSteps(b) : []), ...(S.shadeSteps ? shadeSteps(b) : [])];
+    const extra = S.real ? isInk(b) ? colorSteps(b) : realSteps(b) : [...(S.colorSteps ? colorSteps(b) : []), ...(S.shadeSteps ? shadeSteps(b) : [])];
     return (b.plan = { key, lineN: P.n, extra, n: P.n + extra.length });
   }
   function stepExtra() { if (!cur || !cur.base || !cur.base.plan) return null; const p = cur.base.plan; return cur.step >= p.lineN ? p.extra[cur.step - p.lineN] : null; }
@@ -3641,11 +3834,20 @@
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const ctx = canvas.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
     const put = (i, c, a) => { const j = i * 4; o[j] = c[0]; o[j + 1] = c[1]; o[j + 2] = c[2]; o[j + 3] = a; };
-    const lw = Math.max(1, Math.round(sc * 1.3)), csp = Math.max(5, Math.round(u / 75)), shadeNow = PL.extra[k].type === 'shade';
+    const lw = Math.max(1, Math.round(sc * 1.3)), csp = Math.max(5, Math.round(u / 75)), shadeNow = PL.extra[k].type === 'shade', RL = PL.extra[k].type === 'real' ? PAPERS[S.paper] : null;
     PL.extra.forEach((e, idx) => {
       if (idx > k) return;
       const now = idx === k, I = e.idx;
-      if (e.type === 'color') {
+      if (e.type === 'real') {
+        const el = PL.extra[k], rc = e.outs.map((c) => c.map(Math.round)), c1 = e.pens[0].p.rgb, c2 = (e.pens[1] || e.pens[0]).p.rgb, sp1 = Math.max(5, csp - 2 * Math.max(...e.pens.map((q) => q.c)));
+        const vis = (c) => (Math.abs(c[0] - RL[0]) + Math.abs(c[1] - RL[1]) + Math.abs(c[2] - RL[2]) < 90 ? c.map((v) => Math.round(v * 0.72)) : c), v1 = vis(c1), v2 = vis(c2);
+        for (let t = 0; t < I.length; t++) {
+          const i = I[t];
+          if (!now) { put(i, rc[e.oi[t]], el.zone && el.zone !== e.zone ? 40 : 95); continue; }
+          if (e.layer >= 3) put(i, e.layer === 4 ? [255, 255, 255] : v1, 245);
+          else if (onHatch(i % w, (i / w) | 0, 1, sp1, lw)) put(i, v1, 255); else if (e.pens[1] && onHatch(i % w, (i / w) | 0, -1, sp1, lw)) put(i, v2, 255); else put(i, rc[e.oi[t]], 70);
+        }
+      } else if (e.type === 'color') {
         const lum = 0.299 * e.rgb[0] + 0.587 * e.rgb[1] + 0.114 * e.rgb[2], dk = lum > 170 ? 0.72 : 1; // светлые цвета чуть темнее, чтобы линии было видно
         const lc = e.rgb.map((v) => Math.round(v * dk));
         for (let t = 0; t < I.length; t++) {
@@ -3691,7 +3893,7 @@
     });
     ctx.restore();
     drawGrid(ctx, w, h);
-    syncStepBar(PL.n);
+    syncStepBar(PL.n); if (canvas === ov) zoneZoom();
   }
   function syncStepBar(total) {
     const on = (S.steps || DT) && inDraw && cur;
@@ -3708,9 +3910,9 @@
     }
     const k = cur.step, last = k >= total - 1;
     const ex = stepExtra(), pc = ex ? '' : stepSeen == null || !S.autoStep || S.light ? '' : stepSeen < 0 ? ' · жми ›' : ` · ${Math.round(stepSeen * 100)}%`;
-    $('stLbl').textContent = (last ? `Последний · ${total} из ${total}` : `Шаг ${k + 1} из ${total}`) + pc;
-    $('stSub').innerHTML = ex ? (ex.type === 'color' ? `<span class="sdot" style="background:${ex.css}"></span>` : '') + ex.name + (ex.part ? ' · ' + ex.part : '') : (cur.base.steps && cur.base.steps.names[k]) || '';
-    $('stFill').style.width = ((k + 1) / total * 100) + '%';
+    $('stLbl').textContent = ex && ex.type === 'real' ? (ex.zl || `Шаг ${k + 1} из ${total}` + (ex.part ? ' · ' + ex.part : '')) : (last ? `Последний · ${total} из ${total}` : `Шаг ${k + 1} из ${total}`) + pc;
+    $('stSub').innerHTML = ex ? (ex.type === 'color' ? `<span class="sdot" style="background:${ex.css}"></span>` : '') + (ex.type === 'real' ? ex.pens.map((q) => `<span class="sdot" style="background:${q.p.css}"></span>`).join('') + ex.what + ' · ' + ex.name.toLowerCase() : ex.name) + (ex.part && ex.type !== 'real' ? ' · ' + ex.part : '') : (cur.base.steps && cur.base.steps.names[k]) || '';
+    $('stSub').style.whiteSpace = ex && ex.type === 'real' ? 'normal' : ''; $('stFill').style.width = ((k + 1) / total * 100) + '%';
     $('bStPrev').disabled = k <= 0; $('bStNext').disabled = last;
     placeStepBar();
   }
@@ -4064,7 +4266,7 @@
   $('tShadeGo').onclick = () => {
     if (!cur || !cur.base) return;
     if (DT) exitDetail(false);
-    S.steps = true; S.shadeSteps = true; saveS(); syncLookUI();
+    S.steps = true; S.shadeSteps = true; S.real = false; saveS(); syncLookUI();
     const PL = buildPlan(cur.base), k = PL.extra.findIndex((e) => e.type === 'shade');
     if (k < 0) { toast(isInk(cur.base) ? 'Это контурный рисунок — теней в нём нет' : 'В этой картинке почти нет теней'); refresh(false, 0); return; }
     cur.step = PL.lineN + k; resetSeen(); refresh(false, 0);
@@ -4073,7 +4275,7 @@
   };
   $('tShadeSteps').onchange = () => { S.shadeSteps = $('tShadeSteps').checked; saveS(); refresh(false); };
   $('tSteps').onchange = () => {
-    S.steps = $('tSteps').checked; saveS(); syncLookUI();
+    S.steps = $('tSteps').checked; if (!S.steps) S.real = false; saveS(); syncLookUI();
     if (!S.steps) $('stepBar').classList.remove('show');
     if (S.steps && cur && current === 'draw') toast('Рисуй яркие линии, потом жми ›', 2400);
     refresh(true);
@@ -5350,7 +5552,7 @@
 
   // ---------- продолжить с того же места ----------
   // Место в рисунке храним отдельно от картинки — маленькая запись, поэтому можно сохранять часто.
-  const PG_KEY = 'srisovka.prog', PG_S = ['kind', 'style', 'pstyle', 'amount', 'thick', 'color', 'steps', 'colorSteps', 'shadeSteps', 'light', 'mirror'];
+  const PG_KEY = 'srisovka.prog', PG_S = ['kind', 'style', 'pstyle', 'amount', 'thick', 'color', 'steps', 'colorSteps', 'shadeSteps', 'real', 'paper', 'zones', 'light', 'mirror'];
   const pgAll = () => { try { return JSON.parse(localStorage.getItem(PG_KEY) || '{}'); } catch (e) { return {}; } };
   const pgPut = (o) => { const L = Object.entries(o).sort((a, b) => b[1].t - a[1].t).slice(0, 14); for (let n = L.length; n >= 0; n -= 4) try { localStorage.setItem(PG_KEY, JSON.stringify(Object.fromEntries(L.slice(0, n)))); return; } catch (e) {} };
   const pgDel = (id) => { const o = pgAll(); if (o[id]) { delete o[id]; pgPut(o); } };
@@ -5440,7 +5642,7 @@
     for (const t0 of top1.slice(0, 14)) { const t = refine(t0, [[D2, W2, H2, 0.25, 300, 10, 10], ...fineR]), q = hits(t); if (!best || (good(q) - good(best.q) || (part ? q.c + q.e : q.e - q.chance + q.c * 0.3) - (part ? best.q.c + best.q.e : best.q.e - best.q.chance + best.q.c * 0.3)) > 0) best = { t, q }; }
     fdDbg = { best }; return best && good(best.q) ? { t: polish(best.t), q: best.q } : null;
   }
-  function findStop(ok) { if (!FD) return; clearTimeout(FD.timer); FD = null; $('fdPill').classList.remove('show'); if (ok) { scheduleAnchor(700); adBase = null; resetSeen(); offReset(); } }
+  function findStop(ok) { if (!FD) return; clearTimeout(FD.timer); FD = null; $('fdPill').classList.remove('show'); if (ok) { scheduleAnchor(700); adBase = null; resetSeen(); offReset(); } if (inDraw) { zoneAt = ''; zoneZoom(); } }
   async function findStart(say) {
     findStop(); if (S.light || !cur || !cur.base) { if (say) toast('Работает только с камерой'); return; }
     if (fdPoints().a.length < 60) { if (say) toast('Сначала нарисуй хотя бы один шаг'); return; }
@@ -5536,6 +5738,117 @@
   }
   $('tTone').onclick = () => { if (!cur || !cur.base) return; let r; try { r = toneCheck(); } catch (e) { r = { err: 'Не получилось — попробуй ещё раз' }; } if (r.err) { toast(r.err, 2600); return; } $('toneScore').textContent = r.score + '%'; $('toneScore').style.color = r.score >= 80 ? '#2ec767' : r.score >= 55 ? '#ffb020' : '#ff5a7a'; $('toneImg').src = r.img; openSheet('shTone'); };
 
+  // ---------- «Реализм»: окно, тень на листе, 3D-эффект ----------
+  function syncReal() {
+    $('tReal').checked = !!S.real; $('realOpts').style.display = S.real ? '' : 'none'; $('tZones').checked = !!S.zones; $('tRealGo').classList.toggle('on', !!S.real);
+    document.querySelectorAll('#paperSeg button').forEach((b) => b.classList.toggle('on', b.dataset.p === S.paper));
+    $('realSub').textContent = S.real ? { white: 'Белая бумага', grey: 'Серая бумага', kraft: 'Крафт' }[S.paper] + (S.zones ? ' · по кусочкам' : '') : 'Слои, бумага, тень, 3D-эффект';
+    const L = PENS.filter((p) => pens.includes(p.name)); $('pensN').textContent = L.length + ' из ' + PENS.length; $('pensDots').innerHTML = L.map((p) => `<i style="background:${p.css}"></i>`).join('');
+    const r = cur && cur.rec; $('tCast').checked = !!(r && r.cast); $('t3d').checked = !!(r && r.ana); $('box3d').style.display = r && r.ana && cur.an3 ? '' : 'none';
+    document.querySelector('.pvbox').style.background = S.real && S.steps ? `rgb(${PAPERS[S.paper]})` : '';
+  }
+  const openReal = () => { if (!cur || !cur.base) return; syncReal(); if (cur.rec.ana) draw3d(); openSheet('shReal'); };
+  $('bReal').onclick = openReal; $('tRealGo').onclick = openReal;
+  function realChanged() { saveS(); syncLookUI(); if (!cur || !cur.base) return; const b = cur.base, ln = b.plan ? b.plan.lineN : 0; if (cur.step >= ln) cur.step = ln; resetSeen(); refresh(true); }
+  $('tReal').onchange = () => { S.real = $('tReal').checked; S.realAuto = 0; if (S.real) S.steps = true; if (DT) exitDetail(false); realChanged(); };
+  $('tZones').onchange = () => { S.zones = $('tZones').checked; realChanged(); };
+  $('paperSeg').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.paper = b.dataset.p; realChanged(); };
+  function drawPens() {
+    const g = $('pensGrid'); g.innerHTML = ''; PENS.forEach((p) => { const b = document.createElement('button'); b.className = pens.includes(p.name) ? 'on' : ''; b.innerHTML = `<i style="background:${p.css}"></i>${p.name}`; b.onclick = () => { if (pens.includes(p.name)) { if (pens.length < 2) { toast('Нужен хотя бы один карандаш'); return; } pens = pens.filter((n) => n !== p.name); } else pens.push(p.name); b.className = pens.includes(p.name) ? 'on' : ''; try { localStorage.setItem('srisovka.pens', JSON.stringify(pens)); } catch (er) {} realChanged(); }; g.appendChild(b); });
+  }
+  $('bPens').onclick = () => { drawPens(); openSheet('shPens'); };
+  // где на картинке сам предмет: прозрачный фон — по нему, ровный — заливкой от края (мягкая старая тень тоже уходит)
+  function objMask(c) {
+    const w = c.width, h = c.height, n = w * h, d = c.getContext('2d').getImageData(0, 0, w, h).data, m = new Uint8Array(n); let clear = 0; for (let i = 3; i < n * 4; i += 28) if (d[i] < 128) clear++;
+    if (clear * 7 > n * 0.03) { for (let i = 0; i < n; i++) m[i] = d[i * 4 + 3]; return m; }
+    const bd = []; for (let x = 0; x < w; x++) bd.push(x, (h - 1) * w + x); for (let y = 0; y < h; y++) bd.push(y * w, y * w + w - 1);
+    const med = [0, 1, 2].map((k) => bd.map((i) => d[i * 4 + k]).sort((p, q) => p - q)[bd.length >> 1]), ab = (i, k) => Math.abs(d[i * 4] - d[k * 4]) + Math.abs(d[i * 4 + 1] - d[k * 4 + 1]) + Math.abs(d[i * 4 + 2] - d[k * 4 + 2]), dm = (i) => Math.abs(d[i * 4] - med[0]) + Math.abs(d[i * 4 + 1] - med[1]) + Math.abs(d[i * 4 + 2] - med[2]);
+    if (bd.filter((i) => dm(i) < 70).length < bd.length * 0.8) return null;
+    const soft = (i) => { const r = d[i * 4] - med[0], g = d[i * 4 + 1] - med[1], b = d[i * 4 + 2] - med[2]; return Math.max(r, g, b) - Math.min(r, g, b) < 22 && r + g + b > -330; }, st = []; m.fill(255);
+    for (const i of bd) if (m[i] && dm(i) < 70) { m[i] = 0; st.push(i); }
+    while (st.length) { const i = st.pop(), x = i % w; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && m[j] && (dm(j) < 26 || (soft(j) && ab(i, j) < 12))) { m[j] = 0; st.push(j); } }
+    let on = 0; for (let i = 0; i < n; i++) if (m[i]) on++; if (on < n * 0.005 || on > n * 0.97) return null;
+    const s = boxBlur(m, w, h, 1); for (let i = 0; i < n; i++) m[i] = Math.max(0, Math.min(255, (s[i] - 90) * 1.9)); // край без белой каёмки
+    return m;
+  }
+  const VIEW = { h: 2.4, d: 1.9 }; // откуда смотрим: высота глаз и расстояние (в высотах предмета); картинка «стоит» лицом к глазам, поэтому не сплющивается
+  function stageImage(img, cast, ana) { // → { canvas, an3 } предмет на чистом листе: с тенью и/или вытянутый для 3D
+    const k0 = Math.min(1, 1000 / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height)), s0 = axCan((img.naturalWidth || img.width) * k0, (img.naturalHeight || img.height) * k0), x0 = s0.getContext('2d', { willReadFrequently: true }); x0.imageSmoothingQuality = 'high'; x0.drawImage(img, 0, 0, s0.width, s0.height);
+    const m = objMask(s0); if (!m) return null; const w = s0.width, h = s0.height; let ax = w, ay = h, bx = 0, by = 0; const id = x0.getImageData(0, 0, w, h);
+    for (let i = 0; i < w * h; i++) { id.data[i * 4 + 3] = m[i]; if (m[i] > 128) { const x = i % w, y = (i / w) | 0; if (x < ax) ax = x; if (x > bx) bx = x; if (y < ay) ay = y; if (y > by) by = y; } } if (bx - ax < 8 || by - ay < 8) return null; x0.putImageData(id, 0, 0);
+    const ow = bx - ax + 1, oh = by - ay + 1, eh = VIEW.h * oh, ed = VIEW.d * oh, th = Math.atan2(VIEW.h, VIEW.d), cs = Math.cos(th), sn = Math.sin(th), sT = eh / (eh - oh * cs), qAt = (y) => y * eh / ((y + ed) * cs + eh * sn), len = ana ? sT * (oh * sn + ed) - ed : oh, half = ana ? ow * sT / 2 : ow / 2;
+    // тень: лежащий предмет — мягкая рядом; стоящий (3D) — ложится на лист вбок и назад
+    const kx = 0.85, ky = 0.42, off = Math.max(ow, oh) * 0.055, pad = Math.max(ow, oh) * 0.09, wR = Math.max(half, cast ? (ana ? ow / 2 + oh * kx : half + off * 2) : 0), W = Math.round(half + wR + pad * 2), H = Math.round(len + pad * 2 + (cast && !ana ? off * 1.4 : 0)), cx = pad + half, base = pad + len;
+    const o = axCan(W, H), x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
+    if (cast) {
+      const q = Math.min(1, 420 / Math.max(W, H)), sm = axCan(W * q, H * q), y = sm.getContext('2d'); y.setTransform(q, 0, 0, q, 0, 0);
+      if (ana) { y.transform(1, 0, -kx, ky, cx, base); y.drawImage(s0, ax, ay, ow, oh, -ow / 2, -oh, ow, oh); } else y.drawImage(s0, ax, ay, ow, oh, cx - ow / 2 + off, base - oh + off * 1.2, ow, oh);
+      const sw = sm.width, sh = sm.height, sd = y.getImageData(0, 0, sw, sh), a = new Float32Array(sw * sh); for (let i = 0; i < a.length; i++) a[i] = sd.data[i * 4 + 3];
+      const r1 = Math.max(1, Math.round(Math.max(sw, sh) / 140)), n1 = boxBlur(boxBlur(a, sw, sh, r1), sw, sh, r1), n2 = boxBlur(boxBlur(a, sw, sh, r1 * 4), sw, sh, r1 * 4);
+      for (let Y = 0; Y < sh; Y++) for (let X = 0; X < sw; X++) { const i = Y * sw + X, t = ana ? Math.max(0, Math.min(1, (base * q - Y) / (oh * ky * q))) : 0.45, v = (n1[i] * (1 - t) + n2[i] * t) * (ana ? 0.62 - 0.3 * t : 0.5); sd.data[i * 4] = 62; sd.data[i * 4 + 1] = 62; sd.data[i * 4 + 2] = 68; sd.data[i * 4 + 3] = v; }
+      y.setTransform(1, 0, 0, 1, 0, 0); y.putImageData(sd, 0, 0); x.drawImage(sm, 0, 0, W, H);
+    }
+    const oc = axCan(W, H), z = oc.getContext('2d'); z.imageSmoothingQuality = 'high';
+    if (!ana) z.drawImage(s0, ax, ay, ow, oh, cx - ow / 2, base - oh, ow, oh);
+    else for (let y = 0; y < len; y++) { const Zt = qAt(y + 0.5), dz = qAt(y + 1.5) - Zt, s = eh / (eh - Zt * cs); if (Zt > oh) break; z.drawImage(s0, ax, Math.max(ay, by + 1 - Zt - dz / 2), ow, Math.max(0.6, dz), cx - ow * s / 2, base - y - 1, ow * s, 1); }
+    x.drawImage(oc, 0, 0);
+    return { canvas: o, an3: ana ? { can: o, om: oc.getContext('2d').getImageData(0, 0, W, H).data, sx: (wR - half) / 2, cx, base, eh, ed, oh, ow } : null };
+  }
+  // как лист выглядит из нужной точки
+  function draw3d() {
+    const a = cur && cur.an3; if (!a) return; const cv = $('cv3d'), W = cv.width, H = cv.height, x = cv.getContext('2d'), sc = a.can, sw = sc.width, sh = sc.height, sd = sc.getContext('2d').getImageData(0, 0, sw, sh).data, out = x.createImageData(W, H), P = PAPERS[S.real ? S.paper : 'white'];
+    const om = a.om, tz = a.oh * 0.32, dy = a.ed + a.oh * 0.3, dz = a.eh - tz, dl = Math.hypot(dy, dz), fy = dy / dl, fz = -dz / dl, mg = a.oh * 0.12, span = Math.max(a.oh * 1.4 * W / H, (a.ow + a.sx * 2) * 1.35) / dl; // смотрим на середину предмета
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const u = (i / W - 0.5) * span, v = (0.5 - j / H) * span * H / W, ry = fy - fz * v, rz = fz + fy * v, k = (j * W + i) * 4; let c = [94, 72, 56];
+      if (rz < 0) { const t = a.eh / -rz, X = u * t + a.sx, Y = -a.ed + ry * t, px = a.cx + X, py = a.base - Y; if (px > -mg && py > -mg && px < sw + mg && py < sh + mg) { c = P; if (px >= 0 && py >= 0 && px < sw - 1 && py < sh - 1) { const q = ((py | 0) * sw + (px | 0)) * 4, fx = px % 1, f2 = py % 1; c = [0, 1, 2].map((n) => { const V = (sd[q + n] * (1 - fx) + sd[q + 4 + n] * fx) * (1 - f2) + (sd[q + sw * 4 + n] * (1 - fx) + sd[q + sw * 4 + 4 + n] * fx) * f2; return V * (1 - (1 - P[n] / 255) * (1 - om[q + 3] / 255)); }); } } }
+      out.data[k] = c[0]; out.data[k + 1] = c[1]; out.data[k + 2] = c[2]; out.data[k + 3] = 255;
+    }
+    x.putImageData(out, 0, 0);
+  }
+  async function setStage(key, on) {
+    if (!cur) return; const my = cur, r = my.rec, was = r[key]; if (r.ghost) { toast('Для добавки к рисунку не подходит'); syncReal(); return; }
+    r[key] = on; my.stageBad = false; busy(true);
+    try {
+      await buildCur();
+      if (on && my.stageBad) { // фон сложный — убираем его ИИ и пробуем снова
+        busy(false); if (!my.cut) { const res = await runCut(my.blob); if (res) { my.cut = res; r.cut = res; r.cutV = 2; } } busy(true);
+        if (my.cut) { S.cutBg = true; my.stageBad = false; await buildCur(); }
+        if (my.stageBad || !my.cut) { r[key] = was; await buildCur(); toast('Не вижу, где тут предмет'); }
+      }
+      await put('recent', r); my.step = 0; pgDel(r.id); saveS();
+    } catch (e) { r[key] = was; try { await buildCur(); } catch (er) {} toast('Не получилось'); }
+    busy(false); if (cur !== my) return; syncLookUI(); if (inDraw) { resetT(); ov.width = 0; } refresh(true); if (inDraw) fitBase(); if (r.ana) draw3d();
+  }
+  $('tCast').onchange = () => setStage('cast', $('tCast').checked); $('t3d').onchange = () => setStage('ana', $('t3d').checked);
+
+  // ---------- проверка цвета: какого карандаша где не хватает ----------
+  function colorCheck() {
+    if (!camReady()) return { err: 'Работает только с камерой' }; const b = cur.base, G = 0.5, F = grabGray(G), { W, H } = F, fd = seenX.getImageData(0, 0, W, H).data, to = screenToImg(b), C = 6, gw = Math.floor(W / C), gh = Math.floor(H / C), PL = S.steps ? buildPlan(b) : null, pap = PAPERS[S.real ? S.paper : 'white'];
+    const ch = [0, 1, 2].map((c) => { const q = new Float32Array(W * H); for (let i = 0; i < W * H; i++) q[i] = fd[i * 4 + c]; return boxBlur(q, W, H, 3); }), R = Math.max(2, Math.round(Math.max(b.w, b.h) / 130));
+    // что должно быть на листе сейчас: готовые слои — как на картинке, начатые — цвет последнего сделанного слоя
+    const real = PL && S.real && PL.extra.some((e) => e.type === 'real'), last = real ? new Int16Array(b.w * b.h).fill(-1) : null, outsR = real ? PL.extra.find((e) => e.outs).outs : null, more = real ? new Uint8Array(b.w * b.h) : null, shw = real ? new Uint8Array(b.w * b.h) : null; if (real) PL.extra.forEach((e, k) => { if (e.type !== 'real') return; const done = PL.lineN + k <= cur.step; if (!done && e.layer >= 3) return; e.idx.forEach((i, t) => { if (e.name === 'Тень') shw[i] = 1; if (done) last[i] = e.oi[t]; else more[i] = 1; }); });
+    const pt = new Int32Array(gw * gh).fill(-1); let x0 = gw, x1 = 0, y0 = gh, y1 = 0; const lm = [];
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const q = to((x + 0.5) * C / G * Z.s + Z.x, (y + 0.5) * C / G * Z.s + Z.y), ix = q[0] | 0, iy = q[1] | 0; if (ix < R || iy < R || ix >= b.w - R || iy >= b.h - R) continue; const k = y * gw + x; pt[k] = iy * b.w + ix; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const at = (k) => { const i = ((((k / gw) | 0) + 0.5) * C | 0) * W + (((k % gw) + 0.5) * C | 0); return [ch[0][i], ch[1][i], ch[2][i]]; };
+    const mean = (i) => { let r = 0, g = 0, l = 0, n = 0; const X = i % b.w, Y = (i / b.w) | 0; for (let y = Y - R; y <= Y + R; y += 2) for (let x = X - R; x <= X + R; x += 2) { const j = (y * b.w + x) * 4, a = b.rgba[j + 3] / 255; r += b.rgba[j] * a + 255 * (1 - a); g += b.rgba[j + 1] * a + 255 * (1 - a); l += b.rgba[j + 2] * a + 255 * (1 - a); n++; } return [r / n, g / n, l / n]; };
+    const goal = new Array(gw * gh).fill(null), bare = [];
+    for (let k = 0; k < pt.length; k++) { if (pt[k] < 0) continue; const i = pt[k]; let c; if (real) c = last[i] < 0 ? pap : more[i] ? outsR[last[i]] : shw[i] ? mean(i).map((v, n) => v / 255 * pap[n]) : mean(i); else { c = mean(i); if (Math.min(...c) > 235) c = pap; } goal[k] = c; if (c === pap || Math.abs(c[0] - pap[0]) + Math.abs(c[1] - pap[1]) + Math.abs(c[2] - pap[2]) < 30) bare.push(k); lm.push(k); }
+    if (lm.length < 40) return { err: 'Картинка не на листе' };
+    // свет в комнате: голая бумага должна быть цвета бумаги; по кускам листа, потому что свет неровный
+    const src = bare.length > 25 ? bare : lm, med = (I) => { const s = I.map(at).sort((p, q) => q[0] + q[1] + q[2] - p[0] - p[1] - p[2]), n = Math.max(1, s.length >> 1); return [0, 1, 2].map((c) => s.slice(0, n).map((q) => q[c]).sort((p, q) => p - q)[n >> 1]); }, gl = med(src), loc = new Map(), lit = (k) => { const X = Math.floor((k % gw - x0) / Math.max(1, x1 - x0 + 1) * 3), Y = Math.floor((((k / gw) | 0) - y0) / Math.max(1, y1 - y0 + 1) * 4), id = X + '_' + Y; if (!loc.has(id)) { const I = bare.filter((q) => Math.abs((q % gw - x0) / (x1 - x0 + 1) * 3 - X - 0.5) < 1 && Math.abs((((q / gw) | 0) - y0) / (y1 - y0 + 1) * 4 - Y - 0.5) < 1); let m = I.length > 14 ? med(I) : gl; if (m.some((v, c) => v < gl[c] * 0.6)) m = gl; loc.set(id, m); } return loc.get(id); };
+    const list = myPens(), dk = list.filter((p) => p.name !== 'Белый'), bad = new Int8Array(gw * gh).fill(-1), cnt = new Map(); let nBad = 0, n = 0, some = 0; const dl = [];
+    for (const k of lm) { const g = goal[k], p = lit(k), a = at(k).map((v, c) => Math.max(0, Math.min(255, v / Math.max(30, p[c]) * pap[c]))), la = toLab(...a), lg = toLab(...g), lp = toLab(...pap); if (labD(lg, lp) < 7 && labD(la, lp) < 9) continue; if (labD(la, lp) > 9) some++; n++; dl.push({ k, a, la, lg: [Math.max(lg[0], 17 + lg[0] * 0.45), lg[1] * 0.9, lg[2] * 0.9] }); }
+    if (n < 12) return { err: 'Здесь пока нечего раскрашивать' }; if (some < n * 0.05) return { err: 'Цвета на листе пока не видно' };
+    for (const q of dl) { const d0 = labD(q.la, q.lg); if (d0 < 15) continue; nBad++; let bi = -1, bd = d0 * 0.86; for (const p of (S.real && S.paper !== 'white' ? list : dk)) for (let c = 0; c < 3; c++) { const d = labD(toLab(...layPen(q.a, p, COVS[c])), q.lg); if (d < bd) { bd = d; bi = PENS.indexOf(p); } } if (q.lg[0] > q.la[0] + 12 && !(bi === 0 && labD(q.la, toLab(...pap)) < 14) || (bi < 0 && q.lg[0] > q.la[0] + 9)) bi = 99; if (bi < 0) continue; bad[q.k] = bi; }
+    // соседи голосуют — без пестроты
+    const sm = bad.slice(); for (const q of dl) { const c = {}; let bk = bad[q.k], bc = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const v = bad[q.k + dy * gw + dx]; if (v == null) continue; c[v] = (c[v] || 0) + 1; if (c[v] > bc) { bc = c[v]; bk = v; } } sm[q.k] = bk; if (bk >= 0) cnt.set(bk, (cnt.get(bk) || 0) + 1); }
+    const top = [...cnt].filter((q) => q[1] > n * 0.015).sort((p, q) => q[1] - p[1]).slice(0, 4), keep = new Set(top.map((q) => q[0])), rgbOf = (v) => (v === 99 ? [255, 255, 255] : PENS[v].rgb);
+    const cv = axCan((x1 - x0 + 1) * C, (y1 - y0 + 1) * C), cx = cv.getContext('2d'); cx.drawImage(seenC, x0 * C, y0 * C, cv.width, cv.height, 0, 0, cv.width, cv.height);
+    for (const [v] of top) { cx.fillStyle = `rgb(${rgbOf(v)})`; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (sm[y * gw + x] === v) cx.fillRect((x - x0) * C, (y - y0) * C, C, C); cx.fillStyle = '#f2346e'; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (sm[y * gw + x] === v) { const X = (x - x0) * C, Y = (y - y0) * C; if (sm[(y - 1) * gw + x] !== v) cx.fillRect(X, Y, C, 1.5); if (sm[(y + 1) * gw + x] !== v) cx.fillRect(X, Y + C - 1.5, C, 1.5); if (sm[y * gw + x - 1] !== v) cx.fillRect(X, Y, 1.5, C); if (sm[y * gw + x + 1] !== v) cx.fillRect(X + C - 1.5, Y, 1.5, C); } }
+    return { score: Math.round(100 * (1 - nBad / n)), top: top.map(([v, c]) => ({ name: v === 99 ? 'осветли' : 'добавь: ' + PENS[v].name.toLowerCase(), css: v === 99 ? '#fff' : PENS[v].css, part: c / n })), img: cv.toDataURL('image/jpeg', 0.9), keep: keep.size };
+  }
+  $('tCol').onclick = () => { if (!cur || !cur.base) return; let r; try { r = colorCheck(); } catch (e) { r = { err: 'Не получилось — попробуй ещё раз' }; } if (r.err) { toast(r.err, 2600); return; } $('colScore').textContent = r.score + '%'; $('colScore').style.color = r.score >= 80 ? '#2ec767' : r.score >= 55 ? '#ffb020' : '#ff5a7a'; $('colLeg').innerHTML = r.top.map((q) => `<span><i style="background:${q.css};border:1px solid #f2346e"></i>${q.name}</span>`).join('') || '<span>Цвета на месте</span>'; $('colImg').src = r.img; openSheet('shCol'); };
+
   // ---------- мой прогресс ----------
   let prA = null, prB = null;
   async function renderProgress(list) {
@@ -5544,7 +5857,7 @@
     const sv = $('progLine'); sv.style.display = lg.length > 1 ? '' : 'none'; if (lg.length > 1) { const X = (i) => 14 + 292 * i / (lg.length - 1), Y = (s) => 78 - 62 * s / 100; sv.innerHTML = `<path d="M14 78H306" stroke="var(--line)" stroke-width="1.5"/><path d="${lg.map((q, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(q.s).toFixed(1)).join('')}" fill="none" stroke="var(--pink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` + lg.map((q, i) => (i === 0 || i === lg.length - 1 ? `<circle cx="${X(i).toFixed(1)}" cy="${Y(q.s).toFixed(1)}" r="4.5" fill="var(--pink)"/><text x="${X(i).toFixed(1)}" y="${(Y(q.s) - 9).toFixed(1)}" text-anchor="${i ? 'end' : 'start'}" font-size="13" font-weight="700" fill="var(--text)">${q.s}%</text>` : '')).join(''); }
   }
 
-  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { set axWant(v) { axWant = v; }, axChar, axSceneCan, axErased, axEyes, sheetQuad, flatSheet, axTilt, axHead, pgSave, pgAll, pgResume, findSheet, findStart, missOf, enterMiss, pipAt, toneCheck, renderProgress, fadeKeep, get FD() { return FD; }, set FD(v) { FD = v; }, get fdDbg() { return fdDbg; }, get DT() { return DT; }, axOpen, axGo, axAdd, axUI, axFromDraw, get AX() { return AX; }, set axTab(v) { axTab = v; axUI(); }, adDbg, adBuild, adTick, adAt, adField, adReset, imgToScreen, toastOf: () => ($('toast') || {}).textContent, isInk, inkBody, inkExtra, makeBase, renderTo, buildSteps, buildPlan, loadImg, S, edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, get DT() { return DT; }, marks, matchScore, get alignDbg() { return alignDbg; }, get seenHits() { return seenHits; }, get seenBase() { return seenBase; }, hotSpots, enterDetail, exitDetail, screenToImg, imgToScreen, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
+  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { set axWant(v) { axWant = v; }, axChar, axSceneCan, axErased, axEyes, sheetQuad, flatSheet, axTilt, axHead, pgSave, pgAll, pgResume, findSheet, findStart, missOf, enterMiss, pipAt, toneCheck, colorCheck, realSteps, renderSteps, stageImage, draw3d, setStage, mixPens, PENS, PAPERS, Z, get pens() { return pens; }, set pens(v) { pens = v; }, realChanged, openImage, renderProgress, fadeKeep, get FD() { return FD; }, set FD(v) { FD = v; }, get fdDbg() { return fdDbg; }, get DT() { return DT; }, axOpen, axGo, axAdd, axUI, axFromDraw, get AX() { return AX; }, set axTab(v) { axTab = v; axUI(); }, adDbg, adBuild, adTick, adAt, adField, adReset, imgToScreen, toastOf: () => ($('toast') || {}).textContent, isInk, inkBody, inkExtra, makeBase, renderTo, buildSteps, buildPlan, loadImg, S, edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, get DT() { return DT; }, marks, matchScore, get alignDbg() { return alignDbg; }, get seenHits() { return seenHits; }, get seenBase() { return seenBase; }, hotSpots, enterDetail, exitDetail, screenToImg, imgToScreen, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
 
   // ---------- тема ----------
   function setTheme(t) {
