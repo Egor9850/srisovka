@@ -885,6 +885,7 @@
             <button class="tg" id="tLight"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>С экрана</button>
             <button class="tg" id="tBg"><svg class="i" viewBox="0 0 24 24"><path d="M3 18l5-6 4 4 3-3 6 5"/><circle cx="16" cy="7" r="2"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>Фон</button>
             <button class="tg" id="tAutoStep"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/><path d="M3 20h18"/></svg>Авто-шаги</button>
+            <button class="tg" id="tAdapt"><svg class="i" viewBox="0 0 24 24"><path d="M3 17c5 0 5-10 10-10h4"/><path d="M14 4l3 3-3 3"/><path d="M3 21h18" stroke-dasharray="2.5 3"/></svg>Мой штрих</button>
             <button class="tg" id="tOffLine"><svg class="i" viewBox="0 0 24 24"><path d="M4 18c4-8 8 4 16-10"/><circle cx="18" cy="17" r="3"/></svg>Мимо линии</button>
             <button class="tg" id="tShadeGo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 7l4.5-2.6M12 11l7-4M12 15l8.2-4.6M12 19l5.5-3.2"/></svg>Тени</button>
             <button class="tg" id="tLapse"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10l5-3v10l-5-3"/></svg>Таймлапс</button>
@@ -1023,7 +1024,7 @@
   const stage = $('stage'), cam = $('cam'), ov = $('ov'), octx = ov.getContext('2d');
 
   // ---------- настройки и статистика ----------
-  const S = Object.assign({ kind: 'lines', style: 'general', pstyle: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, bw: false, outline: false, bright: 0, contr: 0, cols: 0, grid: false, mirror: false, light: false, autoAlign: true, steps: false, autoStep: true, colorSteps: true, shadeSteps: true, offLine: true, lapse: true, noHand: true },
+  const S = Object.assign({ kind: 'lines', style: 'general', pstyle: 'general', amount: 50, opacity: 70, thick: 1, color: '#111111', cutBg: false, bw: false, outline: false, bright: 0, contr: 0, cols: 0, grid: false, mirror: false, light: false, autoAlign: true, steps: false, autoStep: true, adapt: true, colorSteps: true, shadeSteps: true, offLine: true, lapse: true, noHand: true },
     JSON.parse(localStorage.getItem('srisovka.settings') || '{}'));
   const ST = Object.assign({ drawn: 0, ms: 0, dLast: '', streak: 0 }, JSON.parse(localStorage.getItem('srisovka.stats') || '{}'));
   const saveS = () => localStorage.setItem('srisovka.settings', JSON.stringify(S));
@@ -2155,13 +2156,13 @@
     buildZooms(); keepAwake();
     if (bgL && bgL.cur !== cur) { bgL = null; ovBg.width = 0; moveBg = false; bgPrevCut = null; } // фон был для другой картинки
     syncBgUI();
-    anchor = null; scheduleAnchor(2500); startAlignLoop(); startSeenLoop();
+    anchor = null; scheduleAnchor(2500); startAlignLoop(); startSeenLoop(); adStart();
     offReset(); clearInterval(offTimer); offTimer = setInterval(offTick, 1200);
     lapseStart(lapse.cur === cur); lapse.cur = cur; startHand();
   }
   function leaveDraw() {
     if (inDraw) { ST.ms += Date.now() - drawStart; saveST(); }
-    inDraw = false; sleepCamera(); anchor = null; stopAlignLoop(); stopSeenLoop();
+    inDraw = false; sleepCamera(); anchor = null; stopAlignLoop(); stopSeenLoop(); adStop();
     clearInterval(offTimer); offTimer = null; offReset(); $('offMarks').innerHTML = ''; lapseStop(); stopHand(); setLasso(false); DT = null; $('dtPill').classList.remove('show');
     locked = false; $('bLock').classList.remove('on');
     stopIdle();
@@ -2244,6 +2245,7 @@
     $('tAlign').classList.toggle('on', S.autoAlign && !S.light);
     $('tAutoStep').classList.toggle('on', S.autoStep && !S.light);
     $('tOffLine').classList.toggle('on', S.offLine && !S.light);
+    $('tAdapt').classList.toggle('on', S.adapt && !S.light);
     $('tLapse').classList.toggle('on', S.lapse && !S.light);
     $('tNoHand').classList.toggle('on', S.noHand && !S.light);
     $('tBg').classList.toggle('on', !!bgL);
@@ -2628,6 +2630,7 @@
         else { al = traceLines(map.v, w, h, hi, lo, Math.max(3, minLen));
           if (map.dark) { for (let i = 0; i < n; i++) if (map.dark[i]) al[i] = 255; al = despeckle(al, w, h); } }
         al = isInk(b) ? inkBody(b, al, inkExtra(sc)) : maxFilter(al, w, h, Math.round(sc * (0.5 + S.thick * 0.6)));
+        const wf = opt.grid && adField(b); if (wf) al = adLine(wf, al, w, h);
       } else if (style === 'graphic') {
         const map = getMap(b, 'P:graphic'), t = Math.max(thresholdFor(map.H, 0.22), 12);
         al = new Uint8Array(n); for (let i = 0; i < n; i++) al[i] = map.v[i] > t ? 255 : 0;
@@ -2659,8 +2662,10 @@
     rTimer = setTimeout(() => requestAnimationFrame(() => {
       if (!cur) return;
       if (current === 'draw') {
-        const first = !ov.width;
+        const first = !ov.width, wf = !DT && S.steps && cur.base.plan && cur.step >= cur.base.plan.lineN ? adSoft(cur.base) : null;
+        holdGrid = !!wf;
         if (DT) renderDetail(ov, cur.base); else if (S.steps) renderSteps(ov, cur.base); else renderTo(ov, cur.base, { grid: true });
+        holdGrid = false; if (wf) { adCanvas(wf, ov); drawGrid(ov.getContext('2d'), ov.width, ov.height); }
         ov.style.opacity = S.opacity / 100;
         // пропорции картинки поменялись (убрали фон, обрезали) — подгоняем, чтобы не сплющилась
         const sw = parseFloat(ov.style.width), sh = parseFloat(ov.style.height);
@@ -3470,6 +3475,7 @@
     const r = Math.round(sc * (0.5 + S.thick * 0.6));
     if (isInk(b)) { const e = inkExtra(sc); done = inkBody(b, done, e); now = inkBody(b, now, e, true); }
     else { done = maxFilter(done, w, h, r); now = maxFilter(now, w, h, r + Math.max(1, Math.round(sc))); }
+    const wf = adField(b); if (wf) { done = adLine(wf, done, w, h); now = adLine(wf, now, w, h); }
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const ctx = canvas.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
     const [r1, g1, b1] = hexRgb(S.color), hl = S.color === '#f2346e' ? [30, 123, 255] : [242, 52, 110];
@@ -3478,10 +3484,6 @@
       else if (done[i]) { o[j] = r1; o[j + 1] = g1; o[j + 2] = b1; o[j + 3] = 105; }
     }
     ctx.putImageData(out, 0, 0);
-    if (P.axis != null) { // ось симметрии: по ней удобно сверять левую и правую половины
-      ctx.save(); ctx.strokeStyle = 'rgba(30,123,255,.6)'; ctx.lineWidth = Math.max(1, sc * 1.2); ctx.setLineDash([12 * sc, 9 * sc]);
-      ctx.beginPath(); ctx.moveTo(P.axis, 0); ctx.lineTo(P.axis, h); ctx.stroke(); ctx.restore();
-    }
     drawGrid(ctx, w, h);
     syncStepBar(PL.n);
   }
@@ -3491,6 +3493,13 @@
   const onHatch = (x, y, ang, sp, lw) => (ang === 0 ? y : ang > 0 ? x + y : x - y + 100000) % sp < lw;
   let curMask = null;
   function drawGrid(ctx, w, h) {
+    if (holdGrid) return; // линии сейчас изогнутся под штрихи, а сетка и ось — нет: нарисуем их после
+    const P = S.steps && !DT && cur && cur.base && cur.base.steps;
+    if (P && P.axis != null && cur.step < P.n) { // ось симметрии: по ней удобно сверять левую и правую половины
+      const sc = Math.max(0.35, w / 700);
+      ctx.save(); ctx.strokeStyle = 'rgba(30,123,255,.6)'; ctx.lineWidth = Math.max(1, sc * 1.2); ctx.setLineDash([12 * sc, 9 * sc]);
+      ctx.beginPath(); ctx.moveTo(P.axis, 0); ctx.lineTo(P.axis, h); ctx.stroke(); ctx.restore();
+    }
     if (!S.grid) return;
     const step = Math.max(w, h) / 8;
     ctx.save(); ctx.strokeStyle = 'rgba(242,52,110,.75)'; ctx.lineWidth = Math.max(1.5, w / 500); ctx.beginPath();
@@ -3686,7 +3695,7 @@
     const [r1, g1, b1] = hexRgb(S.color), hl = S.color === '#f2346e' ? [30, 123, 255] : [242, 52, 110];
     const put = (i, c, a) => { const j = i * 4; o[j] = c[0]; o[j + 1] = c[1]; o[j + 2] = c[2]; o[j + 3] = a; };
     // вне места — вся картинка бледно, чтобы не потеряться
-    const all = thinCached(b); for (let i = 0; i < n; i++) if (all[i] && !DT.mask[i]) put(i, [r1, g1, b1], 70);
+    const wf = adField(b), al0 = thinCached(b); let all = new Uint8Array(n); for (let i = 0; i < n; i++) if (al0[i] && !DT.mask[i]) all[i] = 255; if (wf) all = adLine(wf, all, w, h); for (let i = 0; i < n; i++) if (all[i]) put(i, [r1, g1, b1], 70);
     // внутри: готовые шаги спокойным цветом, текущий — ярко (рисуем в рамке места, так быстрее)
     const { x0, y0, x1, y1 } = DT.bb, cw = x1 - x0 + 1, ch = y1 - y0 + 1, done = new Uint8Array(cw * ch), now = new Uint8Array(cw * ch);
     const loc = (i) => ((i / w) | 0) - y0 < 0 ? -1 : (((i / w) | 0) - y0) * cw + (i % w) - x0;
@@ -3703,7 +3712,10 @@
       const full = (a, br) => { const F = new Uint8Array(n); for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (a[y * cw + x]) F[(y + y0) * w + x + x0] = 255; const B = inkBody(b, F, Math.min(1, inkExtra(sc)), br), c = new Uint8Array(cw * ch); for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) c[y * cw + x] = B[(y + y0) * w + x + x0]; return c; };
       dn = full(done, false); nw = full(now, Z.s < 2.5);
     } else { dn = maxFilter(done, cw, ch, r); nw = maxFilter(now, cw, ch, Z.s >= 2.5 ? r : r + 1); }
-    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const j = y * cw + x, i = (y + y0) * w + x + x0; if (nw[j]) put(i, hl, 255); else if (dn[j] && o[i * 4 + 3] < 200) put(i, [r1, g1, b1], 120); }
+    if (wf) {
+      const F = (a) => { const q = new Uint8Array(n); for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (a[y * cw + x]) q[(y + y0) * w + x + x0] = 255; return adLine(wf, q, w, h); }, D1 = F(dn), N1 = F(nw);
+      for (let i = 0; i < n; i++) if (N1[i]) put(i, hl, 255); else if (D1[i] && o[i * 4 + 3] < 200) put(i, [r1, g1, b1], 120);
+    } else for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const j = y * cw + x, i = (y + y0) * w + x + x0; if (nw[j]) put(i, hl, 255); else if (dn[j] && o[i * 4 + 3] < 200) put(i, [r1, g1, b1], 120); }
     ctx.putImageData(out, 0, 0);
     // граница места пунктиром
     ctx.save(); ctx.strokeStyle = 'rgba(242,52,110,.9)'; ctx.lineWidth = Math.max(1.5, u / 450); ctx.setLineDash([u / 90, u / 140]);
@@ -3787,7 +3799,7 @@
       const hit = hotSpots(b).find((q) => inPoly(e.clientX, e.clientY, [[q.x0, q.y0], [q.x1, q.y0], [q.x1, q.y1], [q.x0, q.y1]].map(([x, y]) => stageToScreen(...f(x, y)))));
       if (hit) poly = [[hit.x0, hit.y0], [hit.x1, hit.y0], [hit.x1, hit.y1], [hit.x0, hit.y1]];
       else { drawLasso(); return; }
-    } else poly = P.map(([x, y]) => toImg(x, y));
+    } else { const wf = adSoft(b); poly = P.map(([x, y]) => { const q = toImg(x, y); return wf ? adInv(wf, q[0], q[1]) : q; }); }
     setLasso(false);
     if (!enterDetail(poly)) setLasso(true);
   });
@@ -3808,12 +3820,13 @@
     }
     const pts = b._stepPts.a;
     if (!pts.length) return null;
-    const every = Math.max(1, Math.floor(pts.length / 400)), W = parseFloat(ov.style.width), H = parseFloat(ov.style.height);
+    const wf = adField(b), every = Math.max(1, Math.floor(pts.length / 400)), W = parseFloat(ov.style.width), H = parseFloat(ov.style.height);
     const top = parseFloat(ov.style.top) || innerHeight / 2, cx = innerWidth / 2 + T.x, cy = top + T.y;
     const c = Math.cos(T.r), sn = Math.sin(T.r), sx = S.mirror ? -T.s : T.s;
     const out = [];
     for (let k = 0; k < pts.length; k += every) {
-      const i = pts[k], px = ((i % w) + 0.5) / w - 0.5, py = (((i / w) | 0) + 0.5) / h - 0.5;
+      const i = pts[k]; let ix = (i % w) + 0.5, iy = ((i / w) | 0) + 0.5; if (wf) { const d = adAt(wf, ix, iy); ix += d[0]; iy += d[1]; }
+      const px = ix / w - 0.5, py = iy / h - 0.5;
       const ux = px * W * sx, uy = py * H * T.s;
       out.push([cx + c * ux - sn * uy, cy + sn * ux + c * uy]);
     }
@@ -3949,7 +3962,7 @@
   // линии картинки, нарисованные в координатах кадра (G — масштаб кадра к экрану)
   function linesOnScreen(b, G, W, H, mask) {
     const OW0 = parseFloat(ov.style.width) * T.s * G, rr = Math.max(0, Math.ceil(b.w / Math.max(1, OW0) / 2)); // линия не тоньше 1 пикселя кадра
-    const src = mask || thinCached(b), al = rr ? maxFilter(src, b.w, b.h, rr) : src, m = document.createElement('canvas'); m.width = b.w; m.height = b.h;
+    const wf = adField(b), s0 = mask || thinCached(b), src = wf ? (mask ? adMask(b._ad.fs, s0, b.w, b.h) : adLine(wf, s0, b.w, b.h)) : s0, al = rr ? maxFilter(src, b.w, b.h, rr) : src, m = document.createElement('canvas'); m.width = b.w; m.height = b.h;
     const mx = m.getContext('2d'), id = mx.createImageData(b.w, b.h);
     for (let i = 0; i < al.length; i++) if (al[i]) id.data[i * 4 + 3] = 255;
     mx.putImageData(id, 0, 0);
@@ -3980,11 +3993,194 @@
     return v;
   }
   // карандаш на кадре: пиксель заметно темнее бумаги вокруг (линии тонкие, поэтому «вокруг» — светлое)
-  function pencilMap(F) {
-    const { g, W, H } = F, r = Math.max(3, Math.round(W / 70)), bl = boxBlur(g, W, H, r), m = new Uint8Array(W * H);
+  function pencilMap(F, r0) {
+    const { g, W, H } = F, r = r0 || Math.max(3, Math.round(W / 70)), bl = boxBlur(g, W, H, r), m = new Uint8Array(W * H);
     for (let i = 0; i < W * H; i++) if (bl[i] > 95 && bl[i] - g[i] > 16) m[i] = 1;
     return m;
   }
+
+  // ---------- подстройка под мой штрих: линию повёл чуть иначе — картинка рядом плавно изгибается под неё ----------
+  // b._ad = { cps: Map(клетка → { x, y, dx, dy, key, t0, miss }), f: поле сдвига, ver }. Всё в точках картинки, dx/dy — куда линия ушла.
+  let holdGrid = false, adBase = null, adTimer = null, adBad = 0; const adDbg = {};
+  const adField = (b) => (S.adapt && !S.light && (S.kind === 'lines' || S.steps || DT) && b && b._ad && b._ad.f) || null;
+  function adReset(b) { adBase = null; if (b && b._ad) { b._ad = null; okCache = null; } }
+  function adBuild(b) {
+    const A = b._ad, { w, h } = b, u = Math.max(w, h), cs = Math.max(4, u / 90), gw = Math.ceil(w / cs) + 2, gh = Math.ceil(h / cs) + 2, C = [...A.cps.values()];
+    A.ver = (A.ver || 0) + 1; okCache = null;
+    if (!C.some((c) => Math.hypot(c.dx, c.dy) > u / 700)) { A.f = null; return; }
+    // сдвиг идёт вдоль самой линии: где карандаш ещё не виден (или рядом с готовой линией), берём его с соседних кусочков этого же шага
+    const M = C.filter((c) => c.key === A.pin), RL = u * 0.12;
+    if (M.length) for (const [k, q] of A.soft || []) {
+      if (A.cps.has(k) && A.cps.get(k).key === A.pin) continue;
+      let sw = 0, sx = 0, sy = 0, m = 1e18; for (const c of M) { const r2 = (c.x - q.x) ** 2 + (c.y - q.y) ** 2, v = 1 / (r2 + 4), k2 = v * v; sw += k2; sx += k2 * c.dx; sy += k2 * c.dy; if (r2 < m) m = r2; }
+      const fd = Math.exp(-m / (RL * RL)); if (fd > 0.03) C.push({ x: q.x, y: q.y, dx: sx / sw * fd, dy: sy / sw * fd });
+    }
+    let X = new Float32Array(gw * gh), Y = new Float32Array(gw * gh); const e2 = cs * cs * 0.3;
+    for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+      const x = gx * cs, y = gy * cs; let sw = 0, sx = 0, sy = 0, m = 1e18, big = 0;
+      for (let z = 0; z < C.length; z++) { const c = C[z], ax = c.x - x, ay = c.y - y, r2 = ax * ax + ay * ay, q = 1 / (r2 + e2), k = q * q; sw += k; sx += k * c.dx; sy += k * c.dy; if (r2 < m) { m = r2; } }
+      const vx = sx / sw, vy = sy / sw; big = Math.hypot(vx, vy);
+      const R = Math.max(u * 0.09, big * 3), fade = Math.exp(-m / (R * R)); // дальше от штриха — всё меньше: пропорции картинки остаются
+      X[gy * gw + gx] = vx * fade; Y[gy * gw + gx] = vy * fade;
+    }
+    const smooth = (V) => { const o = new Float32Array(V.length); for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let a = 0, n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const xx = x + i, yy = y + j; if (xx < 0 || yy < 0 || xx >= gw || yy >= gh) continue; const k = i || j ? (i && j ? 0.5 : 1) : 8; a += V[yy * gw + xx] * k; n += k; } o[y * gw + x] = a / n; } return o; };
+    const f = { cs, gw, gh, X: smooth(X), Y: smooth(Y) };
+    // плавная версия — для теней и раскраски: их гнём целиком, там важно, чтобы ничего не размазалось
+    const soft3 = (V) => { let o = V; for (let k = 0; k < 6; k++) { const q = new Float32Array(o.length); for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let a = 0, n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const xx = x + i, yy = y + j; if (xx < 0 || yy < 0 || xx >= gw || yy >= gh) continue; a += o[yy * gw + xx]; n++; } q[y * gw + x] = a / n; } o = q; } return o; };
+    A.fs = { cs, gw, gh, X: soft3(X), Y: soft3(Y) };
+    // подправляем узлы сетки, чтобы текущая линия легла точно на карандаш
+    for (let r = 0; r < 4; r++) {
+      const ex = new Float32Array(gw * gh), ey = new Float32Array(gw * gh), ew = new Float32Array(gw * gh);
+      for (const c of C) { const v = adAt(f, c.x, c.y), rx = c.dx - v[0], ry = c.dy - v[1], k = c.key === A.pin ? 3 : 1, gx = c.x / cs, gy = c.y / cs, a = gx | 0, d = gy | 0, p = gx - a, q = gy - d;
+        for (const [i, t] of [[d * gw + a, (1 - p) * (1 - q)], [d * gw + a + 1, p * (1 - q)], [(d + 1) * gw + a, (1 - p) * q], [(d + 1) * gw + a + 1, p * q]]) { ex[i] += rx * t * k; ey[i] += ry * t * k; ew[i] += t * k; } }
+      for (let i = 0; i < ew.length; i++) if (ew[i] > 0.05) { f.X[i] += ex[i] / ew[i]; f.Y[i] += ey[i] / ew[i]; }
+    }
+    A.f = f;
+  }
+  const adV = [0, 0];
+  function adAt(f, x, y) {
+    const gx = Math.max(0, Math.min(f.gw - 1.001, x / f.cs)), gy = Math.max(0, Math.min(f.gh - 1.001, y / f.cs)), a = gx | 0, c = gy | 0, u = gx - a, v = gy - c, i = c * f.gw + a, W = f.gw;
+    adV[0] = (f.X[i] * (1 - u) + f.X[i + 1] * u) * (1 - v) + (f.X[i + W] * (1 - u) + f.X[i + W + 1] * u) * v;
+    adV[1] = (f.Y[i] * (1 - u) + f.Y[i + 1] * u) * (1 - v) + (f.Y[i + W] * (1 - u) + f.Y[i + W + 1] * u) * v;
+    return adV;
+  }
+  function adInv(f, x, y) { let qx = x, qy = y; for (let k = 0; k < 4; k++) { const d = adAt(f, qx, qy); qx = x - d[0]; qy = y - d[1]; } return [qx, qy]; } // где эта точка была на картинке
+  // обойти точки, которые сдвинулись: cb(куда, x откуда, y откуда)
+  function adEach(f, w, h, cb) {
+    const { cs, gw, gh, X, Y } = f, T2 = 0.09;
+    for (let gy = 0; gy < gh - 1; gy++) for (let gx = 0; gx < gw - 1; gx++) {
+      const i = gy * gw + gx; let mv = false; for (const j of [i, i + 1, i + gw, i + gw + 1]) if (X[j] * X[j] + Y[j] * Y[j] > T2) mv = true;
+      if (!mv) continue;
+      const y1 = Math.min(h, Math.ceil((gy + 1) * cs)), x1 = Math.min(w, Math.ceil((gx + 1) * cs));
+      for (let y = Math.ceil(gy * cs); y < y1; y++) for (let x = Math.ceil(gx * cs); x < x1; x++) { const q = adInv(f, x, y); cb(y * w + x, q[0], q[1]); }
+    }
+  }
+  const adSoft = (b) => (adField(b) ? b._ad.fs : null);
+  // линии: каждая точка переезжает сама, растянутые места соединяем — ничего не размазывается и не рвётся
+  function adLine(f, m, w, h) {
+    const o = new Uint8Array(w * h), n = w * h, PX = new Float32Array(n), PY = new Float32Array(n), on = [];
+    for (let i = 0; i < n; i++) if (m[i]) { const x = i % w, y = (i / w) | 0, d = adAt(f, x + 0.5, y + 0.5); PX[i] = x + d[0]; PY[i] = y + d[1]; on.push(i); }
+    const dot = (x, y, v) => { const X = Math.round(x), Y = Math.round(y); if (X >= 0 && Y >= 0 && X < w && Y < h) o[Y * w + X] = v; };
+    for (const i of on) {
+      const x = i % w, y = (i / w) | 0; dot(PX[i], PY[i], m[i]);
+      for (const [a, c] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) { if (x + a < 0 || x + a >= w || y + c >= h) continue; const j = i + c * w + a; if (!m[j]) continue; const dx = PX[j] - PX[i], dy = PY[j] - PY[i], k = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy))); if (k > 1 && k < 14) for (let z = 1; z < k; z++) dot(PX[i] + dx * z / k, PY[i] + dy * z / k, m[i]); }
+    }
+    return o;
+  }
+  function adMask(f, m, w, h) { const o = m.slice(); adEach(f, w, h, (i, x, y) => { const X = Math.round(x), Y = Math.round(y); o[i] = X < 0 || Y < 0 || X >= w || Y >= h ? 0 : m[Y * w + X]; }); return o; }
+  function adCanvas(f, canvas) {
+    const w = canvas.width, h = canvas.height, x2 = canvas.getContext('2d'), id = x2.getImageData(0, 0, w, h), d = id.data, s = new Uint8ClampedArray(d);
+    adEach(f, w, h, (i, x, y) => {
+      const j = i * 4, a = Math.floor(x), c = Math.floor(y); if (a < 0 || c < 0 || a >= w - 1 || c >= h - 1) { d[j + 3] = 0; return; }
+      const u = x - a, v = y - c, p = (c * w + a) * 4, q = p + w * 4;
+      const k0 = (1 - u) * (1 - v) * s[p + 3], k1 = u * (1 - v) * s[p + 7], k2 = (1 - u) * v * s[q + 3], k3 = u * v * s[q + 7], k = k0 + k1 + k2 + k3;
+      if (k < 1) { d[j + 3] = 0; return; }
+      for (let z = 0; z < 3; z++) d[j + z] = (s[p + z] * k0 + s[p + 4 + z] * k1 + s[q + z] * k2 + s[q + 4 + z] * k3) / k;
+      d[j + 3] = k;
+    });
+    x2.putImageData(id, 0, 0);
+  }
+  // линии, которые рисуются сейчас, и те, что уже должны быть нарисованы (номера точек картинки)
+  function adLines(b) {
+    const key = (DT ? 'D' + DT.id + '|' + DT.step : S.steps && b.steps ? b.steps.key + '|' + cur.step : 'all|' + [S.style, S.amount].join('|'));
+    if (b._adL && b._adL.key === key) return b._adL;
+    const now = [], done = [], n = b.w * b.h;
+    if (DT) { DT.steps.forEach((s, k) => { if (!s.hatch && k <= DT.step) for (const i of s.idx) (k === DT.step ? now : done).push(i); }); }
+    if (S.steps && b.steps) { const P = b.steps, D = DT ? new Set(now) : null; for (let i = 0; i < n; i++) { const l = P.lab[i]; if (l < 0) continue; const st = P.stepOf[l]; if (st < 0) continue; if (st === cur.step && !DT) now.push(i); else if (st < cur.step && !(D && D.has(i))) done.push(i); } }
+    else if (!DT) { const al = thinCached(b); for (let i = 0; i < n; i++) if (al[i]) now.push(i); }
+    return (b._adL = { key, now, done });
+  }
+  // готовые линии закрепляем там, где они сейчас: новый штрих их уже не потянет
+  function adPin(b, L) {
+    const A = b._ad || (b._ad = { cps: new Map(), f: null, ver: 0 }), { w, h } = b, cell = Math.max(3, Math.max(w, h) / 90), seen = new Set();
+    for (const [k, c] of A.cps) if (c.key === 'done') A.cps.delete(k);
+    for (const i of L.done) {
+      const x = i % w + 0.5, y = ((i / w) | 0) + 0.5, k = ((y / cell) | 0) * 4096 + ((x / cell) | 0); if (seen.has(k)) continue; seen.add(k);
+      if (A.cps.has(k)) continue; const d = A.f ? adAt(A.f, x, y) : [0, 0]; A.cps.set(k, { x, y, dx: d[0], dy: d[1], key: 'done', t0: Date.now(), miss: 0, p: null });
+    }
+    A.soft = new Map(); for (const i of L.now) { const x = i % w + 0.5, y = ((i / w) | 0) + 0.5, k = ((y / cell) | 0) * 4096 + ((x / cell) | 0); if (!A.soft.has(k)) A.soft.set(k, { x, y }); }
+    A.pin = L.key;
+  }
+  function adTick() {
+    if (!S.adapt || S.light || !cur || !cur.base || !camReady() || ptrs.size || lassoOn || bgRunning || !(S.steps || DT)) return; // без шагов видно все линии сразу — не понять, какую из них ты ведёшь
+    adDbg.n = (adDbg.n || 0) + 1; if (lastEst && S.autoAlign) { adDbg.wait = (adDbg.wait || 0) + 1; if (adBase) adBase.hit.fill(0); return; } // лист, похоже, сдвинули — сначала встанет картинка
+    const b = cur.base, { w, h } = b, u = Math.max(w, h);
+    if (S.steps && !DT && (!b.steps || (b.plan && cur.step >= b.plan.lineN))) return; // раскраска и тени — не линии
+    const L = adLines(b); if (!L.now.length) return;
+    const z = DT ? Math.max(1, Z.s) : 1, px = 1 / z, G = DT ? Math.min(3, Math.max(1, 1 / Math.max(innerWidth / cam.videoWidth, innerHeight / cam.videoHeight))) : 1;
+    const toS = imgToScreen(b), o0 = toS(0, 0), ex = toS(1, 0), ey = toS(0, 1), a1 = ex[0] - o0[0], a2 = ex[1] - o0[1], b1 = ey[0] - o0[0], b2 = ey[1] - o0[1], det = a1 * b2 - a2 * b1;
+    const toI = (dx, dy) => [(dx * b2 - dy * b1) / det, (dy * a1 - dx * a2) / det], scr = Math.sqrt(Math.abs(det)); // scr — сколько точек экрана в одной точке картинки
+    const side = u * scr, maxD = Math.min(26, side * 0.06) * (DT ? Math.max(px, 0.3) * 1.4 : 1);
+    const f = b._ad && b._ad.f;
+    const pos = (i) => { const x = i % w + 0.5, y = ((i / w) | 0) + 0.5; if (f) { const d = adAt(f, x, y); return toS(x + d[0], y + d[1]); } return toS(x, y); };
+    const every = Math.max(1, Math.floor(L.now.length / 5000)), N = []; for (let k = 0; k < L.now.length; k += every) { const q = pos(L.now[k]); N.push([q[0], q[1], L.now[k]]); }
+    // смотрим только на кусок экрана вокруг текущих линий — так быстрее; пока шаг тот же, кусок не меняем
+    let box = adBase && adBase.key.startsWith(L.key + '|') ? adBase.box : null;
+    if (!box) { box = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }; for (const q of N) { box.x0 = Math.min(box.x0, q[0]); box.x1 = Math.max(box.x1, q[0]); box.y0 = Math.min(box.y0, q[1]); box.y1 = Math.max(box.y1, q[1]); } const m = maxD + 16; box.x0 -= m; box.y0 -= m; box.x1 += m; box.y1 += m; if (box.x1 < 20 || box.y1 < 20 || box.x0 > innerWidth - 20 || box.y0 > innerHeight - 20) return; }
+    let F; try { F = grabGray(G, box); } catch (e) { return; }
+    const { W, H } = F, pm = pencilMap(F, Math.max(3, Math.round(5.5 * G))), key = [L.key, W, H, F.ox, F.oy, T.x, T.y, T.s, T.r, S.mirror, ov.style.width, ov.style.top].join('|');
+    if (!adBase || adBase.key !== key) {
+      if (!b._ad || b._ad.pin !== L.key) adPin(b, L);
+      const near = maxFilter(pm, W, H, Math.round(2 * G)), old = []; for (let i = 0; i < W * H; i += 3) if (pm[i]) old.push(i);
+      adDbg.base = (adDbg.base || 0) + 1; adBase = { key, box, near, old, E: S.autoAlign ? grabCam() : null, hit: new Uint8Array(W * H) }; adBad = 0; return;
+    }
+    // лист на месте? старые линии должны быть видны там же (их может закрыть рука — тогда просто ждём)
+    const pm1 = maxFilter(pm, W, H, Math.round(G));
+    if (adBase.old.length > 40) { let ok = 0; for (const i of adBase.old) if (pm1[i]) ok++; if (ok < adBase.old.length * 0.7) { adBase.hit.fill(0); if (++adBad > 12) adBase = null; return; } }
+    if (adBase.old.length > 40) adBad = 0; adDbg.ok = (adDbg.ok || 0) + 1;
+    const hit = adBase.hit, ink = []; for (let i = 0; i < W * H; i++) { if (pm1[i] && !adBase.near[i]) { if (hit[i] < 9) hit[i]++; if (hit[i] >= 3 && pm[i]) ink.push(i); } else hit[i] = 0; }
+    // стёр штрих — линия возвращается на своё место
+    let changed = 0; const A = b._ad || (b._ad = { cps: new Map(), f: null, ver: 0 });
+    const mine = [...A.cps].filter(([, c]) => c.key === L.key);
+    if (mine.length) { const r = marks(mine.map(([, c]) => toS(c.x + c.dx, c.y + c.dy)), F, G, !!DT); mine.forEach(([k, c], i) => { if (r[i] === 0) { if (++c.miss >= 4) { A.cps.delete(k); changed = 9; } } else if (r[i] === 1) c.miss = 0; }); }
+    adDbg.ink = ink.length;
+    if (ink.length >= 8 && adBase.E && adBase.old.length <= 40 && (adDbg.keep = keepScore(adBase.E, grabCam())) < 0.6) { hit.fill(0); if (++adBad > 12) adBase = null; return; }
+    if (ink.length >= 8) {
+      const st = Math.max(1, Math.floor(ink.length / 2500)), I = []; for (let k = 0; k < ink.length; k += st) I.push([(ink[k] % W + 0.5) / G + F.ox, (((ink[k] / W) | 0) + 0.5) / G + F.oy]);
+      const mk = marks(I, F, G, !!DT), HC = Math.max(4, maxD), grid = new Map(), gk = (x, y) => ((y / HC) | 0) * 4096 + ((x / HC) | 0);
+      N.forEach((q, n) => { const k = gk(q[0], q[1]); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(n); });
+      const ow = Math.ceil(W / G), oh = Math.ceil(H / G), occ = new Uint8Array(ow * oh), dn = Math.round(3.5 * Math.max(px, 0.35));
+      for (const i of L.done) { const q = pos(i), x = (q[0] - F.ox) | 0, y = (q[1] - F.oy) | 0; if (x >= 0 && y >= 0 && x < ow && y < oh) occ[y * ow + x] = 1; }
+      const occN = maxFilter(occ, ow, oh, dn);
+      // каждая точка карандаша → ближайшая точка линии шага
+      const CS = 6 * Math.max(px, 0.35), bins = new Map();
+      I.forEach(([x, y], n) => {
+        if (mk[n] !== 1) return; if (occN[Math.min(oh - 1, Math.max(0, (y - F.oy) | 0)) * ow + Math.min(ow - 1, Math.max(0, (x - F.ox) | 0))]) return;
+        let bd = maxD * maxD, bi = -1; const cx = (x / HC) | 0, cy = (y / HC) | 0;
+        for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const a = grid.get((cy + j) * 4096 + cx + i); if (a) for (const m of a) { const d = (N[m][0] - x) ** 2 + (N[m][1] - y) ** 2; if (d < bd) { bd = d; bi = m; } } }
+        if (bi < 0) return; const q = N[bi], k = ((q[1] / CS) | 0) * 4096 + ((q[0] / CS) | 0); let B = bins.get(k); if (!B) bins.set(k, B = { v: [], x: q[0], y: q[1], i: q[2] }); B.v.push([x - q[0], y - q[1]]);
+      });
+      const med = (a) => { a.sort((p, q) => p - q); return a[a.length >> 1]; }, G2 = [];
+      for (const B of bins.values()) { // карандаш на этом кусочке должен идти одной ниткой
+        const dx = med(B.v.map((v) => v[0])), dy = med(B.v.map((v) => v[1])), sp = med(B.v.map((v) => Math.hypot(v[0] - dx, v[1] - dy)));
+        if (sp <= Math.max(1.6 * px, 0.8) * 1.5) G2.push({ dx, dy, x: B.x, y: B.y, i: B.i });
+      }
+      // и быть похожим на саму линию: соседние кусочки сдвинуты так же, а штрих — достаточно длинный
+      const lab = new Int32Array(G2.length).fill(-1), RL = CS * 2.2; let nl = 0; const cnt = [];
+      for (let s0 = 0; s0 < G2.length; s0++) { if (lab[s0] >= 0) continue; const st2 = [s0]; lab[s0] = nl; let c = 0; while (st2.length) { const p = G2[st2.pop()]; c++; for (let j = 0; j < G2.length; j++) if (lab[j] < 0) { const q = G2[j], d = Math.hypot(p.x - q.x, p.y - q.y); if (d <= RL && Math.hypot(p.dx - q.dx, p.dy - q.dy) <= d * 0.7 + 0.8 * px) { lab[j] = nl; st2.push(j); } } } cnt[nl++] = c; }
+      adDbg.g = [bins.size, G2.length, cnt.slice(0, 9), CS, maxD]; const good = G2.filter((_, i) => cnt[lab[i]] >= 5), cell = Math.max(3, u / 90);
+      for (const p of good) { // сглаживаем вдоль линии и запоминаем
+        let sx = 0, sy = 0, k = 0; for (const q of good) if (Math.hypot(p.x - q.x, p.y - q.y) <= RL && Math.hypot(p.dx - q.dx, p.dy - q.dy) < maxD * 0.5) { sx += q.dx; sy += q.dy; k++; }
+        const x = p.i % w + 0.5, y = ((p.i / w) | 0) + 0.5, d = toI(sx / k, sy / k); let ddx = d[0], ddy = d[1]; if (f) { const v = adAt(f, x, y); ddx += v[0]; ddy += v[1]; }
+        const lim = maxD * 1.5 / scr, len = Math.hypot(ddx, ddy); if (len > lim) continue;
+        const ck = ((y / cell) | 0) * 4096 + ((x / cell) | 0), o = A.cps.get(ck);
+        const nn = o && o.key === L.key ? (o.n || 0) + 1 : 0;
+        if (o && Math.hypot(o.dx - ddx, o.dy - ddy) * scr < 1.2 * px * Math.max(1, nn)) continue; // чем дольше точка стоит, тем труднее её сдвинуть — линии не дрожат
+        if (!o && Math.hypot(ddx, ddy) * scr >= 1.5 * px || o) changed = Math.max(changed, Math.hypot(sx / k, sy / k) / px);
+        const t0 = Date.now(); A.cps.set(ck, { x, y, dx: ddx, dy: ddy, key: L.key, n: nn, t0, miss: 0, p: o ? (t0 - o.t0 > 7000 ? { x: o.x, y: o.y, dx: o.dx, dy: o.dy } : o.p) : null }); // p — как было до этого
+      }
+    }
+    if (changed > 1.5) { adBuild(b); offReset(); refresh(false, 0); if (A.f && !A.said) { A.said = 1; toast('Линии подстроились под твой штрих', 2200); } }
+  }
+  // лист, оказывается, ехал: то, что приняли за штрих только что, — не считается
+  function adUndo(ms) { adBase = null; const A = cur && cur.base && cur.base._ad; if (!A) return; A.pin = ''; let c = 0; for (const [k, v] of A.cps) if (Date.now() - v.t0 < ms) { if (v.p) { Object.assign(v, v.p); v.p = null; } else A.cps.delete(k); c++; } if (c) { adBuild(cur.base); refresh(false, 0); } }
+  function adStart() { adBase = null; if (cur && cur.base && !cur.step) adReset(cur.base); clearInterval(adTimer); adTimer = setInterval(adTick, 800); }
+  function adStop() { clearInterval(adTimer); adTimer = null; adBase = null; }
+  $('tAdapt').onclick = () => {
+    if (S.light) { toast('Работает только с камерой'); return; }
+    S.adapt = !S.adapt; saveS(); syncDrawUI(); adBase = null; okCache = null; resetSeen(); refresh(false, 0);
+    toast(S.adapt ? (S.steps ? 'Линии подстраиваются под твои штрихи' : 'Работает, когда рисуешь по шагам') : 'Линии точно как на картинке', 2400);
+  };
 
   // ---------- «мимо линии»: новые штрихи далеко от линий картинки ----------
   let offBase = null, offHist = [], offTimer = null, offShown = [];
@@ -4507,7 +4703,7 @@
     if (lastEst && diff(nt, lastEst) < 4) {
       Object.assign(T, nt);
       if (bgL) Object.assign(TB, moveBy(est, anchor.TB, ovBg));
-      applyT(true, true); lastEst = null; toast('Картинка встала по листу');
+      applyT(true, true); lastEst = null; adUndo(7000); toast('Картинка встала по листу');
     } else lastEst = nt;
   }
   function startAlignLoop() { clearInterval(alignTimer); alignTimer = setInterval(alignTick, 1500); }
@@ -4518,7 +4714,7 @@
     toast(S.autoAlign ? 'Слежу за листом: сдвинешь телефон — картинка встанет обратно' : 'Слежение выключено', 2600);
     if (S.autoAlign && !anchor) scheduleAnchor(300);
   };
-  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { isInk, inkBody, inkExtra, makeBase, renderTo, buildSteps, buildPlan, loadImg, S, edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, get DT() { return DT; }, marks, matchScore, get alignDbg() { return alignDbg; }, get seenHits() { return seenHits; }, get seenBase() { return seenBase; }, hotSpots, enterDetail, exitDetail, screenToImg, imgToScreen, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
+  if (/^(localhost|127\.)/.test(location.hostname)) window.__srAlign = { adDbg, adBuild, adTick, adAt, adField, adReset, imgToScreen, toastOf: () => ($('toast') || {}).textContent, isInk, inkBody, inkExtra, makeBase, renderTo, buildSteps, buildPlan, loadImg, S, edgesOf, estimate, moveBy, get anchor() { return anchor; }, T, TB, stepScreenPoints, get step() { return cur && cur.step; }, checkDrawing, offTick, lapse, get hand() { return hState; }, get DT() { return DT; }, marks, matchScore, get alignDbg() { return alignDbg; }, get seenHits() { return seenHits; }, get seenBase() { return seenBase; }, hotSpots, enterDetail, exitDetail, screenToImg, imgToScreen, makeLapse, renderDaily, ST, linesOnScreen, pencilMap, grabGray, get cur() { return cur; }, get off() { return { base: !!offBase, hist: offHist.length }; } };
 
   // ---------- тема ----------
   function setTheme(t) {
